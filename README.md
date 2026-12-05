@@ -35,6 +35,21 @@ API yerelde çalıştırılırken ortam değişkenleri `apps/api/.env.example` d
 - [ ] **T0.3** — Terraform: API Gateway, Lambda, SQS/DLQ, GSI2, Pre Token Generation (DynamoDB/S3/Cognito mevcut)
 - [x] **T0.4** — `apps/api`: router, Cognito JWT middleware, tenant/client guard'ları, `AppError` eşleme, PII-maskeli logger, DynamoDB/S3 sarmalayıcıları, `GET /api/health`, `GET /api/me`
 
+### Faz 1 (backend)
+
+- [x] **T1.1** — `GET /api/me` (profil + KVKK durumu), `POST /api/clients` (Cognito CLIENT kullanıcısı + DynamoDB profili; profil yazılamazsa Cognito kullanıcısı geri alınır), `GET /api/clients` (seçili günün özetiyle), `GET /api/clients/:clientId`, `PATCH /api/clients/:clientId/targets`
+- [x] **T1.2** — 208 besinlik çiğ ağırlık standartlı global katalog (`apps/api/seed/foods.tr.json`, [docs/FOOD_CATALOG.md](docs/FOOD_CATALOG.md)), `GET /api/foods` (global + kiracı araması / sayfalı katalog), `POST /api/foods`
+- [x] **T1.3** — `POST /api/clients/:clientId/diet-plans` (önceki planı tek TransactWriteItems ile arşivler; aktif plan işaretçisi iyimser kilitli), `GET /api/clients/:clientId/diet-plans/active`
+- [ ] **T1.4 / T1.5** — Web paneli ve mobil uygulama temelleri
+
+Besin kataloğu komutları:
+
+```powershell
+pnpm --filter @nutfeat/api seed:foods -- --dry-run   # doğrular, DynamoDB'ye yazmaz
+$env:AWS_PROFILE='nutfeat'; $env:TABLE_NAME='nutfeat-dev'; pnpm --filter @nutfeat/api seed:foods
+pnpm --filter @nutfeat/api catalog:foods             # docs/FOOD_CATALOG.md dosyasını yeniden üretir
+```
+
 ## Açık nokta kararları
 
 **Hedefi 0 olan metrikler (adherencePct):** Spec'teki yakınlık formülü hedef 0 için tanımsızdır (0'a bölme).
@@ -45,3 +60,9 @@ Karar (`packages/shared/src/engine/adherence.ts`):
 - Yalnızca bir bileşen tanımlıysa ağırlığın tamamı o bileşene geçer; ikisi de tanımsızsa `adherencePct = null`
   olur ve klinik ortalamasına katılmaz.
 - `loggedMealsCount` farklı öğün tipi sayısıdır (aynı öğüne iki kayıt oranı şişirmez).
+
+Bu kurallar İbo tarafından 2026-12-05 tarihinde onaylandı.
+
+**Çiğ ağırlık standardı:** Pişirilerek tüketilen et, tavuk, balık, yumurta, baklagil, tahıl ve sebzeler çiğ 100 g
+değerleriyle tutulur ve `displayLabel` içinde `(Çiğ)` ibaresi taşır (`weightState: RAW`). Hazır tüketilen besinler
+adlarıyla gösterilir; pişmiş değerle eklenen kiracı besinleri `(Pişmiş)` etiketi alır (`weightState: COOKED`).
