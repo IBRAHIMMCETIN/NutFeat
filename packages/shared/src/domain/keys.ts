@@ -1,0 +1,50 @@
+/**
+ * DynamoDB single-table anahtar üreticileri (bkz. ürün/mimari spec §4.3).
+ * Anahtar formatı tek yerde tutulur; API ve worker'lar string birleştirmez.
+ */
+import type { MealType, ReviewStatus, SupplementStatus, PhotoAngle } from "./enums.js";
+
+export const keys = {
+  tenantProfile: (tenantId: string) => ({ PK: `TENANT#${tenantId}`, SK: "PROFILE" }),
+  clientProfile: (tenantId: string, clientId: string) => ({
+    PK: `TENANT#${tenantId}`,
+    SK: `CLIENT#${clientId}`,
+  }),
+  clientProfileByCognitoSub: (sub: string) => ({ GSI1PK: `CLIENT_USER#${sub}`, GSI1SK: "PROFILE" }),
+
+  clientRoot: (clientId: string) => `CLIENT#${clientId}`,
+  clientDay: (clientId: string, date: string) => `CLIENT#${clientId}#${date}`,
+
+  dietPlanSk: (startDate: string, planId: string) => `PLAN#${startDate}#${planId}`,
+  mealSk: (mealType: MealType, mealId: string) => `MEAL#${mealType}#${mealId}`,
+  summarySk: () => "SUMMARY",
+  waterSk: (ts: string, waterId: string) => `WATER#${ts}#${waterId}`,
+  sleepSk: () => "SLEEP",
+  tanitaSk: (date: string, measurementId: string) => `TANITA#${date}#${measurementId}`,
+  photoSk: (month: string, angle: PhotoAngle) => `PHOTO#${month}#${angle}`,
+  labSk: (date: string, labId: string) => `LAB#${date}#${labId}`,
+  supplementSk: (supplementId: string) => `SUPP#${supplementId}`,
+  supplementLogSk: (supplementId: string) => `SUPP_LOG#${supplementId}`,
+
+  gsi1: {
+    allTenants: () => "ALL_TENANTS",
+    tenantPlans: (tenantId: string) => `TENANT#${tenantId}#PLANS`,
+    mealReview: (tenantId: string, status: ReviewStatus) => `TENANT#${tenantId}#REVIEW#${status}`,
+    tenantDate: (tenantId: string, date: string) => `TENANT#${tenantId}#DATE#${date}`,
+    tenantTanita: (tenantId: string) => `TENANT#${tenantId}#TANITA`,
+    labReview: (tenantId: string, status: ReviewStatus) => `TENANT#${tenantId}#LAB#${status}`,
+    tenantSupplements: (tenantId: string, status: SupplementStatus) => `TENANT#${tenantId}#SUPP#${status}`,
+  },
+} as const;
+
+export const SK_PREFIX = {
+  client: "CLIENT#",
+  plan: "PLAN#",
+  meal: "MEAL#",
+  water: "WATER#",
+  tanita: "TANITA#",
+  photo: "PHOTO#",
+  lab: "LAB#",
+  supplement: "SUPP#",
+  supplementLog: "SUPP_LOG#",
+} as const;

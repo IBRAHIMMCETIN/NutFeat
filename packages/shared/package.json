@@ -1,0 +1,29 @@
+{
+  "name": "@nutfeat/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NutFeat ortak Zod şemaları, domain tipleri, makro & uyum motoru ve Soft & Luxury tasarım tokenları",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./tokens": {
+      "types": "./src/tokens/index.ts",
+      "default": "./src/tokens/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
