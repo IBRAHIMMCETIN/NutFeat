@@ -1,4 +1,11 @@
-import { CreateFoodInputSchema, FoodSearchQuerySchema, normalizeFoodName, type Food } from "@nutfeat/shared";
+import {
+  CreateFoodInputSchema,
+  FoodSearchQuerySchema,
+  IdSchema,
+  normalizeFoodName,
+  type Food,
+} from "@nutfeat/shared";
+import { z } from "zod";
 import { requireTenantScope } from "../../shared/auth/guards.js";
 import { badRequest } from "../../shared/errors.js";
 import { parseWith, readJsonBody } from "../../shared/http/body.js";
@@ -7,6 +14,21 @@ import { json, newIdOf, nowOf } from "../../shared/http/types.js";
 import { FoodsRepository, foodFromInput, scopeKeyOf } from "./foods.repository.js";
 
 const MIN_QUERY_LENGTH = 2;
+
+const FoodIdsQuerySchema = z.object({
+  ids: z
+    .string()
+    .max(4000)
+    .transform((v) => [
+      ...new Set(
+        v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(z.array(IdSchema).min(1).max(60)),
+});
 
 /**
  * `GET /api/foods?q=` — global katalog + kullanıcının kendi kiracısına ait besinler.
@@ -52,6 +74,17 @@ export const foodsRoutes: Route[] = [
       return json(200, page);
     },
   ),
+
+  /**
+   * `GET /api/foods/by-ids?ids=a,b` — plan düzenleme için besinleri kimlikle getirir (en fazla 60).
+   * Yalnızca global katalog + kullanıcının kendi kiracısının besinleri döner.
+   */
+  protectedRoute("GET", "/api/foods/by-ids", ["DIETITIAN", "CLIENT"], async ({ req, auth, deps }) => {
+    const { ids } = parseWith(FoodIdsQuerySchema, req.query);
+    const tenantId = auth.role === "PLATFORM_ADMIN" ? undefined : auth.tenantId;
+    const foods = await new FoodsRepository(deps.db).resolveMany(tenantId, ids);
+    return json(200, { items: [...foods.values()], nextCursor: null });
+  }),
 
   /** `POST /api/foods` — diyetisyenin kendi kiracısına özel besin eklemesi. */
   protectedRoute("POST", "/api/foods", ["DIETITIAN"], async ({ req, auth, deps }) => {

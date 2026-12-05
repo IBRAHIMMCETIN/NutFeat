@@ -2,11 +2,14 @@ import { z } from "zod";
 import { DietPlanStatusSchema, MealTypeSchema } from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, TimeOfDaySchema, noteSchema } from "./common.js";
 import { DailyTargetsSchema, MacroTotalsSchema } from "./nutrition.js";
+import { PortionRefSchema, PortionSnapshotSchema } from "./portion.js";
 
 export const PlannedMealItemSchema = z.object({
   foodId: IdSchema.optional(),
   name: z.string().trim().min(1).max(120),
   grams: z.number().positive().max(3000),
+  /** Adet + boyut seçimi; gram sunucuda katalog porsiyonundan yeniden hesaplanır. */
+  portion: z.union([PortionSnapshotSchema, PortionRefSchema]).optional(),
   note: noteSchema(200).optional(),
   /** Sunucu tarafından besin kataloğundan hesaplanır (istemcinin gönderdiği değer yok sayılır). */
   macros: MacroTotalsSchema.optional(),

@@ -45,6 +45,8 @@ export function foodFromSeed(entry: FoodSeedEntry): Food {
     per100g: entry.per100g,
     ...(entry.defaultServingG !== undefined ? { defaultServingG: entry.defaultServingG } : {}),
     source: entry.source,
+    ...(entry.unit ? { unit: entry.unit } : {}),
+    ...(entry.portions ? { portions: entry.portions } : {}),
   };
 }
 

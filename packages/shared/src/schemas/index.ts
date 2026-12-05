@@ -1,4 +1,5 @@
 export * from "./common.js";
+export * from "./portion.js";
 export * from "./nutrition.js";
 export * from "./client.js";
 export * from "./diet-plan.js";

@@ -2,12 +2,17 @@ import { z } from "zod";
 import { MealTypeSchema, ReviewStatusSchema } from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, noteSchema } from "./common.js";
 import { MacroTotalsSchema } from "./nutrition.js";
+import { PortionRefSchema, PortionSnapshotSchema } from "./portion.js";
 
 /** Danışanın girdiği besin + gramaj. Besin değerleri sunucuda besin DB'sinden okunur. */
-export const MealLogItemInputSchema = z.object({
-  foodId: IdSchema,
-  grams: z.number().positive().max(3000),
-});
+export const MealLogItemInputSchema = z
+  .object({
+    foodId: IdSchema,
+    /** Gram girişi; porsiyon seçildiyse yok sayılır ve gram katalogdan hesaplanır. */
+    grams: z.number().positive().max(3000).optional(),
+    portion: PortionRefSchema.optional(),
+  })
+  .refine((i) => i.grams !== undefined || i.portion !== undefined, { message: "Gramaj veya adet seçilmeli" });
 export type MealLogItemInput = z.infer<typeof MealLogItemInputSchema>;
 
 /** Kayıtlı öğün kalemi: hesaplama anındaki değerler sabitlenir (sonradan besin değişse de log bozulmaz). */
@@ -15,6 +20,7 @@ export const MealLogItemSchema = MacroTotalsSchema.extend({
   foodId: IdSchema,
   name: z.string(),
   grams: z.number().positive(),
+  portion: PortionSnapshotSchema.optional(),
 });
 export type MealLogItem = z.infer<typeof MealLogItemSchema>;
 
@@ -92,5 +98,9 @@ export const ReviewMealActionInputSchema = z.object({
   clientId: IdSchema,
   date: IsoDateSchema,
   comment: noteSchema(1000).optional(),
+  /** APPROVED (varsayılan): Onayla · NEEDS_REVISION: "Plana Uygun Değil" dikkat notu. */
+  outcome: z.enum(["APPROVED", "NEEDS_REVISION"]).default("APPROVED"),
 });
 export type ReviewMealActionInput = z.infer<typeof ReviewMealActionInputSchema>;
+/** İstemcinin gönderdiği gövde (outcome isteğe bağlı, varsayılan APPROVED). */
+export type ReviewMealActionRequest = z.input<typeof ReviewMealActionInputSchema>;

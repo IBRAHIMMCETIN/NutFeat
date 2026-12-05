@@ -18,7 +18,11 @@ export const MEAL_TYPE_LABELS_TR: Record<MealType, string> = {
   SNACK_3: "Gece",
 };
 
-export const REVIEW_STATUSES = ["PENDING_REVIEW", "REVIEWED"] as const;
+/**
+ * PENDING_REVIEW → diyetisyen bekliyor; REVIEWED → onaylandı (yorumlu/yorumsuz);
+ * NEEDS_REVISION → "Plana Uygun Değil" dikkat notu (öğün tüketildiği için günlük makrolar etkilenmez).
+ */
+export const REVIEW_STATUSES = ["PENDING_REVIEW", "REVIEWED", "NEEDS_REVISION"] as const;
 export const ReviewStatusSchema = z.enum(REVIEW_STATUSES);
 export type ReviewStatus = z.infer<typeof ReviewStatusSchema>;
 

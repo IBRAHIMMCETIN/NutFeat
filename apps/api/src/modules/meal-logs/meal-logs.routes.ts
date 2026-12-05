@@ -46,6 +46,7 @@ async function dayView(deps: AppDeps, scope: ClientScope, date: string) {
 }
 
 const HistoryQuerySchema = z.object({ days: z.coerce.number().int().min(1).max(31).default(14) });
+const HistoryLimitSchema = z.object({ limit: z.coerce.number().int().min(1).max(50).default(30) });
 const PendingQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().max(1024).optional(),
@@ -258,7 +259,11 @@ export const mealLogsRoutes: Route[] = [
     return json(200, { items, nextCursor: page.nextCursor });
   }),
 
-  /** `POST /api/meal-logs/:mealId/review` — Hızlı Onayla (yorumsuz) veya Yorumla ve Onayla. */
+  /**
+   * `POST /api/meal-logs/:mealId/review` — Hızlı Onayla (yorumsuz), Yorumla ve Onayla veya
+   * "Plana Uygun Değil" (NEEDS_REVISION). İncelenmiş öğünde tekrar çağrılırsa yorum/durum güncellenir.
+   * Öğün zaten tüketildiği için hiçbir durum günlük kalori/makro özetini değiştirmez.
+   */
   protectedRoute(
     "POST",
     "/api/meal-logs/:mealId/review",
@@ -273,25 +278,26 @@ export const mealLogsRoutes: Route[] = [
       const now = nowOf(deps).toISOString();
       const reviewed: MealLog = {
         ...meal,
-        reviewStatus: "REVIEWED",
+        reviewStatus: input.outcome === "NEEDS_REVISION" ? "NEEDS_REVISION" : "REVIEWED",
         dietitianComment: input.comment ?? null,
         reviewedAt: now,
         updatedAt: now,
       };
       try {
+        // İyimser kilit: danışan öğünü bu arada güncellediyse yorum onun üzerine yazılmaz.
         await deps.db.put(
           { ...toMealItem(reviewed), reviewedBy: auth.sub },
           {
-            ConditionExpression: "reviewStatus = :pending",
-            ExpressionAttributeValues: { ":pending": "PENDING_REVIEW" },
+            ConditionExpression: "updatedAt = :seen",
+            ExpressionAttributeValues: { ":seen": meal.updatedAt },
           },
         );
       } catch (err) {
         if (toAppError(err).status === 409) {
           throw new AppError(
             409,
-            "ALREADY_REVIEWED",
-            "Bu öğün zaten incelenmiş veya danışan tarafından güncellenmiş",
+            "MEAL_CHANGED",
+            "Öğün bu sırada güncellendi, lütfen sayfayı yenileyip tekrar deneyin",
           );
         }
         throw err;
@@ -299,9 +305,49 @@ export const mealLogsRoutes: Route[] = [
       log.info("meal_reviewed", {
         clientId: scope.clientId,
         mealId: meal.mealId,
+        status: reviewed.reviewStatus,
         withComment: !!input.comment,
+        edit: meal.reviewStatus !== "PENDING_REVIEW",
       });
       return json(200, await withPhotoUrl(deps, reviewed));
     },
   ),
+
+  /**
+   * `GET /api/reviews/history?limit=30` — "İncelenenler": onaylanan ve "Plana Uygun Değil" işaretlenen
+   * son öğünler (GSI1, iki durum bölümü birleştirilir, en yeni önce).
+   */
+  protectedRoute("GET", "/api/reviews/history", ["DIETITIAN"], async ({ req, auth, deps }) => {
+    const tenantId = requireTenantScope(auth);
+    const { limit } = parseWith(HistoryLimitSchema, req.query);
+    const pages = await Promise.all(
+      (["REVIEWED", "NEEDS_REVISION"] as const).map((status) =>
+        deps.db.query({
+          index: "GSI1",
+          partition: keys.gsi1.mealReview(tenantId, status),
+          limit,
+          scanForward: false,
+        }),
+      ),
+    );
+    const meals = pages
+      .flatMap((p) => p.items)
+      .map((i) => MealLogSchema.safeParse(i))
+      .filter((r) => r.success)
+      .map((r) => r.data)
+      .filter((m) => m.tenantId === tenantId)
+      .sort((a, b) => (b.reviewedAt ?? b.updatedAt).localeCompare(a.reviewedAt ?? a.updatedAt))
+      .slice(0, limit);
+    const clientIds = [...new Set(meals.map((m) => m.clientId))];
+    const profiles = await deps.db.batchGet(clientIds.map((c) => keys.clientProfile(tenantId, c)));
+    const names = new Map(profiles.map((p) => [String(p.clientId), String(p.fullName ?? "")]));
+    const items = await Promise.all(
+      meals.map(async (m) => ({
+        ...(await withPhotoUrl(deps, m)),
+        clientName: names.get(m.clientId) ?? "",
+        day: null,
+      })),
+    );
+    return json(200, { items, nextCursor: null });
+  }),
 ];

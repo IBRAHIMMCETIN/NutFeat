@@ -15,7 +15,7 @@ import type { DailySummaryMetrics } from "../schemas/summary.js";
 import type {
   MealLog,
   MealPhotoUploadInput,
-  ReviewMealActionInput,
+  ReviewMealActionRequest,
   UpsertMealLogInput,
 } from "../schemas/meal-log.js";
 import type { AddWaterInput, UpsertSleepInput } from "../schemas/wellness.js";
@@ -231,7 +231,13 @@ export class ApiClient {
     this.request<{ items: PendingReviewItem[]; nextCursor: string | null }>("GET", "api/reviews/pending", {
       query: { cursor },
     });
-  reviewMeal = (mealId: string, input: ReviewMealActionInput) =>
+  reviewHistory = (limit = 30) =>
+    this.request<{ items: PendingReviewItem[]; nextCursor: string | null }>("GET", "api/reviews/history", {
+      query: { limit: String(limit) },
+    });
+  foodsByIds = (ids: readonly string[]) =>
+    this.request<PageResponse<Food>>("GET", "api/foods/by-ids", { query: { ids: ids.join(",") } });
+  reviewMeal = (mealId: string, input: ReviewMealActionRequest) =>
     this.request<MealLogView>("POST", `api/meal-logs/${encodeURIComponent(mealId)}/review`, { body: input });
 
   activeDietPlan = (clientId: string) =>

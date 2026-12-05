@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "./common.js";
+import { FoodUnitSchema, PortionSchema } from "./portion.js";
 
 const nonNeg = z.number().finite().nonnegative();
 
@@ -130,6 +131,9 @@ export const FoodSchema = z.object({
   per100g: Per100gSchema,
   defaultServingG: z.number().positive().max(2000).optional(),
   source: z.string().trim().max(60).optional(),
+  /** Adetli tüketilen besinler için birim ve porsiyon seçenekleri. */
+  unit: FoodUnitSchema.optional(),
+  portions: z.array(PortionSchema).max(6).optional(),
 });
 export type Food = z.infer<typeof FoodSchema>;
 
@@ -144,6 +148,8 @@ export const FoodSeedEntrySchema = z.object({
   per100g: Per100gSchema,
   defaultServingG: z.number().positive().max(2000).optional(),
   source: z.string().trim().max(60),
+  unit: FoodUnitSchema.optional(),
+  portions: z.array(PortionSchema).max(6).optional(),
 });
 export type FoodSeedEntry = z.infer<typeof FoodSeedEntrySchema>;
 

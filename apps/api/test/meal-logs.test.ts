@@ -313,7 +313,7 @@ describe("İnceleme kuyruğu ve onay akışı", () => {
     expect((await call("GET", "/api/reviews/pending", "clientX")).status).toBe(403);
   });
 
-  it("Hızlı Onayla: yorumsuz REVIEWED olur ve kuyruktan düşer; ikinci onay 409", async () => {
+  it("Hızlı Onayla: yorumsuz REVIEWED olur ve kuyruktan düşer; tekrar çağrı yorumu günceller", async () => {
     const { call, mem } = setup();
     await call("POST", "/api/meal-logs", "clientX", breakfast({ mealId: "m1" }));
     const res = await call("POST", "/api/meal-logs/m1/review", "dietitianA", {
@@ -332,8 +332,12 @@ describe("İnceleme kuyruğu ve onay akışı", () => {
     const again = await call("POST", "/api/meal-logs/m1/review", "dietitianA", {
       clientId: "clientX",
       date: DATE,
+      comment: "Sonradan eklenen not 👏",
     });
-    expect(again.status).toBe(409);
+    expect(again.status).toBe(200);
+    expect(mem.getItem(`CLIENT#clientX#${DATE}`, "MEAL#BREAKFAST#m1")).toMatchObject({
+      dietitianComment: "Sonradan eklenen not 👏",
+    });
   });
 
   it("Yorumla ve Onayla yorumu kaydeder; danışan düzenlerse yeniden incelemeye düşer", async () => {

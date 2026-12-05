@@ -5,7 +5,7 @@ import type { AppDeps } from "../../shared/http/types.js";
 import { assertKeyBelongsToClient, mediaKeys } from "../../shared/s3/media.js";
 import type { ClientScope } from "../../shared/auth/guards.js";
 import { DayRepository } from "../days/day.repository.js";
-import { assertFoodsResolved } from "../foods/food-macros.js";
+import { assertFoodsResolved, resolveItemAmount } from "../foods/food-macros.js";
 import { FoodsRepository } from "../foods/foods.repository.js";
 
 export function toMealItem(meal: MealLog): Item {
@@ -59,7 +59,8 @@ export async function upsertMealLog(
   const { items, totals } = calculateMealMacros(
     input.items.map((i) => {
       const food = foods.get(i.foodId)!;
-      return { foodId: food.foodId, name: food.displayLabel, grams: i.grams, per100g: food.per100g };
+      const resolved = resolveItemAmount(food, i);
+      return { foodId: food.foodId, ...resolved, per100g: food.per100g };
     }),
   );
 
