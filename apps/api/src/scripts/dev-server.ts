@@ -25,7 +25,25 @@ const app = createApp(
   }),
 );
 
+/**
+ * Yalnızca yerel geliştirme için CORS: Expo web (http://localhost:8081) ve LAN'daki cihazlar API'ye
+ * doğrudan istek atar. Üretimde CORS'u API Gateway yönetir.
+ */
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?$/;
+
 createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && LOCAL_ORIGIN.test(origin)) {
+    res.setHeader("access-control-allow-origin", origin);
+    res.setHeader("access-control-allow-headers", "authorization, content-type");
+    res.setHeader("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+    res.setHeader("vary", "origin");
+  }
+  if (req.method === "OPTIONS") {
+    res.writeHead(204).end();
+    return;
+  }
+
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(chunk as Buffer);
   const url = new URL(req.url ?? "/", `http://localhost:${port}`);
