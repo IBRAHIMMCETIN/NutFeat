@@ -13,7 +13,11 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import type { ClientProfile } from "@nutfeat/shared";
+import { ApiError } from "@nutfeat/shared/client";
+import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { registerPushToken, syncReminders } from "../lib/reminders";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -32,6 +36,40 @@ function AuthGate() {
   const signedIn = state.status === "signedIn";
 
   const me = useQuery({ queryKey: ["me"], queryFn: api.me, enabled: signedIn });
+  const clientId = state.status === "signedIn" ? state.user.clientId : "";
+  const plan = useQuery({
+    queryKey: ["activePlan", clientId],
+    enabled: signedIn && !!me.data && !me.data.kvkkConsentRequired,
+    queryFn: async () => {
+      try {
+        return await api.activeDietPlan(clientId);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) return null;
+        throw err;
+      }
+    },
+  });
+  const prefs = (me.data?.profile as ClientProfile | null | undefined)?.notificationPrefs;
+
+  // Kişiselleştirilmiş hatırlatıcılar plan ve tercihler değiştikçe yeniden kurulur.
+  useEffect(() => {
+    if (!signedIn || plan.data === undefined || !prefs) return;
+    void syncReminders(plan.data, prefs).catch(() => undefined);
+  }, [signedIn, plan.data, prefs]);
+
+  // Expo push token kaydı (oturum başına bir kez, en iyi çaba).
+  useEffect(() => {
+    if (signedIn && me.data && !me.data.kvkkConsentRequired) void registerPushToken(api);
+  }, [signedIn, me.data, api]);
+
+  // Bildirime dokunulunca ilgili ekrana git.
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
+      const link = r.notification.request.content.data?.link;
+      if (typeof link === "string") router.push(link as never);
+    });
+    return () => sub.remove();
+  }, [router]);
 
   useEffect(() => {
     if (state.status === "loading") return;
@@ -77,6 +115,8 @@ export default function RootLayout() {
             <Stack.Screen name="login" />
             <Stack.Screen name="kvkk" options={{ gestureEnabled: false }} />
             <Stack.Screen name="meal-log" options={{ presentation: "modal" }} />
+            <Stack.Screen name="notifications" />
+            <Stack.Screen name="profile" />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

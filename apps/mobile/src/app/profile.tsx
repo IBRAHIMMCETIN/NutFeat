@@ -1,0 +1,127 @@
+import { Feather } from "@expo/vector-icons";
+import type { ClientProfile, NotificationPrefs } from "@nutfeat/shared";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { Platform, Pressable, Switch, Text, View } from "react-native";
+import { Avatar } from "../components/Avatar";
+import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
+import { useAuth } from "../lib/auth";
+import { successHaptic, tapHaptic } from "../lib/haptics";
+import { useMe } from "../lib/queries";
+import { fileSize, putFileToS3 } from "../lib/upload";
+
+const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
+  { key: "mealReminders", label: "Öğün hatırlatıcıları", hint: "Plandaki öğün saatlerinde" },
+  { key: "waterReminders", label: "Su hatırlatıcıları", hint: "11:00, 15:00 ve 19:00" },
+  { key: "supplementReminders", label: "Akşam takviye hatırlatması", hint: "21:00" },
+  {
+    key: "dietitianComments",
+    label: "Diyetisyen geri bildirimleri",
+    hint: "Yorum, tahlil değerlendirmesi, yeni plan",
+  },
+];
+
+/** Profil fotoğrafı: kare kırpılmış, 512 px JPEG (~80 KB) olarak doğrudan S3'e yüklenir. */
+async function pickAvatar(): Promise<string | null> {
+  if (Platform.OS === "ios") {
+    const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!p.granted) throw new Error("Fotoğraf erişim izni verilmedi.");
+  }
+  const res = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 1,
+  });
+  const asset = res.canceled ? undefined : res.assets[0];
+  if (!asset) return null;
+  const ctx = ImageManipulator.manipulate(asset.uri);
+  ctx.resize({ width: 512, height: 512 });
+  const saved = await (await ctx.renderAsync()).saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
+  return saved.uri;
+}
+
+export default function ProfileScreen() {
+  const { api, signOut, state } = useAuth();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const me = useMe();
+  const profile = me.data?.profile as ClientProfile | null | undefined;
+  const name = profile?.fullName ?? (state.status === "signedIn" ? state.user.name : "");
+
+  const avatar = useMutation({
+    mutationFn: async () => {
+      const uri = await pickAvatar();
+      if (!uri) return null;
+      const sizeBytes = await fileSize(uri);
+      const ticket = await api.avatarUploadUrl({ mimeType: "image/jpeg", sizeBytes });
+      await putFileToS3(ticket, uri);
+      return api.setAvatar(ticket.key);
+    },
+    onSuccess: (r) => {
+      if (r) successHaptic();
+      void qc.invalidateQueries({ queryKey: ["me"] });
+    },
+  });
+  const prefs = useMutation({
+    mutationFn: (patch: Partial<NotificationPrefs>) => api.updateNotificationPrefs(patch),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["me"] }),
+  });
+
+  return (
+    <Screen>
+      <View className="flex-row items-center gap-3 pt-2">
+        <Pressable onPress={() => router.back()} hitSlop={12} className="rounded-full p-1">
+          <Feather name="chevron-left" size={24} color="#2B241E" />
+        </Pressable>
+        <View className="gap-1">
+          <Eyebrow>Hesabım</Eyebrow>
+          <Heading className="text-3xl">Profilim</Heading>
+        </View>
+      </View>
+
+      <Card className="items-center gap-3 py-8">
+        <Pressable
+          onPress={() => {
+            tapHaptic();
+            avatar.mutate();
+          }}
+        >
+          <Avatar name={name} uri={me.data?.avatarUrl} size="xl" />
+          <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-offwhite bg-accent-gold-dark">
+            <Feather name="camera" size={14} color="#FFFFFF" />
+          </View>
+        </Pressable>
+        <Text className="font-serif text-2xl text-text-primary">{name}</Text>
+        <Body className="text-xs">{profile?.email}</Body>
+        {avatar.isPending && <Body className="text-xs">Fotoğraf yükleniyor…</Body>}
+        <ErrorText error={avatar.error} />
+      </Card>
+
+      <Card className="gap-1">
+        <Text className="mb-2 font-serif text-lg text-text-primary">Bildirimler</Text>
+        {PREF_ROWS.map((row) => (
+          <View key={row.key} className="flex-row items-center gap-3 border-t border-hairline py-3">
+            <View className="flex-1">
+              <Text className="font-sans-medium text-sm text-text-primary">{row.label}</Text>
+              <Body className="text-xs">{row.hint}</Body>
+            </View>
+            <Switch
+              value={profile?.notificationPrefs[row.key] !== false}
+              onValueChange={(v) => prefs.mutate({ [row.key]: v })}
+              trackColor={{ true: "#C5A87C", false: "#EAE0D2" }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        ))}
+        <ErrorText error={prefs.error} />
+      </Card>
+
+      <Pressable onPress={() => void signOut()} className="items-center py-3">
+        <Text className="font-sans text-sm text-status-danger">Çıkış yap</Text>
+      </Pressable>
+    </Screen>
+  );
+}

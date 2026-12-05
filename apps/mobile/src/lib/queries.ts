@@ -56,3 +56,37 @@ export function useMe() {
   const { api, state } = useAuth();
   return useQuery({ queryKey: ["me"], queryFn: api.me, enabled: state.status === "signedIn" });
 }
+
+/** Vücut ölçümleri (Tanita + ev ölçümleri) ve alan bazlı farklar. */
+export function useMeasurements() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  return useQuery({
+    queryKey: ["measurements", clientId],
+    enabled: !!clientId,
+    queryFn: () => api.measurements(clientId),
+  });
+}
+
+/** Danışanın tahlilleri (dosya bağlantıları 5 dk geçerlidir; ekran her açıldığında tazelenir). */
+export function useLabs() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  return useQuery({
+    queryKey: ["labs", clientId],
+    enabled: !!clientId,
+    staleTime: 60_000,
+    queryFn: () => api.labResults(clientId),
+  });
+}
+
+/** Bildirim merkezi (diyetisyen yorumu, tahlil değerlendirmesi, yeni plan, Tanita). */
+export function useNotifications() {
+  const { api, state } = useAuth();
+  return useQuery({
+    queryKey: ["notifications"],
+    enabled: state.status === "signedIn",
+    refetchInterval: 60_000,
+    queryFn: () => api.notifications(),
+  });
+}

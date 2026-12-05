@@ -11,7 +11,8 @@ import { Body, Card, ErrorText, MacroBar, Screen } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { catalogItems, useAddWater, useQuickPlanLog } from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
-import { useActivePlan, useMe, useToday } from "../../lib/queries";
+import { useActivePlan, useMe, useNotifications, useToday } from "../../lib/queries";
+import { Avatar } from "../../components/Avatar";
 
 const WATER_STEPS = [200, 250, 500] as const;
 const liters = (ml: number) =>
@@ -28,6 +29,8 @@ export default function HomeScreen() {
   const now = new Date();
 
   const profile = me.data?.profile as { fullName?: string } | null;
+  const dietitian = me.data?.dietitian ?? null;
+  const unread = useNotifications().data?.unreadCount ?? 0;
   const firstName = (profile?.fullName ?? (state.status === "signedIn" ? state.user.name : "")).split(" ")[0];
   const summary = today.data?.summary;
   const upcoming = plan.data ? nextMeal(plan.data, now) : null;
@@ -36,17 +39,46 @@ export default function HomeScreen() {
   return (
     <Screen>
       <View className="flex-row items-center gap-3 pt-2">
-        <View className="h-12 w-12 items-center justify-center rounded-full border border-hairline bg-champagne">
-          <Text className="font-serif text-lg text-champagne-gold">{firstName?.[0] ?? "N"}</Text>
-        </View>
+        <Pressable onPress={() => router.push("/profile")} accessibilityLabel="Profilim">
+          <Avatar name={profile?.fullName ?? firstName ?? "N"} uri={me.data?.avatarUrl} size="md" />
+        </Pressable>
         <View className="flex-1">
           <Text className="font-serif text-2xl text-text-primary">
             {greetingFor(now)}, {firstName}
           </Text>
           <Body className="text-xs">{longDateTr(now)}</Body>
         </View>
-        <Feather name="bell" size={20} color="#B89356" />
+        <Pressable
+          onPress={() => router.push("/notifications")}
+          hitSlop={10}
+          accessibilityLabel={`Bildirimler${unread ? ` (${unread} okunmamış)` : ""}`}
+          className="p-1"
+        >
+          <Feather name="bell" size={22} color="#B89356" />
+          {unread > 0 && (
+            <View className="absolute -right-0.5 -top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-accent-gold-dark px-1">
+              <Text className="font-sans-semibold text-[10px] text-white">{unread > 9 ? "9+" : unread}</Text>
+            </View>
+          )}
+        </Pressable>
       </View>
+
+      {dietitian && (
+        <Card className="flex-row items-center gap-3 py-4">
+          <Avatar name={dietitian.name} uri={dietitian.avatarUrl} size="md" />
+          <View className="flex-1">
+            <Text className="font-sans text-[11px] uppercase tracking-[1.5px] text-accent-gold-dark">
+              Diyetisyeniniz
+            </Text>
+            <Text className="font-serif text-lg text-text-primary">{dietitian.name}</Text>
+            {(dietitian.title || dietitian.clinicName) && (
+              <Body className="text-xs">
+                {[dietitian.title, dietitian.clinicName].filter(Boolean).join(" · ")}
+              </Body>
+            )}
+          </View>
+        </Card>
+      )}
 
       <ErrorText error={me.error ?? plan.error ?? today.error} />
 
