@@ -28,6 +28,8 @@ const CATEGORY_LABELS = {
 };
 
 const fmt = (n) => String(n).replace(".", ",");
+const portions = (f) =>
+  f.portions ? f.portions.map((p) => `${p.short || f.unit || "Adet"} ${fmt(p.grams)} g`).join(", ") : "—";
 const state = (f) => (f.weightState === "COOKED" ? "Pişmiş" : f.requiresCooking ? "Çiğ" : "Hazır");
 
 const lines = [
@@ -41,7 +43,7 @@ const lines = [
   "önce tartar. Meyve, süt ürünleri, peynir, kuruyemiş, ekmek ve yağlar tüketildiği hâliyle (**Hazır**) verilmiştir.",
   "",
   "Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenmiş referans değerlerdir; pilot",
-  "öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein (P), Karbonhidrat (K), Yağ (Y), Lif.",
+  "öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein, Karbonhidrat, Yağ ve Lif (g). Adetli besinlerde porsiyon seçenekleri (Adet / Boyut) gram karşılıklarıyla verilmiştir.",
   "",
   `**Toplam:** ${foods.length} besin`,
   "",
@@ -51,12 +53,14 @@ for (const [category, label] of Object.entries(CATEGORY_LABELS)) {
   const items = foods.filter((f) => f.category === category);
   if (items.length === 0) continue;
   lines.push(`## ${label} (${items.length})`, "");
-  lines.push("| Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |");
-  lines.push("| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |");
+  lines.push(
+    "| Besin | Durum | kcal | Protein (g) | Karbonhidrat (g) | Yağ (g) | Lif (g) | Varsayılan Porsiyon (g) | Adet / Boyut | Kaynak |",
+  );
+  lines.push("| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |");
   for (const f of items) {
     const p = f.per100g;
     lines.push(
-      `| ${f.displayLabel} | ${state(f)} | ${p.kcal} | ${fmt(p.protein)} | ${fmt(p.carbs)} | ${fmt(p.fat)} | ${fmt(p.fiber ?? 0)} | ${f.defaultServingG ?? "—"} | ${f.source} |`,
+      `| ${f.displayLabel} | ${state(f)} | ${p.kcal} | ${fmt(p.protein)} | ${fmt(p.carbs)} | ${fmt(p.fat)} | ${fmt(p.fiber ?? 0)} | ${f.defaultServingG ?? "—"} | ${portions(f)} | ${f.source} |`,
     );
   }
   lines.push("");

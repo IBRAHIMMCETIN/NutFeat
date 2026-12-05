@@ -643,7 +643,28 @@
       "fiber": 0
     },
     "defaultServingG": 50,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "M",
+        "label": "M (≈ 44 g)",
+        "short": "M",
+        "grams": 44
+      },
+      {
+        "key": "L",
+        "label": "L (≈ 50 g)",
+        "short": "L",
+        "grams": 50
+      },
+      {
+        "key": "XL",
+        "label": "XL (≈ 56 g)",
+        "short": "XL",
+        "grams": 56
+      }
+    ]
   },
   {
     "foodId": "yumurta-aki-cig",
@@ -660,7 +681,16 @@
       "fiber": 0
     },
     "defaultServingG": 33,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 33 g)",
+        "short": "",
+        "grams": 33
+      }
+    ]
   },
   {
     "foodId": "yumurta-sarisi-cig",
@@ -677,7 +707,16 @@
       "fiber": 0
     },
     "defaultServingG": 17,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 17 g)",
+        "short": "",
+        "grams": 17
+      }
+    ]
   },
   {
     "foodId": "kirmizi-mercimek-cig",
@@ -1901,7 +1940,28 @@
       "fiber": 2.4
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 130 g)",
+        "short": "Küçük",
+        "grams": 130
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 180 g)",
+        "short": "Orta",
+        "grams": 180
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 220 g)",
+        "short": "Büyük",
+        "grams": 220
+      }
+    ]
   },
   {
     "foodId": "armut",
@@ -1918,7 +1978,28 @@
       "fiber": 3.1
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 140 g)",
+        "short": "Küçük",
+        "grams": 140
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 180 g)",
+        "short": "Orta",
+        "grams": 180
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 230 g)",
+        "short": "Büyük",
+        "grams": 230
+      }
+    ]
   },
   {
     "foodId": "muz",
@@ -1935,7 +2016,28 @@
       "fiber": 2.6
     },
     "defaultServingG": 120,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 100 g)",
+        "short": "Küçük",
+        "grams": 100
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 120 g)",
+        "short": "Orta",
+        "grams": 120
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 150 g)",
+        "short": "Büyük",
+        "grams": 150
+      }
+    ]
   },
   {
     "foodId": "portakal",
@@ -1952,7 +2054,28 @@
       "fiber": 2.4
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 120 g)",
+        "short": "Küçük",
+        "grams": 120
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 150 g)",
+        "short": "Orta",
+        "grams": 150
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 190 g)",
+        "short": "Büyük",
+        "grams": 190
+      }
+    ]
   },
   {
     "foodId": "mandalina",
@@ -1969,7 +2092,28 @@
       "fiber": 1.8
     },
     "defaultServingG": 100,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 60 g)",
+        "short": "Küçük",
+        "grams": 60
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 80 g)",
+        "short": "Orta",
+        "grams": 80
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 100 g)",
+        "short": "Büyük",
+        "grams": 100
+      }
+    ]
   },
   {
     "foodId": "greyfurt",
@@ -2003,7 +2147,28 @@
       "fiber": 2.8
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 60 g)",
+        "short": "Küçük",
+        "grams": 60
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 80 g)",
+        "short": "Orta",
+        "grams": 80
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 100 g)",
+        "short": "Büyük",
+        "grams": 100
+      }
+    ]
   },
   {
     "foodId": "cilek",
@@ -2122,7 +2287,28 @@
       "fiber": 1.5
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 120 g)",
+        "short": "Küçük",
+        "grams": 120
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 150 g)",
+        "short": "Orta",
+        "grams": 150
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 180 g)",
+        "short": "Büyük",
+        "grams": 180
+      }
+    ]
   },
   {
     "foodId": "nektarin",
@@ -2139,7 +2325,28 @@
       "fiber": 1.7
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 110 g)",
+        "short": "Küçük",
+        "grams": 110
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 140 g)",
+        "short": "Orta",
+        "grams": 140
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 170 g)",
+        "short": "Büyük",
+        "grams": 170
+      }
+    ]
   },
   {
     "foodId": "kayisi",
@@ -2156,7 +2363,28 @@
       "fiber": 2
     },
     "defaultServingG": 120,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 30 g)",
+        "short": "Küçük",
+        "grams": 30
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 40 g)",
+        "short": "Orta",
+        "grams": 40
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 50 g)",
+        "short": "Büyük",
+        "grams": 50
+      }
+    ]
   },
   {
     "foodId": "erik",
@@ -2173,7 +2401,28 @@
       "fiber": 1.4
     },
     "defaultServingG": 100,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 30 g)",
+        "short": "Küçük",
+        "grams": 30
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 45 g)",
+        "short": "Orta",
+        "grams": 45
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 60 g)",
+        "short": "Büyük",
+        "grams": 60
+      }
+    ]
   },
   {
     "foodId": "taze-incir",
@@ -2190,7 +2439,28 @@
       "fiber": 2.9
     },
     "defaultServingG": 100,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 40 g)",
+        "short": "Küçük",
+        "grams": 40
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 50 g)",
+        "short": "Orta",
+        "grams": 50
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 65 g)",
+        "short": "Büyük",
+        "grams": 65
+      }
+    ]
   },
   {
     "foodId": "nar",
@@ -2224,7 +2494,28 @@
       "fiber": 3
     },
     "defaultServingG": 100,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 60 g)",
+        "short": "Küçük",
+        "grams": 60
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 75 g)",
+        "short": "Orta",
+        "grams": 75
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 90 g)",
+        "short": "Büyük",
+        "grams": 90
+      }
+    ]
   },
   {
     "foodId": "ananas",
@@ -2275,7 +2566,28 @@
       "fiber": 6.7
     },
     "defaultServingG": 60,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 100 g)",
+        "short": "Küçük",
+        "grams": 100
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 140 g)",
+        "short": "Orta",
+        "grams": 140
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 180 g)",
+        "short": "Büyük",
+        "grams": 180
+      }
+    ]
   },
   {
     "foodId": "yaban-mersini",
@@ -2360,7 +2672,28 @@
       "fiber": 1.9
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 200 g)",
+        "short": "Küçük",
+        "grams": 200
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 250 g)",
+        "short": "Orta",
+        "grams": 250
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 300 g)",
+        "short": "Büyük",
+        "grams": 300
+      }
+    ]
   },
   {
     "foodId": "trabzon-hurmasi",
@@ -2377,7 +2710,28 @@
       "fiber": 3.6
     },
     "defaultServingG": 150,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 150 g)",
+        "short": "Küçük",
+        "grams": 150
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 170 g)",
+        "short": "Orta",
+        "grams": 170
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 200 g)",
+        "short": "Büyük",
+        "grams": 200
+      }
+    ]
   },
   {
     "foodId": "yenidunya",
@@ -2411,7 +2765,16 @@
       "fiber": 6.7
     },
     "defaultServingG": 24,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 24 g)",
+        "short": "",
+        "grams": 24
+      }
+    ]
   },
   {
     "foodId": "kuru-kayisi",
@@ -2428,7 +2791,16 @@
       "fiber": 7.3
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 8 g)",
+        "short": "",
+        "grams": 8
+      }
+    ]
   },
   {
     "foodId": "kuru-incir",
@@ -2445,7 +2817,16 @@
       "fiber": 9.8
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 20 g)",
+        "short": "",
+        "grams": 20
+      }
+    ]
   },
   {
     "foodId": "kuru-uzum",
@@ -2479,7 +2860,16 @@
       "fiber": 7.1
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 9 g)",
+        "short": "",
+        "grams": 9
+      }
+    ]
   },
   {
     "foodId": "inek-sutu-tam-yagli-3",
@@ -2836,7 +3226,16 @@
       "fiber": 6.7
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 4 g)",
+        "short": "",
+        "grams": 4
+      }
+    ]
   },
   {
     "foodId": "badem",
@@ -2853,7 +3252,16 @@
       "fiber": 12.5
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 1.2 g)",
+        "short": "",
+        "grams": 1.2
+      }
+    ]
   },
   {
     "foodId": "findik",
@@ -2870,7 +3278,16 @@
       "fiber": 9.7
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 1 g)",
+        "short": "",
+        "grams": 1
+      }
+    ]
   },
   {
     "foodId": "antep-fistigi",
@@ -3074,7 +3491,22 @@
       "fiber": 2.4
     },
     "defaultServingG": 50,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "İnce",
+        "label": "İnce Dilim (≈ 20 g)",
+        "short": "İnce",
+        "grams": 20
+      },
+      {
+        "key": "Normal",
+        "label": "Normal Dilim (≈ 30 g)",
+        "short": "Normal",
+        "grams": 30
+      }
+    ]
   },
   {
     "foodId": "tam-bugday-ekmegi",
@@ -3091,7 +3523,22 @@
       "fiber": 6
     },
     "defaultServingG": 50,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "İnce",
+        "label": "İnce Dilim (≈ 20 g)",
+        "short": "İnce",
+        "grams": 20
+      },
+      {
+        "key": "Normal",
+        "label": "Normal Dilim (≈ 30 g)",
+        "short": "Normal",
+        "grams": 30
+      }
+    ]
   },
   {
     "foodId": "cavdar-ekmegi",
@@ -3108,7 +3555,22 @@
       "fiber": 5.8
     },
     "defaultServingG": 50,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "İnce",
+        "label": "İnce Dilim (≈ 20 g)",
+        "short": "İnce",
+        "grams": 20
+      },
+      {
+        "key": "Normal",
+        "label": "Normal Dilim (≈ 30 g)",
+        "short": "Normal",
+        "grams": 30
+      }
+    ]
   },
   {
     "foodId": "lavas",
@@ -3125,7 +3587,16 @@
       "fiber": 2.2
     },
     "defaultServingG": 50,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 50 g)",
+        "short": "",
+        "grams": 50
+      }
+    ]
   },
   {
     "foodId": "tam-bugday-lavas",
@@ -3142,7 +3613,16 @@
       "fiber": 6
     },
     "defaultServingG": 50,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 50 g)",
+        "short": "",
+        "grams": 50
+      }
+    ]
   },
   {
     "foodId": "bazlama",
@@ -3159,7 +3639,16 @@
       "fiber": 2
     },
     "defaultServingG": 80,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 120 g)",
+        "short": "",
+        "grams": 120
+      }
+    ]
   },
   {
     "foodId": "simit",
@@ -3176,7 +3665,16 @@
       "fiber": 2.5
     },
     "defaultServingG": 100,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 100 g)",
+        "short": "",
+        "grams": 100
+      }
+    ]
   },
   {
     "foodId": "galeta",
@@ -3193,7 +3691,16 @@
       "fiber": 6.3
     },
     "defaultServingG": 20,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 8 g)",
+        "short": "",
+        "grams": 8
+      }
+    ]
   },
   {
     "foodId": "pirinc-patlagi",
@@ -3210,7 +3717,16 @@
       "fiber": 4.2
     },
     "defaultServingG": 10,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 9 g)",
+        "short": "",
+        "grams": 9
+      }
+    ]
   },
   {
     "foodId": "zeytinyagi",
@@ -3295,7 +3811,16 @@
       "fiber": 3.3
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 4 g)",
+        "short": "",
+        "grams": 4
+      }
+    ]
   },
   {
     "foodId": "siyah-zeytin",
@@ -3312,7 +3837,16 @@
       "fiber": 3.2
     },
     "defaultServingG": 30,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 4 g)",
+        "short": "",
+        "grams": 4
+      }
+    ]
   },
   {
     "foodId": "bal",
@@ -3652,7 +4186,22 @@
       "fiber": 2.2
     },
     "defaultServingG": 50,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "İnce",
+        "label": "İnce Dilim (≈ 25 g)",
+        "short": "İnce",
+        "grams": 25
+      },
+      {
+        "key": "Normal",
+        "label": "Normal Dilim (≈ 40 g)",
+        "short": "Normal",
+        "grams": 40
+      }
+    ]
   },
   {
     "foodId": "yufka-cig",
@@ -3686,7 +4235,16 @@
       "fiber": 6
     },
     "defaultServingG": 10,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 8 g)",
+        "short": "",
+        "grams": 8
+      }
+    ]
   },
   {
     "foodId": "tam-bugday-galeta",
@@ -3703,7 +4261,16 @@
       "fiber": 10
     },
     "defaultServingG": 20,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 8 g)",
+        "short": "",
+        "grams": 8
+      }
+    ]
   },
   {
     "foodId": "badem-ezmesi-sekersiz",
