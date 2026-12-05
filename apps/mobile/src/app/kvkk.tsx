@@ -1,3 +1,4 @@
+import { Feather } from "@expo/vector-icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -25,9 +26,9 @@ function Check({
       className="flex-row gap-3"
     >
       <View
-        className={`mt-0.5 h-5 w-5 items-center justify-center rounded-md border ${checked ? "border-accent-gold-dark bg-accent-gold-dark" : "border-accent-gold bg-white"}`}
+        className={`mt-0.5 h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 ${checked ? "border-accent-gold-dark bg-accent-gold-dark" : "border-accent-gold bg-white"}`}
       >
-        {checked && <Text className="text-xs text-white">✓</Text>}
+        {checked && <Feather name="check" size={14} color="#FFFFFF" />}
       </View>
       <Text className="flex-1 font-sans text-sm leading-5 text-text-primary">{children}</Text>
     </Pressable>

@@ -1,24 +1,22 @@
 import { Feather } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { formatMacroLine } from "@nutfeat/shared";
+import { useRouter } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../../components/ui";
 import { mealLabel } from "../../lib/day";
 import { useActivePlan } from "../../lib/queries";
 
-/** Günlük Diyet Planım: öğün saatleri, öğün kalori hedefleri ve önerilen besin/gramajlar. */
+/** Günlük Diyet Planım: öğün saatleri, kalori hedefleri, öğün bazlı makro toplamları ve besin/gramajlar. */
 export default function MealsScreen() {
   const plan = useActivePlan();
+  const router = useRouter();
 
   return (
     <Screen>
       <View className="gap-1 pt-2">
         <Eyebrow>Diyet Planım</Eyebrow>
         <Heading className="text-3xl">{plan.data?.title ?? "Günlük Diyet Planım"}</Heading>
-        {plan.data && (
-          <Body>
-            Günlük hedef {plan.data.dailyTargets.kcal} kcal · P {plan.data.dailyTargets.protein} g · K{" "}
-            {plan.data.dailyTargets.carbs} g · Y {plan.data.dailyTargets.fat} g
-          </Body>
-        )}
+        {plan.data && <Body>Günlük hedef {formatMacroLine(plan.data.dailyTargets)}</Body>}
       </View>
       <ErrorText error={plan.error} />
       {plan.data === null && (
@@ -27,36 +25,55 @@ export default function MealsScreen() {
         </Placeholder>
       )}
       {plan.data?.meals.map((meal) => (
-        <Card key={meal.type} className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text className="font-serif text-xl text-text-primary">{mealLabel(meal)}</Text>
-            <View className="flex-row items-center gap-1.5">
-              <Feather name="clock" size={14} color="#C5A87C" />
-              <Text className="font-sans-medium text-sm text-text-secondary">{meal.scheduledTime}</Text>
+        <Pressable
+          key={meal.type}
+          onPress={() => router.push({ pathname: "/meal-log", params: { mealType: meal.type } })}
+          className="active:opacity-90"
+        >
+          <Card className="gap-3">
+            <View className="flex-row items-center justify-between">
+              <Text className="font-serif text-xl text-text-primary">{mealLabel(meal)}</Text>
+              <View className="flex-row items-center gap-1.5">
+                <Feather name="clock" size={14} color="#C5A87C" />
+                <Text className="font-sans-medium text-sm text-text-secondary">{meal.scheduledTime}</Text>
+              </View>
             </View>
-          </View>
-          <View className="self-start rounded-full bg-bg-elevated px-3 py-1">
-            <Text className="font-sans-semibold text-xs text-accent-gold-dark">
-              Hedef {meal.targetKcal} kcal
-            </Text>
-          </View>
-          {meal.items.map((item, i) => (
-            <View
-              key={i}
-              className="flex-row justify-between border-b border-border-soft pb-2 last:border-b-0"
-            >
-              <Text className="flex-1 font-sans text-sm text-text-primary">{item.name}</Text>
-              <Text className="font-sans-medium text-sm text-text-secondary">{item.grams} g</Text>
-            </View>
-          ))}
-          {meal.note ? (
-            <View className="rounded-2xl bg-bg-elevated px-4 py-3">
-              <Text className="font-sans text-xs italic text-text-secondary">
-                Diyetisyen notu: {meal.note}
+            <View className="self-start rounded-full bg-bg-elevated px-3 py-1">
+              <Text className="font-sans-semibold text-xs text-accent-gold-dark">
+                Hedef {meal.targetKcal} kcal
               </Text>
             </View>
-          ) : null}
-        </Card>
+            {meal.totals && (
+              <Text className="font-sans-medium text-xs leading-5 text-accent-gold-dark">
+                {formatMacroLine(meal.totals)}
+              </Text>
+            )}
+            {meal.items.map((item, i) => (
+              <View key={i} className="border-b border-border-soft pb-2">
+                <View className="flex-row justify-between gap-3">
+                  <Text className="flex-1 font-sans text-sm text-text-primary">{item.name}</Text>
+                  <Text className="font-sans-medium text-sm text-text-secondary">{item.grams} g</Text>
+                </View>
+                {item.macros && (
+                  <Text className="mt-0.5 font-sans text-[11px] leading-4 text-text-secondary">
+                    {formatMacroLine(item.macros)}
+                  </Text>
+                )}
+              </View>
+            ))}
+            {meal.note ? (
+              <View className="rounded-2xl bg-bg-elevated px-4 py-3">
+                <Text className="font-sans text-xs italic text-text-secondary">
+                  Diyetisyen notu: {meal.note}
+                </Text>
+              </View>
+            ) : null}
+            <View className="flex-row items-center justify-end gap-1.5">
+              <Feather name="camera" size={14} color="#9C7A47" />
+              <Text className="font-sans-medium text-xs text-accent-gold-dark">Öğünü kaydet</Text>
+            </View>
+          </Card>
+        </Pressable>
       ))}
       {plan.data && (
         <Body className="text-center text-xs">

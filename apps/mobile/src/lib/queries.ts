@@ -1,11 +1,18 @@
+import { isoDateInTimeZone } from "@nutfeat/shared";
 import { ApiError } from "@nutfeat/shared/client";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "./auth";
 
-/** Danışanın aktif diyet planı (yoksa `null`). Kapsam API'de JWT'deki clientId ile doğrulanır. */
+/** Oturumdaki danışanın kimliği (API kapsamı yine JWT'den doğrulanır). */
+export function useClientId(): string {
+  const { state } = useAuth();
+  return state.status === "signedIn" ? state.user.clientId : "";
+}
+
+/** Danışanın aktif diyet planı (yoksa `null`). */
 export function useActivePlan() {
-  const { api, state } = useAuth();
-  const clientId = state.status === "signedIn" ? state.user.clientId : "";
+  const { api } = useAuth();
+  const clientId = useClientId();
   return useQuery({
     queryKey: ["activePlan", clientId],
     enabled: !!clientId,
@@ -17,6 +24,31 @@ export function useActivePlan() {
         throw err;
       }
     },
+  });
+}
+
+export const todayIso = () => isoDateInTimeZone(new Date());
+
+/** Bugünün özeti, öğün kayıtları, su ve uyku (ana sayfa kalori halkası bundan beslenir). */
+export function useToday() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  const date = todayIso();
+  return useQuery({
+    queryKey: ["day", clientId, date],
+    enabled: !!clientId,
+    queryFn: () => api.getDay(clientId, date),
+  });
+}
+
+/** Galeri: son 30 günün öğün kayıtları (fotoğraf + diyetisyen onay/yorum durumu). */
+export function useMealHistory() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  return useQuery({
+    queryKey: ["mealLogs", clientId],
+    enabled: !!clientId,
+    queryFn: () => api.mealLogs(clientId, 30),
   });
 }
 

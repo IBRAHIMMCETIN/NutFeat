@@ -6,5 +6,5 @@
     "types": ["nativewind/types"]
   },
   "include": ["**/*.ts", "**/*.tsx", "nativewind-env.d.ts"],
-  "exclude": ["node_modules", "vitest.config.ts", "**/*.test.ts"]
+  "exclude": ["node_modules", "vitest.config.mts", "**/*.test.ts"]
 }

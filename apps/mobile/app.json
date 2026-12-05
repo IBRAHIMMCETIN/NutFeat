@@ -14,15 +14,38 @@
     },
     "android": {
       "package": "app.nutfeat.client",
-      "adaptiveIcon": { "backgroundColor": "#FAF6F0", "foregroundImage": "./assets/icon.png" }
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF6F0",
+        "foregroundImage": "./assets/icon.png"
+      }
     },
-    "web": { "output": "single", "bundler": "metro" },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#FDFBF7", "image": "./assets/icon.png", "imageWidth": 96 }]
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "NutFeat, öğün fotoğraflarınızı diyetisyeninizle paylaşabilmeniz için galerinize erişir.",
+          "cameraPermission": "NutFeat, tabağınızın fotoğrafını çekebilmeniz için kameranızı kullanır.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FDFBF7",
+          "image": "./assets/icon.png",
+          "imageWidth": 96
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }
