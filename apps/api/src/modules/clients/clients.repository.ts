@@ -1,0 +1,164 @@
+import {
+  ClientProfileSchema,
+  DEFAULT_NOTIFICATION_PREFS,
+  DailySummaryMetricsSchema,
+  SK_PREFIX,
+  keys,
+  type ClientProfile,
+  type CreateClientInput,
+  type DailySummaryMetrics,
+  type UpdateClientTargetsInput,
+} from "@nutfeat/shared";
+import type { Db, Item, Page } from "../../shared/db/dynamo.js";
+
+export function toClientItem(profile: ClientProfile, cognitoSub: string): Item {
+  return {
+    ...keys.clientProfile(profile.tenantId, profile.clientId),
+    ...keys.clientProfileByCognitoSub(cognitoSub),
+    entity: "CLIENT",
+    cognitoSub,
+    ...profile,
+  };
+}
+
+export function fromClientItem(item: Item): ClientProfile {
+  return ClientProfileSchema.parse(item);
+}
+
+export function newClientProfile(
+  input: CreateClientInput,
+  ids: { tenantId: string; clientId: string },
+  now: string,
+): ClientProfile {
+  return {
+    clientId: ids.clientId,
+    tenantId: ids.tenantId,
+    fullName: input.fullName,
+    email: input.email.toLowerCase(),
+    ...(input.phone !== undefined ? { phone: input.phone } : {}),
+    ...(input.birthDate !== undefined ? { birthDate: input.birthDate } : {}),
+    ...(input.gender !== undefined ? { gender: input.gender } : {}),
+    ...(input.heightCm !== undefined ? { heightCm: input.heightCm } : {}),
+    targets: input.targets,
+    notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
+    status: "INVITED",
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export type DaySummarySnapshot = Pick<
+  DailySummaryMetrics,
+  | "adherencePct"
+  | "consumedKcal"
+  | "targetKcal"
+  | "loggedMealsCount"
+  | "plannedMealsCount"
+  | "waterConsumedMl"
+  | "waterTargetMl"
+  | "waterCompletionPct"
+  | "sleepDurationHours"
+  | "sleepQuality"
+  | "supplementsTakenCount"
+  | "supplementsPlannedCount"
+>;
+
+const SNAPSHOT_FIELDS = [
+  "adherencePct",
+  "consumedKcal",
+  "targetKcal",
+  "loggedMealsCount",
+  "plannedMealsCount",
+  "waterConsumedMl",
+  "waterTargetMl",
+  "waterCompletionPct",
+  "sleepDurationHours",
+  "sleepQuality",
+  "supplementsTakenCount",
+  "supplementsPlannedCount",
+] as const;
+
+function toSnapshot(item: Item): DaySummarySnapshot | null {
+  const parsed = DailySummaryMetricsSchema.pick(
+    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, true])) as Record<
+      (typeof SNAPSHOT_FIELDS)[number],
+      true
+    >,
+  ).safeParse(item);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Bir günlük özet listesini çekerken taranacak azami sayfa sayısı (danışan sayısıyla sınırlıdır). */
+const MAX_SUMMARY_PAGES = 10;
+
+export class ClientsRepository {
+  constructor(private readonly db: Db) {}
+
+  async create(profile: ClientProfile, cognitoSub: string): Promise<void> {
+    await this.db.put(toClientItem(profile, cognitoSub), { ConditionExpression: "attribute_not_exists(PK)" });
+  }
+
+  /** Erişim deseni 1: `PK = TENANT#<tId>`, `SK begins_with CLIENT#` (sayfalı). */
+  async listByTenant(tenantId: string, limit: number, cursor?: string): Promise<Page<ClientProfile>> {
+    const page = await this.db.query({
+      partition: keys.tenantProfile(tenantId).PK,
+      sortKey: { beginsWith: SK_PREFIX.client },
+      limit,
+      cursor: cursor ?? null,
+    });
+    return { items: page.items.map(fromClientItem), nextCursor: page.nextCursor };
+  }
+
+  async get(tenantId: string, clientId: string): Promise<ClientProfile | null> {
+    const item = await this.db.get(keys.clientProfile(tenantId, clientId));
+    return item ? fromClientItem(item) : null;
+  }
+
+  /** Yalnızca gönderilen hedef alanlarını günceller (kayıt yoksa ConditionalCheckFailed → 409). */
+  async updateTargets(
+    tenantId: string,
+    clientId: string,
+    targets: UpdateClientTargetsInput,
+    now: string,
+  ): Promise<ClientProfile> {
+    const names: Record<string, string> = { "#targets": "targets", "#updatedAt": "updatedAt" };
+    const values: Record<string, unknown> = { ":now": now };
+    const sets = ["#updatedAt = :now"];
+    Object.entries(targets).forEach(([key, value], i) => {
+      names[`#t${i}`] = key;
+      values[`:t${i}`] = value;
+      sets.push(`#targets.#t${i} = :t${i}`);
+    });
+    const attrs = await this.db.update({
+      Key: keys.clientProfile(tenantId, clientId),
+      UpdateExpression: `SET ${sets.join(", ")}`,
+      ConditionExpression: "attribute_exists(PK)",
+      ExpressionAttributeNames: names,
+      ExpressionAttributeValues: values,
+      ReturnValues: "ALL_NEW",
+    });
+    return fromClientItem(attrs ?? {});
+  }
+
+  /** Erişim deseni 3: `GSI1PK = TENANT#<tId>#DATE#<date>` → danışan bazlı günlük özetler. */
+  async daySummaries(tenantId: string, date: string): Promise<Map<string, DaySummarySnapshot>> {
+    const result = new Map<string, DaySummarySnapshot>();
+    let cursor: string | null = null;
+    for (let i = 0; i < MAX_SUMMARY_PAGES; i++) {
+      const page: Page = await this.db.query({
+        index: "GSI1",
+        partition: keys.gsi1.tenantDate(tenantId, date),
+        limit: 100,
+        cursor,
+      });
+      for (const item of page.items) {
+        const clientId = typeof item.clientId === "string" ? item.clientId : undefined;
+        const snapshot = toSnapshot(item);
+        if (clientId && snapshot) result.set(clientId, snapshot);
+      }
+      cursor = page.nextCursor;
+      if (!cursor) break;
+    }
+    return result;
+  }
+}
