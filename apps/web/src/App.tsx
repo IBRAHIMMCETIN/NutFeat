@@ -5,7 +5,8 @@ import { useAuth } from "./lib/auth";
 import { LoginPage } from "./pages/LoginPage";
 
 // Sayfalar ayrı parçalara bölünür (Recharts vb. yalnızca gereken sayfada yüklenir).
-const page = <K extends string>(loader: () => Promise<Record<K, ComponentType>>, name: K) =>
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const page = <K extends string>(loader: () => Promise<Record<K, ComponentType<any>>>, name: K) =>
   lazy(() => loader().then((m) => ({ default: m[name] })));
 const OverviewPage = page(() => import("./pages/OverviewPage"), "OverviewPage");
 const ClientsPage = page(() => import("./pages/ClientsPage"), "ClientsPage");
@@ -34,7 +35,11 @@ export function App() {
         <Route path="clients" element={<ClientsPage />} />
         <Route path="clients/new" element={<NewClientPage />} />
         <Route path="clients/:clientId" element={<ClientDetailPage />} />
-        <Route path="clients/:clientId/diet-plan/new" element={<DietPlanEditorPage />} />
+        <Route path="clients/:clientId/diet-plan/new" element={<DietPlanEditorPage key="new" mode="new" />} />
+        <Route
+          path="clients/:clientId/diet-plan/edit"
+          element={<DietPlanEditorPage key="edit" mode="edit" />}
+        />
         <Route path="diet-plans" element={<DietPlansPage />} />
         <Route path="reviews" element={<ReviewsPage />} />
         <Route path="labs" element={<LabsPage />} />

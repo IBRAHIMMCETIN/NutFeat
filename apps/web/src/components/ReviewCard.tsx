@@ -1,14 +1,17 @@
 import { MEAL_TYPE_LABELS_TR, formatMacroLine } from "@nutfeat/shared";
 import type { DashboardOverview, PendingReviewItem } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, ImageOff, MessageSquareText } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, Check, ImageOff, MessageSquareText } from "lucide-react";
+import { useRef, useState } from "react";
 import { useApi } from "../lib/auth";
 import { fmt1, fmtInt } from "../lib/format";
+import { EmojiPicker } from "./EmojiPicker";
+import { ReviewStatusBadge } from "./ReviewStatusBadge";
 import { useToast } from "./Toast";
 import { Avatar, Button, ErrorNote, ProgressBar } from "./ui";
 
 type ReviewsPage = { items: PendingReviewItem[]; nextCursor: string | null };
+type Action = "approve" | "comment" | "flag";
 
 function DayBar({
   label,
@@ -36,51 +39,73 @@ function DayBar({
   );
 }
 
+const SUCCESS: Record<Action, string> = {
+  approve: "Öğün hızlıca onaylandı.",
+  comment: "Yorum gönderildi ve öğün onaylandı.",
+  flag: "Öğün “Plana Uygun Değil” olarak işaretlendi.",
+};
+
 /**
- * "Bugünkü Öğün İncelemeleri" kartı: tabak fotoğrafı, besin/gramaj listesi, günlük makro çubukları ve
- * "Yorumla ve Onayla" ile yorumsuz "Hızlı Onayla" aksiyonları.
+ * Öğün inceleme kartı: tabak fotoğrafı, besin/gramaj listesi, günlük makro çubukları ve aksiyonlar:
+ * "Hızlı Onayla", "Yorumla ve Onayla", "Plana Uygun Değil" (dikkat notu). `mode="reviewed"` iken
+ * (İncelenenler sekmesi) durum ve yorum gösterilir, yorum düzenlenebilir.
  */
-export function ReviewCard({ item, compact = false }: { item: PendingReviewItem; compact?: boolean }) {
+export function ReviewCard({
+  item,
+  compact = false,
+  mode = "pending",
+}: {
+  item: PendingReviewItem;
+  compact?: boolean;
+  mode?: "pending" | "reviewed";
+}) {
   const api = useApi();
   const qc = useQueryClient();
   const toast = useToast();
-  const [comment, setComment] = useState("");
+  const [comment, setComment] = useState(mode === "reviewed" ? (item.dietitianComment ?? "") : "");
+  const [editing, setEditing] = useState(mode === "pending");
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
 
   const review = useMutation({
-    mutationFn: (withComment: boolean) =>
+    mutationFn: (action: Action) =>
       api.reviewMeal(item.mealId, {
         clientId: item.clientId,
         date: item.date,
-        ...(withComment && comment.trim() ? { comment: comment.trim() } : {}),
+        outcome: action === "flag" ? "NEEDS_REVISION" : "APPROVED",
+        ...(action !== "approve" && comment.trim() ? { comment: comment.trim() } : {}),
       }),
-    // Optimistic UI: kart kuyruktan ve "Bekleyen Öğün" sayacından anında düşer; hata olursa geri gelir.
+    // Optimistic UI: bekleyen kart kuyruktan ve "Bekleyen Öğün" sayacından anında düşer; hata olursa geri gelir.
     onMutate: async () => {
-      await qc.cancelQueries({ queryKey: ["reviews", "pending"] });
+      await qc.cancelQueries({ queryKey: ["reviews"] });
       await qc.cancelQueries({ queryKey: ["dashboard"] });
       const previousReviews = qc.getQueryData<ReviewsPage>(["reviews", "pending"]);
       const previousDashboard = qc.getQueryData<DashboardOverview>(["dashboard"]);
-      qc.setQueryData<ReviewsPage>(["reviews", "pending"], (page) =>
-        page ? { ...page, items: page.items.filter((i) => i.mealId !== item.mealId) } : page,
-      );
-      qc.setQueryData<DashboardOverview>(["dashboard"], (d) =>
-        d ? { ...d, pendingMealsCount: Math.max(0, d.pendingMealsCount - 1) } : d,
-      );
+      if (mode === "pending") {
+        qc.setQueryData<ReviewsPage>(["reviews", "pending"], (page) =>
+          page ? { ...page, items: page.items.filter((i) => i.mealId !== item.mealId) } : page,
+        );
+        qc.setQueryData<DashboardOverview>(["dashboard"], (d) =>
+          d ? { ...d, pendingMealsCount: Math.max(0, d.pendingMealsCount - 1) } : d,
+        );
+      }
       return { previousReviews, previousDashboard };
     },
-    onError: (err, _withComment, ctx) => {
+    onError: (err, _action, ctx) => {
       if (ctx?.previousReviews) qc.setQueryData(["reviews", "pending"], ctx.previousReviews);
       if (ctx?.previousDashboard) qc.setQueryData(["dashboard"], ctx.previousDashboard);
       toast.show(
         "error",
-        `${item.clientName} öğünü onaylanamadı: ${err instanceof Error ? err.message : "hata"}`,
+        `${item.clientName} öğünü kaydedilemedi: ${err instanceof Error ? err.message : "hata"}`,
       );
     },
-    onSuccess: (_res, withComment) => {
-      toast.show("success", withComment ? "Yorum gönderildi ve öğün onaylandı." : "Öğün hızlıca onaylandı.");
+    onSuccess: (_res, action) => {
+      toast.show("success", mode === "reviewed" ? "İnceleme güncellendi." : SUCCESS[action]);
+      if (mode === "reviewed") setEditing(false);
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["reviews"] });
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
+      void qc.invalidateQueries({ queryKey: ["client-meals", item.clientId] });
     },
   });
 
@@ -90,20 +115,30 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
     day: "numeric",
     month: "long",
   }).format(new Date(item.createdAt));
+  const reviewedAt =
+    item.reviewedAt &&
+    new Intl.DateTimeFormat("tr-TR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      day: "numeric",
+      month: "short",
+    }).format(new Date(item.reviewedAt));
+  const flagged = item.reviewStatus === "NEEDS_REVISION";
 
   return (
-    <article className="grid gap-5 rounded-2xl border border-border-soft bg-bg-canvas/70 p-5 md:grid-cols-[180px_1fr_260px]">
+    <article className="grid gap-5 rounded-2xl border border-hairline bg-ivory/70 p-5 md:grid-cols-[180px_1fr_280px]">
       <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
         <Avatar name={item.clientName || "?"} size="lg" />
         <p className="font-serif text-lg leading-tight text-text-primary">{item.clientName}</p>
         <p className="text-xs text-text-secondary">{time}</p>
-        <span className="rounded-full bg-bg-elevated px-2.5 py-0.5 text-xs text-accent-gold-dark ring-1 ring-border-soft">
+        <span className="rounded-full bg-champagne px-2.5 py-0.5 text-xs text-champagne-gold ring-1 ring-hairline">
           {MEAL_TYPE_LABELS_TR[item.mealType]}
         </span>
+        {mode === "reviewed" && <ReviewStatusBadge status={item.reviewStatus} />}
       </div>
 
       <div className="flex gap-4">
-        <div className="h-36 w-36 shrink-0 overflow-hidden rounded-2xl bg-bg-elevated ring-1 ring-border-soft">
+        <div className="h-36 w-36 shrink-0 overflow-hidden rounded-2xl bg-champagne ring-1 ring-hairline">
           {item.photoUrl ? (
             <img
               src={item.photoUrl}
@@ -112,7 +147,7 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-xs text-text-secondary">
-              <ImageOff className="h-5 w-5 text-accent-gold" /> Fotoğraf yok
+              <ImageOff className="h-5 w-5 text-champagne-gold" /> Fotoğraf yok
             </div>
           )}
         </div>
@@ -123,8 +158,8 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
             {fmt1(item.totals.fat)} g
           </p>
           <ul className="mt-3 space-y-1.5 text-sm">
-            {item.items.map((i) => (
-              <li key={i.foodId}>
+            {item.items.map((i, idx) => (
+              <li key={`${i.foodId}-${idx}`}>
                 <div className="flex justify-between gap-3">
                   <span className="truncate">{i.name}</span>
                   <span className="num text-text-secondary">{fmtInt(i.grams)} g</span>
@@ -141,8 +176,8 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
 
       <div className="flex flex-col gap-3">
         {item.day && (
-          <div className="space-y-2 rounded-xl bg-bg-elevated/70 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-gold-dark">
+          <div className="space-y-2 rounded-xl bg-champagne/70 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-champagne-gold">
               Günlük Toplam
             </p>
             <DayBar label="Kalori" value={item.day.consumedKcal} target={item.day.targetKcal} unit="kcal" />
@@ -151,32 +186,94 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
             <DayBar label="Yağ" value={item.day.consumedFat} target={item.day.targetFat} />
           </div>
         )}
-        <textarea
-          className="input min-h-20 text-sm"
-          placeholder="Kısa ve motive edici bir yorum yazın…"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          aria-label={`${item.clientName} için yorum`}
-        />
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            className="flex-1"
-            loading={review.isPending && review.variables === false}
-            disabled={review.isPending}
-            onClick={() => review.mutate(false)}
-          >
-            <Check className="h-4 w-4" /> Hızlı Onayla
-          </Button>
-          <Button
-            className="flex-1"
-            loading={review.isPending && review.variables === true}
-            disabled={review.isPending || !comment.trim()}
-            onClick={() => review.mutate(true)}
-          >
-            <MessageSquareText className="h-4 w-4" /> Yorumla ve Onayla
-          </Button>
-        </div>
+
+        {mode === "reviewed" && !editing ? (
+          <>
+            <div
+              className={`rounded-xl border px-3.5 py-3 text-sm ${flagged ? "border-status-danger/30 bg-status-danger/5" : "border-hairline bg-offwhite"}`}
+            >
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+                Diyetisyen yorumu{reviewedAt ? ` · ${reviewedAt}` : ""}
+              </p>
+              <p className="text-text-primary">{item.dietitianComment ?? "Yorumsuz onaylandı."}</p>
+            </div>
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              <MessageSquareText className="h-4 w-4" /> Yorumu Düzenle
+            </Button>
+          </>
+        ) : (
+          <>
+            <div className="flex items-start gap-2">
+              <textarea
+                ref={textRef}
+                className="input min-h-20 flex-1 text-sm"
+                placeholder="Kısa ve motive edici bir yorum yazın… (Plana Uygun Değil için yönlendirici bir not önerilir)"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                aria-label={`${item.clientName} için yorum`}
+              />
+              <EmojiPicker targetRef={textRef} value={comment} onChange={setComment} />
+            </div>
+            {mode === "pending" ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="secondary"
+                  loading={review.isPending && review.variables === "approve"}
+                  disabled={review.isPending}
+                  onClick={() => review.mutate("approve")}
+                >
+                  <Check className="h-4 w-4" /> Hızlı Onayla
+                </Button>
+                <Button
+                  loading={review.isPending && review.variables === "comment"}
+                  disabled={review.isPending || !comment.trim()}
+                  onClick={() => review.mutate("comment")}
+                >
+                  <MessageSquareText className="h-4 w-4" /> Yorumla ve Onayla
+                </Button>
+                <button
+                  type="button"
+                  disabled={review.isPending}
+                  onClick={() => {
+                    if (!comment.trim()) {
+                      textRef.current?.focus();
+                      toast.show(
+                        "error",
+                        "Danışanı yönlendirmek için kısa bir dikkat notu yazmanız önerilir.",
+                      );
+                      return;
+                    }
+                    review.mutate("flag");
+                  }}
+                  className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 px-4 py-2.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 disabled:opacity-50"
+                >
+                  <AlertTriangle className="h-4 w-4" /> Plana Uygun Değil
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  loading={review.isPending && review.variables !== "flag"}
+                  disabled={review.isPending}
+                  onClick={() => review.mutate(comment.trim() ? "comment" : "approve")}
+                >
+                  <Check className="h-4 w-4" /> Onaylı Kaydet
+                </Button>
+                <button
+                  type="button"
+                  disabled={review.isPending}
+                  onClick={() => review.mutate("flag")}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 px-3 py-2.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 disabled:opacity-50"
+                >
+                  <AlertTriangle className="h-4 w-4" /> Uygun Değil
+                </button>
+                <Button variant="ghost" className="col-span-2" onClick={() => setEditing(false)}>
+                  Vazgeç
+                </Button>
+              </div>
+            )}
+          </>
+        )}
         <ErrorNote error={review.error} />
       </div>
     </article>

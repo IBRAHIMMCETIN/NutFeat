@@ -1,15 +1,46 @@
 import {
   calculateItemMacros,
+  formatPortionItemName,
+  portionGrams,
   sumMacroTotals,
   type Food,
   type MacroTotals,
   type MealType,
 } from "@nutfeat/shared";
 
+export type DraftFood = Pick<
+  Food,
+  "foodId" | "name" | "displayLabel" | "per100g" | "weightState" | "requiresCooking" | "portions" | "unit"
+>;
+
 export interface DraftItem {
   key: string;
-  food: Pick<Food, "foodId" | "displayLabel" | "per100g" | "weightState" | "requiresCooking">;
+  food: DraftFood;
+  /** Gram girişi (porsiyon seçiliyse yok sayılır). */
   grams: number;
+  /** Adet + boyut seçimi; null ise gram modu. */
+  portion: { key: string; count: number } | null;
+}
+
+/** Kalemin etkin gramı: porsiyon seçildiyse adet × porsiyon gramı (sunucuyla aynı kural). */
+export function effectiveGrams(item: Pick<DraftItem, "food" | "grams" | "portion">): number {
+  if (item.portion) {
+    const option = item.food.portions?.find((p) => p.key === item.portion!.key);
+    return option ? portionGrams(option, item.portion.count) : 0;
+  }
+  return item.grams;
+}
+
+/** Listelerde görünen ad: "2 Adet Yumurta (L · Çiğ)" veya besin etiketi. */
+export function draftItemName(item: Pick<DraftItem, "food" | "portion">): string {
+  if (!item.portion) return item.food.displayLabel;
+  const option = item.food.portions?.find((p) => p.key === item.portion!.key);
+  if (!option) return item.food.displayLabel;
+  return formatPortionItemName(item.food, {
+    count: item.portion.count,
+    short: option.short,
+    unit: item.food.unit ?? "Adet",
+  });
 }
 
 export interface DraftMeal {
@@ -24,7 +55,10 @@ export interface DraftMeal {
 /** Taslak öğün kalemlerinin anlık kalori/makrosu — API ile aynı deterministik motor (packages/shared). */
 export function mealTotals(meal: Pick<DraftMeal, "items">): MacroTotals {
   return sumMacroTotals(
-    meal.items.filter((i) => i.grams > 0).map((i) => calculateItemMacros(i.food.per100g, i.grams)),
+    meal.items
+      .map((i) => ({ i, g: effectiveGrams(i) }))
+      .filter(({ g }) => g > 0)
+      .map(({ i, g }) => calculateItemMacros(i.food.per100g, g)),
   );
 }
 

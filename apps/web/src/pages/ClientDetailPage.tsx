@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, FlaskConical, PenLine, Scale } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { MealHistory } from "../components/MealHistory";
 import { PlanView } from "../components/PlanView";
 import { TargetsFields } from "../components/TargetsFields";
 import { Avatar, Button, Card, EmptyState, ErrorNote, PageHeader, SectionTitle } from "../components/ui";
@@ -111,7 +112,20 @@ export function ClientDetailPage() {
         </div>
 
         <Card className="p-6">
-          <SectionTitle>Aktif Diyet Planı</SectionTitle>
+          <SectionTitle
+            action={
+              plan.data ? (
+                <Link
+                  to={`/clients/${clientId}/diet-plan/edit`}
+                  className="inline-flex items-center gap-2 rounded-xl border border-champagne-gold/50 bg-offwhite px-3.5 py-2 text-sm text-champagne-gold transition hover:bg-champagne"
+                >
+                  <PenLine className="h-4 w-4" /> Planı Düzenle
+                </Link>
+              ) : undefined
+            }
+          >
+            Aktif Diyet Planı
+          </SectionTitle>
           {plan.data && (
             <>
               <div className="mb-4">
@@ -133,6 +147,8 @@ export function ClientDetailPage() {
           {!noPlan && <ErrorNote error={plan.error} />}
         </Card>
       </div>
+
+      <MealHistory clientId={clientId} />
     </>
   );
 }

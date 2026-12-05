@@ -28,6 +28,9 @@ export type ApiLike = Pick<
   | "activeDietPlan"
   | "pendingReviews"
   | "reviewMeal"
+  | "reviewHistory"
+  | "foodsByIds"
+  | "mealLogs"
 >;
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -96,6 +99,8 @@ const reviewDay = {
   targetFat: 62,
   adherencePct: 92,
 };
+
+let reviewed: PendingReviewItem[] = [];
 
 let pending: PendingReviewItem[] = [
   {
@@ -204,6 +209,8 @@ async function catalog(): Promise<Food[]> {
     per100g: e.per100g,
     ...(e.defaultServingG ? { defaultServingG: e.defaultServingG } : {}),
     source: e.source,
+    ...(e.unit ? { unit: e.unit } : {}),
+    ...(e.portions ? { portions: e.portions } : {}),
   }));
   return foodsCache;
 }
@@ -305,16 +312,26 @@ export function createMockApi(): ApiLike {
       return delay({ plan, archivedPlanId: previous?.planId ?? null }, 500);
     },
     pendingReviews: async () => delay({ items: pending, nextCursor: null }),
+    reviewHistory: async () => delay({ items: reviewed, nextCursor: null }),
+    mealLogs: async (clientId) =>
+      delay({ items: [...pending, ...reviewed].filter((m) => m.clientId === clientId) }),
+    foodsByIds: async (ids) => {
+      const all = [...tenantFoods, ...(await catalog())];
+      return delay({ items: all.filter((f) => ids.includes(f.foodId)), nextCursor: null });
+    },
     reviewMeal: async (mealId, input) => {
-      const item = pending.find((p) => p.mealId === mealId);
+      const item = pending.find((p) => p.mealId === mealId) ?? reviewed.find((p) => p.mealId === mealId);
       if (!item) throw new ApiError(404, "NOT_FOUND", "Öğün kaydı bulunamadı");
       pending = pending.filter((p) => p.mealId !== mealId);
-      return delay({
+      const done = {
         ...item,
-        reviewStatus: "REVIEWED" as const,
+        reviewStatus:
+          input.outcome === "NEEDS_REVISION" ? ("NEEDS_REVISION" as const) : ("REVIEWED" as const),
         dietitianComment: input.comment ?? null,
         reviewedAt: now(),
-      });
+      };
+      reviewed = [done, ...reviewed.filter((r) => r.mealId !== mealId)];
+      return delay(done);
     },
     activeDietPlan: async (clientId) => {
       requireClient(clientId);

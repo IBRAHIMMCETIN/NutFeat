@@ -11,15 +11,26 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { AmountInput } from "../components/AmountInput";
 import { FoodSearch } from "../components/FoodSearch";
+import { NoteField } from "../components/NoteField";
 import { FoodStateBadge } from "../components/FoodStateBadge";
 import { PageSkeleton } from "../components/Skeleton";
 import { TargetsFields } from "../components/TargetsFields";
 import { Button, Card, ErrorNote, Field, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
 import { useApi } from "../lib/auth";
 import { fmt1, fmtInt } from "../lib/format";
-import { DEFAULT_MEAL_TIMES, mealTotals, planTotals, targetKcalGap, type DraftMeal } from "../lib/plan-math";
+import {
+  DEFAULT_MEAL_TIMES,
+  draftItemName,
+  effectiveGrams,
+  mealTotals,
+  planTotals,
+  targetKcalGap,
+  type DraftFood,
+  type DraftMeal,
+} from "../lib/plan-math";
 
 let keySeq = 0;
 const nextKey = () => `k${++keySeq}`;
@@ -69,12 +80,34 @@ function MacroRow({
   );
 }
 
-export function DietPlanEditorPage() {
+/**
+ * Diyet planı editörü. mode="edit": aktif plan (öğünler, besinler, adet/gramajlar, saatler, notlar,
+ * hedefler) forma dolu yüklenir; yayınlanınca yeni sürüm olur ve önceki plan arşivlenir.
+ */
+export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) {
   const { clientId = "" } = useParams();
   const api = useApi();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const client = useQuery({ queryKey: ["client", clientId], queryFn: () => api.getClient(clientId) });
+  const active = useQuery({
+    queryKey: ["plan", clientId],
+    queryFn: () => api.activeDietPlan(clientId),
+    enabled: mode === "edit",
+  });
+  const planFoodIds = [
+    ...new Set(
+      (active.data?.meals ?? []).flatMap((m) =>
+        m.items.map((i) => i.foodId).filter((id): id is string => !!id),
+      ),
+    ),
+  ];
+  const planFoods = useQuery({
+    queryKey: ["foods-by-ids", planFoodIds.join(",")],
+    queryFn: () => api.foodsByIds(planFoodIds),
+    enabled: mode === "edit" && planFoodIds.length > 0,
+  });
+  const [skippedFreeItems, setSkippedFreeItems] = useState(0);
 
   const [title, setTitle] = useState("");
   const [startDate, setStartDate] = useState(isoDateInTimeZone(new Date()));
@@ -85,12 +118,50 @@ export function DietPlanEditorPage() {
   const [validationError, setValidationError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (client.data && !targets) {
-      setTargets(client.data.targets);
-      setMeals(defaultMeals(client.data.targets.kcal));
-      setTitle(`${client.data.fullName.split(" ")[0]} — Beslenme Planı`);
-    }
-  }, [client.data, targets]);
+    if (mode !== "new" || !client.data || targets) return;
+    setTargets(client.data.targets);
+    setMeals(defaultMeals(client.data.targets.kcal));
+    setTitle(`${client.data.fullName.split(" ")[0]} — Beslenme Planı`);
+  }, [mode, client.data, targets]);
+
+  // Düzenleme: aktif planı ve besinlerini forma doldur.
+  useEffect(() => {
+    if (mode !== "edit" || targets || !active.data) return;
+    if (planFoodIds.length > 0 && !planFoods.data) return;
+    const plan = active.data;
+    const foodById = new Map<string, DraftFood>((planFoods.data?.items ?? []).map((f) => [f.foodId, f]));
+    let skipped = 0;
+    setTitle(plan.title);
+    setStartDate(plan.startDate);
+    setEndDate(plan.endDate ?? "");
+    setNotes(plan.notes ?? "");
+    setTargets(plan.dailyTargets);
+    setMeals(
+      plan.meals.map((m) => ({
+        key: nextKey(),
+        type: m.type,
+        scheduledTime: m.scheduledTime,
+        targetKcal: m.targetKcal,
+        note: m.note ?? "",
+        items: m.items.flatMap((i) => {
+          const food = i.foodId ? foodById.get(i.foodId) : undefined;
+          if (!food) {
+            skipped++;
+            return [];
+          }
+          return [
+            {
+              key: nextKey(),
+              food,
+              grams: i.grams,
+              portion: i.portion ? { key: i.portion.key, count: i.portion.count } : null,
+            },
+          ];
+        }),
+      })),
+    );
+    setSkippedFreeItems(skipped);
+  }, [mode, targets, active.data, planFoods.data, planFoodIds.length]);
 
   const totals = useMemo(() => planTotals(meals), [meals]);
   const usedTypes = new Set(meals.map((m) => m.type));
@@ -103,7 +174,24 @@ export function DietPlanEditorPage() {
     setMeals((ms) =>
       ms.map((m) =>
         m.key === mealKey
-          ? { ...m, items: [...m.items, { key: nextKey(), food, grams: food.defaultServingG ?? 100 }] }
+          ? {
+              ...m,
+              items: [
+                ...m.items,
+                {
+                  key: nextKey(),
+                  food,
+                  grams: food.defaultServingG ?? 100,
+                  // Adetli besinlerde varsayılan olarak orta/ilk porsiyonun 1 adedi seçilir.
+                  portion: food.portions?.length
+                    ? {
+                        key: (food.portions[Math.floor(food.portions.length / 2)] ?? food.portions[0]!).key,
+                        count: 1,
+                      }
+                    : null,
+                },
+              ],
+            }
           : m,
       ),
     );
@@ -128,7 +216,12 @@ export function DietPlanEditorPage() {
         type: m.type,
         scheduledTime: m.scheduledTime,
         targetKcal: m.targetKcal,
-        items: m.items.map((i) => ({ foodId: i.food.foodId, name: i.food.displayLabel, grams: i.grams })),
+        items: m.items.map((i) => ({
+          foodId: i.food.foodId,
+          name: draftItemName(i),
+          grams: effectiveGrams(i),
+          ...(i.portion ? { portion: i.portion } : {}),
+        })),
         ...(m.note.trim() ? { note: m.note.trim() } : {}),
       })),
       ...(notes.trim() ? { notes: notes.trim() } : {}),
@@ -143,7 +236,7 @@ export function DietPlanEditorPage() {
   if (!targets) {
     return (
       <>
-        <ErrorNote error={client.error} />
+        <ErrorNote error={client.error ?? active.error ?? planFoods.error} />
         <PageSkeleton />
       </>
     );
@@ -155,11 +248,19 @@ export function DietPlanEditorPage() {
     <form onSubmit={submit}>
       <PageHeader
         eyebrow={`Diyet Planı · ${client.data?.fullName ?? ""}`}
-        title="Yeni Diyet Listesi"
+        title={mode === "edit" ? "Aktif Planı Düzenle" : "Yeni Diyet Listesi"}
         action={
-          <Button type="submit" loading={publish.isPending}>
-            Planı Yayınla
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link
+              to={`/clients/${clientId}`}
+              className="inline-flex items-center justify-center rounded-xl border border-hairline bg-offwhite px-4 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-champagne hover:text-text-primary"
+            >
+              İptal
+            </Link>
+            <Button type="submit" loading={publish.isPending}>
+              {mode === "edit" ? "Değişiklikleri Yayınla" : "Planı Yayınla"}
+            </Button>
+          </div>
         }
       />
 
@@ -260,27 +361,18 @@ export function DietPlanEditorPage() {
                         key={item.key}
                         className="flex flex-wrap items-center gap-3 rounded-xl border border-border-soft bg-bg-canvas/70 px-3.5 py-2.5"
                       >
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                          {item.food.displayLabel}
+                        <span className="min-w-[13rem] flex-1 truncate text-sm font-medium">
+                          {draftItemName(item)}
                         </span>
                         <FoodStateBadge food={item.food} />
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            className="input num w-20 py-1.5 text-right"
-                            type="number"
-                            min={1}
-                            aria-label={`${item.food.displayLabel} gramaj`}
-                            value={item.grams}
-                            onChange={(e) =>
-                              updateMeal(meal.key, {
-                                items: meal.items.map((i) =>
-                                  i.key === item.key ? { ...i, grams: Number(e.target.value) } : i,
-                                ),
-                              })
-                            }
-                          />
-                          <span className="text-xs text-text-secondary">g</span>
-                        </div>
+                        <AmountInput
+                          item={item}
+                          onChange={(patch) =>
+                            updateMeal(meal.key, {
+                              items: meal.items.map((i) => (i.key === item.key ? { ...i, ...patch } : i)),
+                            })
+                          }
+                        />
                         <span className="num w-full text-right text-xs text-text-secondary md:w-auto">
                           {formatMacroLine(it)}
                         </span>
@@ -300,14 +392,12 @@ export function DietPlanEditorPage() {
                   <FoodSearch onSelect={(food) => addFood(meal.key, food)} />
                 </div>
                 <div className="mt-4">
-                  <Field label="Diyetisyen notu">
-                    <input
-                      className="input"
-                      placeholder="ör. Yeşilliği bol tutun, limon sıkabilirsiniz."
-                      value={meal.note}
-                      onChange={(e) => updateMeal(meal.key, { note: e.target.value })}
-                    />
-                  </Field>
+                  <NoteField
+                    label="Diyetisyen notu"
+                    placeholder="ör. Yeşilliği bol tutun, limon sıkabilirsiniz 🍋"
+                    value={meal.note}
+                    onChange={(note) => updateMeal(meal.key, { note })}
+                  />
                 </div>
               </Card>
             );
@@ -324,9 +414,7 @@ export function DietPlanEditorPage() {
           )}
 
           <Card className="p-6">
-            <Field label="Plan notları">
-              <textarea className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </Field>
+            <NoteField label="Plan notları" value={notes} onChange={setNotes} multiline />
           </Card>
         </div>
 
@@ -359,6 +447,12 @@ export function DietPlanEditorPage() {
               <strong className="font-medium text-accent-gold-dark">Çiğ</strong> rozetli besinlerin değerleri
               pişmemiş 100 g içindir; danışan gramajı pişirmeden önce tartar.
             </p>
+            {skippedFreeItems > 0 && (
+              <p className="rounded-xl bg-status-warning/10 px-3 py-2 text-xs text-status-warning">
+                Katalogda olmayan {skippedFreeItems} serbest metin kalemi editöre yüklenemedi; yayınlarsanız
+                yeni sürümde yer almaz.
+              </p>
+            )}
             <ErrorNote error={validationError ?? publish.error} />
           </Card>
         </aside>

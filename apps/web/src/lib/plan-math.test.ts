@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { mealTotals, planTotals, targetKcalGap, type DraftItem } from "./plan-math";
+import {
+  draftItemName,
+  effectiveGrams,
+  mealTotals,
+  planTotals,
+  targetKcalGap,
+  type DraftItem,
+} from "./plan-math";
 
 const item = (grams: number, per100g: DraftItem["food"]["per100g"]): DraftItem => ({
   key: String(grams),
   grams,
-  food: { foodId: "f", displayLabel: "F", per100g, weightState: "RAW", requiresCooking: true },
+  portion: null,
+  food: { foodId: "f", name: "F", displayLabel: "F", per100g, weightState: "RAW", requiresCooking: true },
 });
 
 describe("plan-math", () => {
@@ -28,5 +36,28 @@ describe("plan-math", () => {
 
   it("öğün hedefleri ile günlük hedef farkını verir", () => {
     expect(targetKcalGap([{ targetKcal: 500 }, { targetKcal: 700 }], 1850)).toBe(-650);
+  });
+});
+
+describe("porsiyon", () => {
+  const egg: DraftItem = {
+    key: "e",
+    grams: 0,
+    portion: { key: "L", count: 2 },
+    food: {
+      foodId: "yumurta-butun-cig",
+      name: "Yumurta (Bütün)",
+      displayLabel: "Yumurta (Bütün) (Çiğ)",
+      per100g: { kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, fiber: 0 },
+      weightState: "RAW",
+      requiresCooking: true,
+      unit: "Adet",
+      portions: [{ key: "L", label: "L (≈ 50 g)", short: "L", grams: 50 }],
+    },
+  };
+  it("adet × boyut gramını ve açık adı hesaplar", () => {
+    expect(effectiveGrams(egg)).toBe(100);
+    expect(draftItemName(egg)).toBe("2 Adet Yumurta (L · Çiğ)");
+    expect(mealTotals({ items: [egg] }).kcal).toBe(143);
   });
 });
