@@ -304,3 +304,25 @@ describe("POST /api/foods ve kiracı izolasyonu", () => {
     expect((res.body as { items: unknown[] }).items).toHaveLength(0);
   });
 });
+
+describe("İçeceklerde ml birimi", () => {
+  it("plan ve öğün kalemleri katalogdan ml ölçüsünü sabitler; katı besinler gram kalır", async () => {
+    const { resolveItemAmount } = await import("../src/modules/foods/food-macros.js");
+    const { foodFromSeed } = await import("../src/modules/foods/foods.repository.js");
+    const kola = foodFromSeed(entries.find((e) => e.foodId === "kola")!);
+    const ayran = foodFromSeed(entries.find((e) => e.foodId === "ayran")!);
+    const elma = foodFromSeed(entries.find((e) => e.foodId === "elma")!);
+    expect(resolveItemAmount(kola, { portion: { key: "Kutu", count: 1 } })).toMatchObject({
+      grams: 330,
+      measure: "ml",
+      name: "1 Kutu Kola",
+    });
+    expect(resolveItemAmount(ayran, { portion: { key: "Kutu", count: 1 } })).toMatchObject({
+      grams: 300,
+      measure: "ml",
+      name: "1 Kutu Ayran",
+    });
+    expect(resolveItemAmount(kola, { grams: 200 }).measure).toBe("ml");
+    expect(resolveItemAmount(elma, { grams: 150 }).measure).toBeUndefined();
+  });
+});

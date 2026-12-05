@@ -2,7 +2,7 @@ import { z } from "zod";
 import { MealTypeSchema, ReviewStatusSchema } from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, noteSchema } from "./common.js";
 import { MacroTotalsSchema } from "./nutrition.js";
-import { PortionRefSchema, PortionSnapshotSchema } from "./portion.js";
+import { FoodMeasureSchema, PortionRefSchema, PortionSnapshotSchema } from "./portion.js";
 
 /** Danışanın girdiği besin + gramaj. Besin değerleri sunucuda besin DB'sinden okunur. */
 export const MealLogItemInputSchema = z
@@ -21,6 +21,8 @@ export const MealLogItemSchema = MacroTotalsSchema.extend({
   name: z.string(),
   grams: z.number().positive(),
   portion: PortionSnapshotSchema.optional(),
+  /** Miktarın birimi: içeceklerde "ml" (yoksa gram). */
+  measure: FoodMeasureSchema.optional(),
 });
 export type MealLogItem = z.infer<typeof MealLogItemSchema>;
 

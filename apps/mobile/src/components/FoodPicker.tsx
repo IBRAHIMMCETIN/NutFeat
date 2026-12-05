@@ -1,4 +1,4 @@
-import type { Food } from "@nutfeat/shared";
+import { foodMeasureOf, type Food } from "@nutfeat/shared";
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -68,7 +68,7 @@ export function FoodPicker({ onSelect, onFocus }: { onSelect: (food: Food) => vo
             <View className="flex-1">
               <Text className="font-sans-medium text-sm text-text-primary">{food.displayLabel}</Text>
               <Text className="font-sans text-[11px] tabular-nums text-text-secondary">
-                100 g: {food.per100g.kcal} kcal
+                100 {foodMeasureOf(food)}: {food.per100g.kcal} kcal
               </Text>
             </View>
             <FoodStateBadge food={food} />

@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import { formatMacroLine } from "@nutfeat/shared";
+import { formatMacroLine, measureLabel } from "@nutfeat/shared";
 import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { MealRowSkeleton } from "../../components/Skeleton";
@@ -64,7 +64,7 @@ export default function MealsScreen() {
                   <View className="flex-row justify-between gap-3">
                     <Text className="flex-1 font-sans text-sm text-text-primary">{item.name}</Text>
                     <Text className="font-sans-medium text-sm tabular-nums text-text-secondary">
-                      {item.grams} g
+                      {item.grams} {measureLabel(item)}
                     </Text>
                   </View>
                   {item.macros && (

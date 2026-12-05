@@ -29,7 +29,8 @@ export function assertFoodsResolved(foodIds: readonly string[], foods: Map<strin
 export function resolveItemAmount(
   food: Food,
   item: { grams?: number | undefined; portion?: PortionRef | PortionSnapshot | undefined },
-): { name: string; grams: number; portion?: PortionSnapshot } {
+): { name: string; grams: number; portion?: PortionSnapshot; measure?: "ml" } {
+  const measure = food.measure === "ml" ? { measure: "ml" as const } : {};
   if (item.portion) {
     const option = food.portions?.find((p) => p.key === item.portion!.key);
     if (!option) throw badRequest(`"${food.name}" için "${item.portion.key}" porsiyonu tanımlı değil`);
@@ -44,10 +45,11 @@ export function resolveItemAmount(
       name: formatPortionItemName(food, snapshot),
       grams: portionGrams(option, item.portion.count),
       portion: snapshot,
+      ...measure,
     };
   }
   if (item.grams === undefined) throw badRequest("Gramaj veya adet seçilmeli");
-  return { name: food.displayLabel, grams: item.grams };
+  return { name: food.displayLabel, grams: item.grams, ...measure };
 }
 
 /**
@@ -59,16 +61,17 @@ export function enrichPlannedMeals(meals: readonly PlannedMeal[], foods: Map<str
     const items: PlannedMeal["items"] = meal.items.map(({ macros: _ignored, ...item }) => {
       const food = item.foodId ? foods.get(item.foodId) : undefined;
       if (!food) {
-        const { portion: _p, ...rest } = item;
+        const { portion: _p, measure: _m, ...rest } = item;
         return rest;
       }
       const resolved = resolveItemAmount(food, item);
-      const { portion: _old, ...rest } = item;
+      const { portion: _old, measure: _oldMeasure, ...rest } = item;
       return {
         ...rest,
         name: resolved.name,
         grams: resolved.grams,
         ...(resolved.portion ? { portion: resolved.portion } : {}),
+        ...(resolved.measure ? { measure: resolved.measure } : {}),
         macros: calculateItemMacros(food.per100g, resolved.grams),
       };
     });

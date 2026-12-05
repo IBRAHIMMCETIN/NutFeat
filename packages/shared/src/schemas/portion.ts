@@ -67,6 +67,11 @@ export function foodMeasureOf(food: { measure?: FoodMeasure | undefined }): Food
   return food.measure ?? "g";
 }
 
+/** Kalem miktarının birimi ("ml" veya "g"); eski kayıtlarda alan yoksa gram. */
+export function measureLabel(item: { measure?: FoodMeasure | undefined } | null | undefined): FoodMeasure {
+  return item?.measure ?? "g";
+}
+
 /** Miktar metni: içeceklerde "200 ml", katılarda "≈ 60 g". */
 export function formatPortionAmount(grams: number, measure: FoodMeasure): string {
   return measure === "ml" ? `${grams} ml` : `≈ ${grams} g`;

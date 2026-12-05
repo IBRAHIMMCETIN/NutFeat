@@ -1,4 +1,4 @@
-import { MEAL_TYPE_LABELS_TR, type DietPlan } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR, measureLabel, type DietPlan } from "@nutfeat/shared";
 import { MacroLine } from "./MacroLine";
 import { Clock } from "lucide-react";
 import { fmtInt } from "../lib/format";
@@ -30,7 +30,7 @@ export function PlanView({ plan }: { plan: DietPlan }) {
                   <div className="flex justify-between gap-4 text-text-primary">
                     <span className="min-w-0 flex-1 break-words">{item.name}</span>
                     <span className="num shrink-0 whitespace-nowrap text-text-secondary">
-                      {fmtInt(item.grams)} g
+                      {fmtInt(item.grams)} {measureLabel(item)}
                     </span>
                   </div>
                   {item.macros && (

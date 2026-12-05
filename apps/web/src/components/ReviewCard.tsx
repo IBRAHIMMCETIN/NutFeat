@@ -1,4 +1,4 @@
-import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR, measureLabel } from "@nutfeat/shared";
 import type { DashboardOverview, PendingReviewItem } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, ImageOff, MessageSquareText } from "lucide-react";
@@ -163,7 +163,7 @@ export function ReviewCard({
                     {i.name}
                   </span>
                   <span className="num shrink-0 whitespace-nowrap text-text-secondary">
-                    {fmtInt(i.grams)} g
+                    {fmtInt(i.grams)} {measureLabel(i)}
                   </span>
                 </div>
                 {!compact && <MacroLine macros={i} className="text-[11px] text-text-secondary" />}

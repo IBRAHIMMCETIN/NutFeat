@@ -2,7 +2,7 @@ import type { Food } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { formatMacroLine } from "@nutfeat/shared";
+import { foodMeasureOf, formatMacroLine } from "@nutfeat/shared";
 import { useApi } from "../lib/auth";
 import { FoodStateBadge } from "./FoodStateBadge";
 
@@ -88,11 +88,13 @@ export function FoodSearch({ onSelect, autoFocus }: { onSelect: (food: Food) => 
                     )}
                   </span>
                   <span className="num mt-0.5 block text-xs text-text-secondary">
-                    100 g: {formatMacroLine(food.per100g)}
+                    100 {foodMeasureOf(food)}: {formatMacroLine(food.per100g)}
                   </span>
                 </span>
                 {food.defaultServingG && (
-                  <span className="shrink-0 text-xs text-text-secondary">{food.defaultServingG} g</span>
+                  <span className="shrink-0 text-xs text-text-secondary">
+                    {food.defaultServingG} {foodMeasureOf(food)}
+                  </span>
                 )}
               </button>
             </li>
