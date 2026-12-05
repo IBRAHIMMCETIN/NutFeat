@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "NutFeat",
+    "slug": "nutfeat",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "nutfeat",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FDFBF7",
+    "ios": {
+      "bundleIdentifier": "app.nutfeat.client",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "app.nutfeat.client",
+      "adaptiveIcon": { "backgroundColor": "#FAF6F0", "foregroundImage": "./assets/icon.png" }
+    },
+    "web": { "output": "single", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#FDFBF7", "image": "./assets/icon.png", "imageWidth": 96 }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -3,3 +3,5 @@ infra/
 **/dist/
 **/coverage/
 *.md
+apps/mobile/dist/
+apps/mobile/.expo/
