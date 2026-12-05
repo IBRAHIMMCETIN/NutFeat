@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
 import { Image, Text, View } from "react-native";
+import { GalleryTileSkeleton } from "../../components/Skeleton";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../../components/ui";
 import { useMealHistory } from "../../lib/queries";
 
@@ -25,7 +26,13 @@ export default function GalleryScreen() {
         </Body>
       </View>
       <ErrorText error={history.error} />
-      {history.isLoading && <Body>Yükleniyor…</Body>}
+      {history.isLoading && (
+        <View className="flex-row flex-wrap justify-between gap-y-4">
+          {[0, 1, 2, 3].map((i) => (
+            <GalleryTileSkeleton key={i} />
+          ))}
+        </View>
+      )}
       {!history.isLoading && meals.length === 0 && (
         <Placeholder title="Henüz öğün kaydı yok">
           Öğünler sekmesinden tabağınızın fotoğrafını çekip besinlerinizi eklediğinizde burada görünecek.
@@ -61,7 +68,7 @@ export default function GalleryScreen() {
                   {reviewed ? "Onaylandı" : "İnceleniyor"}
                 </Text>
               </View>
-              <Text className="font-serif text-sm text-text-primary">
+              <Text className="font-serif text-sm tabular-nums text-text-primary">
                 {MEAL_TYPE_LABELS_TR[m.mealType]} · {m.totals.kcal} kcal
               </Text>
               <Text className="font-sans text-[11px] text-text-secondary">{dateLabel(m.date)}</Text>

@@ -8,13 +8,16 @@ import {
   type Food,
   type MealType,
 } from "@nutfeat/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Image, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Image, Pressable, Text, TextInput, View } from "react-native";
 import { FoodPicker, FoodStateBadge } from "../components/FoodPicker";
 import { Body, Card, ErrorText, Eyebrow, Heading, PrimaryButton, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
+import { useDayCache } from "../lib/day-mutations";
+import { errorHaptic, successHaptic } from "../lib/haptics";
+import { withOptimisticMeal } from "../lib/optimistic";
 import { pickMealPhoto, readAsBlob, type PickedPhoto } from "../lib/photo";
 import { todayIso, useActivePlan, useToday } from "../lib/queries";
 
@@ -35,7 +38,7 @@ export default function MealLogScreen() {
   const params = useLocalSearchParams<{ mealType?: string }>();
   const mealType: MealType = isMealType(params.mealType) ? params.mealType : "BREAKFAST";
   const router = useRouter();
-  const qc = useQueryClient();
+  const dayCache = useDayCache();
   const { api } = useAuth();
   const plan = useActivePlan();
   const today = useToday();
@@ -70,7 +73,7 @@ export default function MealLogScreen() {
       let imageKey: string | undefined;
       if (photo) {
         const blob = await readAsBlob(photo.uri);
-        const upload = await api.mealPhotoUploadUrl({ date, mimeType: "image/jpeg", sizeBytes: blob.size });
+        const upload = await api.mealPhotoUploadUrl({ date, mimeType: photo.mimeType, sizeBytes: blob.size });
         const put = await fetch(upload.uploadUrl, { method: "PUT", headers: upload.headers, body: blob });
         if (!put.ok) throw new Error("Fotoğraf yüklenemedi, lütfen tekrar deneyin.");
         mealId = upload.mealId;
@@ -85,13 +88,32 @@ export default function MealLogScreen() {
         ...(note.trim() ? { clientNote: note.trim() } : {}),
       });
     },
-    onSuccess: async () => {
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["day"] }),
-        qc.invalidateQueries({ queryKey: ["mealLogs"] }),
-      ]);
+    // Optimistic UI: ana sayfa halkası API cevabını beklemeden dolar; hata olursa eski hâline döner.
+    onMutate: async () => {
+      const previous = await dayCache.snapshot();
+      dayCache.set((day) =>
+        withOptimisticMeal(day, {
+          mealId: `tmp-${Date.now()}`,
+          mealType,
+          totals,
+          items: computed.flatMap((c) =>
+            c.macros
+              ? [{ foodId: c.food.foodId, name: c.food.displayLabel, grams: c.gramsNum, ...c.macros }]
+              : [],
+          ),
+          photoUrl: photo?.uri ?? null,
+        }),
+      );
+      successHaptic();
       router.back();
+      return { previous };
     },
+    onError: (err, _vars, ctx) => {
+      dayCache.restore(ctx?.previous);
+      errorHaptic();
+      Alert.alert("Öğün kaydedilemedi", err instanceof Error ? err.message : "Lütfen tekrar deneyin.");
+    },
+    onSettled: () => dayCache.settle(),
   });
 
   async function choosePhoto(source: "camera" | "library") {
@@ -135,7 +157,9 @@ export default function MealLogScreen() {
           {m.photoUrl && (
             <Image source={{ uri: m.photoUrl }} className="h-40 w-full rounded-2xl" resizeMode="cover" />
           )}
-          <Text className="font-sans-medium text-sm text-text-primary">{formatMacroLine(m.totals)}</Text>
+          <Text className="font-sans-medium text-sm tabular-nums text-text-primary">
+            {formatMacroLine(m.totals)}
+          </Text>
           {m.dietitianComment && (
             <View className="rounded-2xl bg-bg-elevated px-4 py-3">
               <Text className="font-sans text-xs italic text-text-secondary">
@@ -194,7 +218,7 @@ export default function MealLogScreen() {
             </View>
             <View className="flex-row items-center gap-2">
               <TextInput
-                className="w-24 rounded-xl border border-border-soft bg-white px-3 py-2 text-right font-sans text-base text-text-primary"
+                className="w-24 rounded-xl border border-hairline bg-offwhite px-3 py-2 text-right font-sans text-base tabular-nums text-text-primary"
                 keyboardType="decimal-pad"
                 value={item.grams}
                 onChangeText={(grams) =>
@@ -225,7 +249,7 @@ export default function MealLogScreen() {
       {computed.length > 0 && (
         <Card className="gap-1 border-accent-gold bg-bg-elevated">
           <Text className="font-sans-semibold text-xs uppercase text-accent-gold-dark">Öğün toplamı</Text>
-          <Text className="font-serif text-3xl text-text-primary">{totals.kcal} kcal</Text>
+          <Text className="font-serif text-3xl tabular-nums text-text-primary">{totals.kcal} kcal</Text>
           <Text className="font-sans text-xs text-text-secondary">
             {formatMacroLine(totals).split(" · ").slice(1).join(" · ")}
           </Text>

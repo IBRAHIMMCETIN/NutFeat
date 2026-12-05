@@ -18,16 +18,16 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#9C7A47",
+        tabBarActiveTintColor: "#B89356",
         tabBarInactiveTintColor: "#6B6056",
         tabBarStyle: {
-          backgroundColor: "#FAF6F0",
-          borderTopColor: "#EAE0D2",
+          backgroundColor: "#FFFDF9",
+          borderTopColor: "#E5DCCB",
           height: 84,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontFamily: "PlusJakartaSans_500Medium", fontSize: 11 },
-        sceneStyle: { backgroundColor: "#FDFBF7" },
+        sceneStyle: { backgroundColor: "#F8F4ED" },
       }}
     >
       {TABS.map((t) => (

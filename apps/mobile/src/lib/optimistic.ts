@@ -1,0 +1,63 @@
+import { calculateCompletionPct, sumMacroTotals, type MacroTotals, type MealType } from "@nutfeat/shared";
+import type { DayView, MealLogView } from "@nutfeat/shared/client";
+
+/**
+ * API cevabı beklenmeden gün görünümüne geçici öğün ekler (optimistic UI). Sunucu cevabı gelince
+ * sorgu yenilenir; hata olursa çağıran taraf önceki görünüme geri döner.
+ */
+export function withOptimisticMeal(
+  day: DayView,
+  meal: {
+    mealId: string;
+    mealType: MealType;
+    totals: MacroTotals;
+    items: MealLogView["items"];
+    photoUrl?: string | null;
+  },
+): DayView {
+  const now = new Date().toISOString();
+  const optimistic: MealLogView = {
+    mealId: meal.mealId,
+    clientId: "",
+    tenantId: "",
+    date: day.date,
+    mealType: meal.mealType,
+    items: meal.items,
+    totals: meal.totals,
+    reviewStatus: "PENDING_REVIEW",
+    dietitianComment: null,
+    reviewedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    photoUrl: meal.photoUrl ?? null,
+  };
+  const meals = [...day.meals, optimistic];
+  const consumed = sumMacroTotals(meals.map((m) => m.totals));
+  const s = day.summary;
+  return {
+    ...day,
+    meals,
+    summary: {
+      ...s,
+      consumedKcal: consumed.kcal,
+      consumedProtein: consumed.protein,
+      consumedCarbs: consumed.carbs,
+      consumedFat: consumed.fat,
+      kcalCompletionPct: calculateCompletionPct(consumed.kcal, s.targetKcal),
+      loggedMealsCount: new Set(meals.map((m) => m.mealType)).size,
+    },
+  };
+}
+
+export function withOptimisticWater(day: DayView, amountMl: number): DayView {
+  const waterConsumedMl = day.summary.waterConsumedMl + amountMl;
+  return {
+    ...day,
+    water: [...day.water, { amountMl, loggedAt: new Date().toISOString() }],
+    summary: {
+      ...day.summary,
+      waterConsumedMl,
+      waterCompletionPct: calculateCompletionPct(waterConsumedMl, day.summary.waterTargetMl),
+    },
+  };
+}

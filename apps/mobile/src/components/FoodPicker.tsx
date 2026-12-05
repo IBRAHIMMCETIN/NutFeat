@@ -42,7 +42,7 @@ export function FoodPicker({ onSelect }: { onSelect: (food: Food) => void }) {
 
   return (
     <View className="gap-2">
-      <View className="flex-row items-center gap-2 rounded-2xl border border-border-soft bg-white/80 px-4">
+      <View className="flex-row items-center gap-2 rounded-2xl border border-hairline bg-offwhite px-4">
         <Feather name="search" size={16} color="#C5A87C" />
         <TextInput
           className="flex-1 py-3.5 font-sans text-base text-text-primary"
@@ -62,11 +62,11 @@ export function FoodPicker({ onSelect }: { onSelect: (food: Food) => void }) {
               onSelect(food);
               setQ("");
             }}
-            className="flex-row items-center justify-between gap-2 rounded-2xl border border-border-soft bg-bg-canvas px-4 py-3 active:bg-bg-elevated"
+            className="flex-row items-center justify-between gap-2 rounded-2xl border border-hairline bg-ivory px-4 py-3 active:bg-bg-elevated"
           >
             <View className="flex-1">
               <Text className="font-sans-medium text-sm text-text-primary">{food.displayLabel}</Text>
-              <Text className="font-sans text-[11px] text-text-secondary">
+              <Text className="font-sans text-[11px] tabular-nums text-text-secondary">
                 100 g: {food.per100g.kcal} kcal
               </Text>
             </View>

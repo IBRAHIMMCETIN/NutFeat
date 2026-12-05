@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { tapHaptic } from "../lib/haptics";
 import {
   ActivityIndicator,
   Pressable,
@@ -13,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const content = <View className="gap-5 px-5 pb-10 pt-4">{children}</View>;
   return (
-    <SafeAreaView className="flex-1 bg-bg-canvas" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-ivory" edges={["top"]}>
       {scroll ? <ScrollView showsVerticalScrollIndicator={false}>{content}</ScrollView> : content}
     </SafeAreaView>
   );
@@ -21,7 +23,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <View className={`rounded-3xl border border-border-soft bg-bg-surface p-5 ${className}`}>{children}</View>
+    <View className={`rounded-3xl border border-hairline bg-offwhite p-5 ${className}`}>{children}</View>
   );
 }
 
@@ -56,7 +58,10 @@ export function PrimaryButton({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        tapHaptic();
+        onPress();
+      }}
       disabled={inactive}
       className={`items-center rounded-2xl px-5 py-4 ${inactive ? "bg-accent-gold-dark/60" : "bg-accent-gold-dark active:opacity-80"}`}
     >
@@ -75,7 +80,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
       <Text className="font-sans-medium text-xs text-text-secondary">{label}</Text>
       <TextInput
         placeholderTextColor="#6B605680"
-        className="rounded-2xl border border-border-soft bg-white/80 px-4 py-3.5 font-sans text-base text-text-primary"
+        className="rounded-2xl border border-hairline bg-offwhite px-4 py-3.5 font-sans text-base text-text-primary"
         {...props}
       />
     </View>
@@ -94,20 +99,28 @@ export function ErrorText({ error }: { error: unknown }) {
 /** İnce makro ilerleme çubuğu (Protein / Karbonhidrat / Yağ). */
 export function MacroBar({ label, value, target }: { label: string; value: number; target: number }) {
   const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0;
+  const width = useSharedValue(0);
+  useEffect(() => {
+    width.value = withSpring(pct, { damping: 15, stiffness: 110 });
+  }, [pct, width]);
+  const barStyle = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return (
     <View className="gap-1.5">
       <View className="flex-row justify-between">
         <Text className="font-sans-medium text-xs text-text-primary">{label}</Text>
-        <Text className="font-sans text-xs text-text-secondary">
-          {Math.round(value)}g / {Math.round(target)}g
+        <Text className="font-sans text-xs tabular-nums text-text-secondary">
+          {fmt1(value)} g / {fmt1(target)} g
         </Text>
       </View>
-      <View className="h-1.5 overflow-hidden rounded-full bg-bg-elevated">
-        <View className="h-full rounded-full bg-accent-gold" style={{ width: `${pct}%` }} />
+      <View className="h-1.5 overflow-hidden rounded-full bg-champagne">
+        <Animated.View className="h-full rounded-full bg-champagne-gold" style={barStyle} />
       </View>
     </View>
   );
 }
+
+const nf1 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt1 = (n: number) => nf1.format(n);
 
 export function Placeholder({ title, children }: { title: string; children: ReactNode }) {
   return (

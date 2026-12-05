@@ -12,6 +12,7 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, useAuth } from "../lib/auth";
 
 void SplashScreen.preventAutoHideAsync();
@@ -66,17 +67,19 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <AuthGate />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#FDFBF7" } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="login" />
-          <Stack.Screen name="kvkk" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="meal-log" options={{ presentation: "modal" }} />
-        </Stack>
-      </AuthProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <AuthGate />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F8F4ED" } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="kvkk" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="meal-log" options={{ presentation: "modal" }} />
+          </Stack>
+        </AuthProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
