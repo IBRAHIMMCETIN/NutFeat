@@ -6,7 +6,6 @@ import {
   type DailyTargets,
   type Food,
   type MealType,
-  formatMacroLine,
 } from "@nutfeat/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Plus, Trash2, X } from "lucide-react";
@@ -16,6 +15,7 @@ import { AmountInput } from "../components/AmountInput";
 import { FoodSearch } from "../components/FoodSearch";
 import { NoteField } from "../components/NoteField";
 import { FoodStateBadge } from "../components/FoodStateBadge";
+import { MacroLine } from "../components/MacroLine";
 import { PageSkeleton } from "../components/Skeleton";
 import { TargetsFields } from "../components/TargetsFields";
 import { Button, Card, ErrorNote, Field, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
@@ -389,7 +389,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                             <X className="h-4 w-4" />
                           </button>
                         </div>
-                        <p className="num mt-1 text-xs text-text-secondary">{formatMacroLine(it)}</p>
+                        <MacroLine macros={it} className="mt-1 text-xs text-text-secondary" />
                       </div>
                     );
                   })}

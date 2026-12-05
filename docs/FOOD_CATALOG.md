@@ -10,7 +10,7 @@ değerleri **çiğ (pişmemiş) 100 g** içindir ve adlarında `(Çiğ)` ibaresi
 Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenmiş referans değerlerdir; pilot
 öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein, Karbonhidrat, Yağ ve Lif (g). Adetli besinlerde porsiyon seçenekleri (Adet / Boyut) gram karşılıklarıyla verilmiştir; içeceklerde 1 ml ≈ 1 g kabul edilir ve değerler 100 ml içindir.
 
-**Toplam:** 281 besin
+**Toplam:** 282 besin
 
 ## Kırmızı Et & Şarküteri (9)
 
@@ -310,7 +310,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Salam (Dana) | Hazır | 250 | 13 | 3 | 21 | 0 | 30 | Dilim 10 g | TürKomp/TR ürün ort. |
 | Sosis (Piliç/Dana) | Hazır | 240 | 11 | 4 | 20 | 0 | 40 | Adet 40 g | TürKomp/TR ürün ort. |
 
-## Fast-food & Sokak Lezzetleri (15)
+## Fast-food & Sokak Lezzetleri (16)
 
 | Besin | Durum | kcal | Protein (g) | Karbonhidrat (g) | Yağ (g) | Lif (g) | Varsayılan Porsiyon (g) | Adet / Boyut | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -325,6 +325,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Et Döner Dürüm | Hazır | 245 | 13 | 21 | 12 | 1,4 | 280 | Adet 280 g | TürKomp/TR ürün ort. |
 | Lahmacun | Hazır | 260 | 11 | 36 | 8 | 2,5 | 120 | Adet 120 g | TürKomp/TR ürün ort. |
 | Çiğ Köfte Dürüm | Hazır | 190 | 5 | 35 | 3,5 | 5 | 250 | Adet 250 g | TürKomp/TR ürün ort. |
+| Çiğ Köfte (Porsiyon, Lavaşsız) | Hazır | 165 | 4,5 | 32 | 2,5 | 5 | 175 | Küçük 150 g, Orta 175 g, Büyük 200 g | TürKomp/TR ürün ort. |
 | Kokoreç (Ekmek Arası) | Hazır | 280 | 15 | 18 | 17 | 1 | 200 | Çeyrek 150 g, Yarım 250 g | TürKomp/TR ürün ort. |
 | Tantuni Dürüm | Hazır | 230 | 14 | 22 | 10 | 1,5 | 250 | Adet 250 g | TürKomp/TR ürün ort. |
 | Kumpir (Karışık) | Hazır | 165 | 5 | 20 | 7,5 | 2 | 450 | Adet 450 g | TürKomp/TR ürün ort. |

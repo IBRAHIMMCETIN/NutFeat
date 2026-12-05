@@ -1,4 +1,4 @@
-import { MEAL_TYPE_LABELS_TR, formatMacroLine } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
 import type { DashboardOverview, PendingReviewItem } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, ImageOff, MessageSquareText } from "lucide-react";
@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { useApi } from "../lib/auth";
 import { fmt1, fmtInt } from "../lib/format";
 import { EmojiPicker } from "./EmojiPicker";
+import { MacroLine } from "./MacroLine";
 import { ReviewStatusBadge } from "./ReviewStatusBadge";
 import { useToast } from "./Toast";
 import { Avatar, Button, ErrorNote, ProgressBar } from "./ui";
@@ -126,7 +127,7 @@ export function ReviewCard({
   const flagged = item.reviewStatus === "NEEDS_REVISION";
 
   return (
-    <article className="grid gap-5 rounded-2xl border border-hairline bg-ivory/70 p-5 md:grid-cols-[180px_1fr_280px]">
+    <article className="grid gap-5 rounded-2xl border border-hairline bg-ivory/70 p-5 md:grid-cols-[150px_minmax(0,1fr)_250px]">
       <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
         <Avatar name={item.clientName || "?"} size="lg" />
         <p className="font-serif text-lg leading-tight text-text-primary">{item.clientName}</p>
@@ -138,7 +139,7 @@ export function ReviewCard({
       </div>
 
       <div className="flex gap-4">
-        <div className="h-36 w-36 shrink-0 overflow-hidden rounded-2xl bg-champagne ring-1 ring-hairline">
+        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-champagne ring-1 ring-hairline">
           {item.photoUrl ? (
             <img
               src={item.photoUrl}
@@ -153,18 +154,19 @@ export function ReviewCard({
         </div>
         <div className="min-w-0 flex-1">
           <p className="num font-serif text-2xl text-text-primary">{fmtInt(item.totals.kcal)} kcal</p>
-          <p className="num text-xs text-text-secondary">
-            Protein {fmt1(item.totals.protein)} g · Karbonhidrat {fmt1(item.totals.carbs)} g · Yağ{" "}
-            {fmt1(item.totals.fat)} g
-          </p>
+          <MacroLine macros={item.totals} withKcal={false} className="text-xs text-text-secondary" />
           <ul className="mt-3 space-y-1.5 text-sm">
             {item.items.map((i, idx) => (
               <li key={`${i.foodId}-${idx}`}>
-                <div className="flex justify-between gap-3">
-                  <span className="truncate">{i.name}</span>
-                  <span className="num text-text-secondary">{fmtInt(i.grams)} g</span>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 flex-1 break-words leading-snug" title={i.name}>
+                    {i.name}
+                  </span>
+                  <span className="num shrink-0 whitespace-nowrap text-text-secondary">
+                    {fmtInt(i.grams)} g
+                  </span>
                 </div>
-                {!compact && <p className="num text-[11px] text-text-secondary">{formatMacroLine(i)}</p>}
+                {!compact && <MacroLine macros={i} className="text-[11px] text-text-secondary" />}
               </li>
             ))}
           </ul>

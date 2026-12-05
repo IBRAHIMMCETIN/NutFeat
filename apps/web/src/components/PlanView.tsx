@@ -1,4 +1,5 @@
-import { MEAL_TYPE_LABELS_TR, formatMacroLine, type DietPlan } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR, type DietPlan } from "@nutfeat/shared";
+import { MacroLine } from "./MacroLine";
 import { Clock } from "lucide-react";
 import { fmtInt } from "../lib/format";
 
@@ -20,20 +21,20 @@ export function PlanView({ plan }: { plan: DietPlan }) {
             </div>
           </div>
           {meal.totals && (
-            <p className="num mt-1.5 text-xs font-medium text-accent-gold-dark">
-              {formatMacroLine(meal.totals)}
-            </p>
+            <MacroLine macros={meal.totals} className="mt-1.5 text-xs font-medium text-accent-gold-dark" />
           )}
           {meal.items.length > 0 && (
             <ul className="mt-2 space-y-1.5 text-sm">
               {meal.items.map((item, i) => (
                 <li key={i}>
                   <div className="flex justify-between gap-4 text-text-primary">
-                    <span>{item.name}</span>
-                    <span className="num text-text-secondary">{fmtInt(item.grams)} g</span>
+                    <span className="min-w-0 flex-1 break-words">{item.name}</span>
+                    <span className="num shrink-0 whitespace-nowrap text-text-secondary">
+                      {fmtInt(item.grams)} g
+                    </span>
                   </div>
                   {item.macros && (
-                    <p className="num text-[11px] text-text-secondary">{formatMacroLine(item.macros)}</p>
+                    <MacroLine macros={item.macros} className="text-[11px] text-text-secondary" />
                   )}
                 </li>
               ))}

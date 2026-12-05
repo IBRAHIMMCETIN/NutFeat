@@ -4977,6 +4977,44 @@
     "source": "TürKomp/TR ürün ort."
   },
   {
+    "foodId": "cig-kofte-porsiyon",
+    "name": "Çiğ Köfte (Porsiyon, Lavaşsız)",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çiğ Köfte (Porsiyon, Lavaşsız)",
+    "per100g": {
+      "kcal": 165,
+      "protein": 4.5,
+      "carbs": 32,
+      "fat": 2.5,
+      "fiber": 5
+    },
+    "defaultServingG": 175,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 150 g)",
+        "short": "Küçük",
+        "grams": 150
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 175 g)",
+        "short": "Orta",
+        "grams": 175
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 200 g)",
+        "short": "Büyük",
+        "grams": 200
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
     "foodId": "kokorec",
     "name": "Kokoreç (Ekmek Arası)",
     "category": "FAST_FOOD",

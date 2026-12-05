@@ -1,8 +1,9 @@
-import { MEAL_TYPE_LABELS_TR, formatMacroLine } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
 import { Link } from "react-router";
 import { useApi } from "../lib/auth";
+import { MacroLine } from "./MacroLine";
 import { Bone } from "./Skeleton";
 import { ReviewStatusBadge } from "./ReviewStatusBadge";
 import { Card, EmptyState, ErrorNote, SectionTitle } from "./ui";
@@ -57,7 +58,7 @@ export function MealHistory({ clientId }: { clientId: string }) {
                 </span>
                 <ReviewStatusBadge status={m.reviewStatus} />
               </div>
-              <p className="num text-xs text-text-secondary">{formatMacroLine(m.totals)}</p>
+              <MacroLine macros={m.totals} className="text-xs text-text-secondary" />
               <p className="truncate text-xs text-text-secondary">{m.items.map((i) => i.name).join(", ")}</p>
               {m.dietitianComment && <p className="mt-1 text-sm text-text-primary">“{m.dietitianComment}”</p>}
             </div>
