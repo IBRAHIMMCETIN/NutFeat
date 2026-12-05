@@ -11,8 +11,17 @@ export const FoodUnitSchema = z.enum([
   "Bardak",
   "Kaşık",
   "Paket",
+  "Kase",
+  "Fincan",
+  "Kupa",
+  "Top",
+  "Ölçek",
 ]);
 export type FoodUnit = z.infer<typeof FoodUnitSchema>;
+
+/** Besinin ölçü birimi: katı besinler gram, içecek ve çorbalar ml (1 ml ≈ 1 g kabul edilir). */
+export const FoodMeasureSchema = z.enum(["g", "ml"]);
+export type FoodMeasure = z.infer<typeof FoodMeasureSchema>;
 
 /**
  * Katalogdaki porsiyon seçeneği: ör. yumurta `L` ≈ 50 g, elma `Orta` ≈ 180 g, ekmek `İnce Dilim` ≈ 20 g.
@@ -25,6 +34,8 @@ export const PortionSchema = z.object({
   /** Listelerde parantez içinde görünen kısa ad, ör. "L"; tek seçenekli adetlerde boş bırakılabilir. */
   short: z.string().trim().max(20),
   grams: z.number().positive().max(1000),
+  /** Porsiyonun kendi sayım birimi (ör. ayranda "Kutu"); verilmezse besinin birimi kullanılır. */
+  unit: FoodUnitSchema.optional(),
 });
 export type Portion = z.infer<typeof PortionSchema>;
 
@@ -42,6 +53,46 @@ export const PortionSnapshotSchema = PortionRefSchema.extend({
   gramsPerUnit: z.number().positive(),
 });
 export type PortionSnapshot = z.infer<typeof PortionSnapshotSchema>;
+
+/** Porsiyonun sayım birimi: porsiyona özel birim → besinin birimi → "Adet". */
+export function portionUnitOf(
+  food: { unit?: FoodUnit | undefined },
+  portion: { unit?: FoodUnit | undefined },
+): FoodUnit {
+  return portion.unit ?? food.unit ?? "Adet";
+}
+
+/** Besinin ölçü birimi (varsayılan gram). */
+export function foodMeasureOf(food: { measure?: FoodMeasure | undefined }): FoodMeasure {
+  return food.measure ?? "g";
+}
+
+/** Miktar metni: içeceklerde "200 ml", katılarda "≈ 60 g". */
+export function formatPortionAmount(grams: number, measure: FoodMeasure): string {
+  return measure === "ml" ? `${grams} ml` : `≈ ${grams} g`;
+}
+
+/**
+ * Seçicilerde görünen porsiyon etiketi: boyutlu porsiyonda "Adet · L (≈ 60 g)", "Bardak · Küçük (200 ml)";
+ * tekil porsiyonda "1 Bardak (200 ml)", "1 Kutu (300 ml)".
+ */
+export function portionOptionLabel(
+  food: { unit?: FoodUnit | undefined; measure?: FoodMeasure | undefined },
+  portion: { short: string; grams: number; unit?: FoodUnit | undefined },
+): string {
+  const unit = portionUnitOf(food, portion);
+  const amount = formatPortionAmount(portion.grams, foodMeasureOf(food));
+  return portion.short ? `${unit} · ${portion.short} (${amount})` : `1 ${unit} (${amount})`;
+}
+
+/** Seed/katalog için porsiyonun kalıcı etiketi: "L (≈ 60 g)" veya "1 Bardak (200 ml)". */
+export function buildPortionLabel(
+  food: { unit?: FoodUnit | undefined; measure?: FoodMeasure | undefined },
+  portion: { short: string; grams: number; unit?: FoodUnit | undefined },
+): string {
+  const amount = formatPortionAmount(portion.grams, foodMeasureOf(food));
+  return portion.short ? `${portion.short} (${amount})` : `1 ${portionUnitOf(food, portion)} (${amount})`;
+}
 
 /** count × porsiyon gramı (1 ondalık). */
 export function portionGrams(portion: Pick<Portion, "grams">, count: number): number {

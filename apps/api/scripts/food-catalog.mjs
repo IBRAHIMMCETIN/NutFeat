@@ -28,12 +28,29 @@ const CATEGORY_LABELS = {
   CONDIMENT: "Sos & Çeşni",
   BEVERAGE: "İçecekler",
   SUPPLEMENT: "Takviye Bazlı",
+  SOUP: "Çorbalar",
+  MAIN_DISH: "Et, Tavuk & Balık Yemekleri",
+  VEGETABLE_DISH: "Sebze, Zeytinyağlı & Baklagil Yemekleri",
+  RICE_PASTA: "Pilav, Makarna & Mantı",
+  PASTRY: "Börek, Pide & Hamur İşleri",
+  BREAKFAST: "Kahvaltılık & Yumurta Yemekleri",
+  SALAD_MEZE: "Salata & Mezeler",
+  DESSERT: "Tatlı, Pastane & Dondurma",
+  SPORTS_NUTRITION: "Sporcu Beslenmesi",
   OTHER: "Diğer",
 };
 
 const fmt = (n) => String(n).replace(".", ",");
 const portions = (f) =>
-  f.portions ? f.portions.map((p) => `${p.short || f.unit || "Adet"} ${fmt(p.grams)} g`).join(", ") : "—";
+  f.portions
+    ? f.portions
+        .map((p) => {
+          const unit = p.unit ?? f.unit ?? "Adet";
+          const amount = `${fmt(p.grams)} ${f.measure === "ml" ? "ml" : "g"}`;
+          return p.short ? `${unit} · ${p.short} ${amount}` : `1 ${unit} ${amount}`;
+        })
+        .join(", ")
+    : "—";
 const state = (f) => (f.weightState === "COOKED" ? "Pişmiş" : f.requiresCooking ? "Çiğ" : "Hazır");
 
 const lines = [
@@ -41,6 +58,10 @@ const lines = [
   "",
   "> Bu dosya `apps/api/seed/foods.tr.json` dosyasından otomatik üretilir; elle düzenlemeyin.",
   "> Yeniden üretmek için: `pnpm --filter @nutfeat/api catalog:foods`",
+  "",
+  "**Ölçü:** İçecek ve çorbalarda değerler **100 ml** içindir (Birim sütununda ml); diğer tüm besinlerde 100 g.",
+  "Pişmiş hazır yemekler (çorba, yemek, tatlı, hamur işi) tüketildiği hâliyle verilir; çiğ karşılığı olan sade pişmiş",
+  "besinler (ızgara et, haşlanmış baklagil, pilav vb.) `(Pişmiş)` etiketi taşır.",
   "",
   "**Çiğ ağırlık standardı:** Pişirilerek tüketilen et, tavuk, balık, yumurta, baklagil, tahıl ve sebzelerin",
   "değerleri **çiğ (pişmemiş) 100 g** içindir ve adlarında `(Çiğ)` ibaresi bulunur. Danışan gramajı pişirmeden",

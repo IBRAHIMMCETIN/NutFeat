@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import type { Food } from "@nutfeat/shared";
+import { foodMeasureOf, portionOptionLabel, portionUnitOf, type Food } from "@nutfeat/shared";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 export interface Amount {
@@ -13,7 +13,7 @@ export function AmountPicker({
   value,
   onChange,
 }: {
-  food: Pick<Food, "displayLabel" | "portions" | "unit">;
+  food: Pick<Food, "displayLabel" | "portions" | "unit" | "measure">;
   value: Amount;
   onChange: (next: Amount) => void;
 }) {
@@ -41,8 +41,8 @@ export function AmountPicker({
     <View className="gap-2">
       {portions.length > 0 && (
         <View className="flex-row flex-wrap gap-1.5">
-          {chip(null, "Gram")}
-          {portions.map((p) => chip(p.key, p.short ? p.label : `${food.unit ?? "Adet"} (≈ ${p.grams} g)`))}
+          {chip(null, foodMeasureOf(food) === "ml" ? "ml" : "Gram")}
+          {portions.map((p) => chip(p.key, portionOptionLabel(food, p)))}
         </View>
       )}
       {value.portion ? (
@@ -77,7 +77,12 @@ export function AmountPicker({
           >
             <Feather name="plus" size={16} color="#B89356" />
           </Pressable>
-          <Text className="font-sans text-sm text-text-secondary">{food.unit ?? "Adet"}</Text>
+          <Text className="font-sans text-sm text-text-secondary">
+            {(() => {
+              const selected = portions.find((p) => p.key === value.portion!.key);
+              return selected ? portionUnitOf(food, selected) : (food.unit ?? "Adet");
+            })()}
+          </Text>
         </View>
       ) : (
         <View className="flex-row items-center gap-2">
@@ -88,7 +93,7 @@ export function AmountPicker({
             onChangeText={(grams) => onChange({ ...value, grams })}
             accessibilityLabel={`${food.displayLabel} gramaj`}
           />
-          <Text className="font-sans text-sm text-text-secondary">g</Text>
+          <Text className="font-sans text-sm text-text-secondary">{foodMeasureOf(food)}</Text>
         </View>
       )}
     </View>

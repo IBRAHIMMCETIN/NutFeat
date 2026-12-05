@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "./common.js";
-import { FoodUnitSchema, PortionSchema } from "./portion.js";
+import { FoodMeasureSchema, FoodUnitSchema, PortionSchema } from "./portion.js";
 
 const nonNeg = z.number().finite().nonnegative();
 
@@ -72,6 +72,15 @@ export const FOOD_CATEGORIES = [
   "CONDIMENT",
   "BEVERAGE",
   "SUPPLEMENT",
+  "SOUP",
+  "MAIN_DISH",
+  "VEGETABLE_DISH",
+  "RICE_PASTA",
+  "PASTRY",
+  "BREAKFAST",
+  "SALAD_MEZE",
+  "DESSERT",
+  "SPORTS_NUTRITION",
   "OTHER",
 ] as const;
 export const FoodCategorySchema = z.enum(FOOD_CATEGORIES);
@@ -99,6 +108,15 @@ export const FOOD_CATEGORY_LABELS_TR: Record<FoodCategory, string> = {
   CONDIMENT: "Sos & Çeşni",
   BEVERAGE: "İçecekler",
   SUPPLEMENT: "Takviye Bazlı",
+  SOUP: "Çorbalar",
+  MAIN_DISH: "Et, Tavuk & Balık Yemekleri",
+  VEGETABLE_DISH: "Sebze, Zeytinyağlı & Baklagil Yemekleri",
+  RICE_PASTA: "Pilav, Makarna & Mantı",
+  PASTRY: "Börek, Pide & Hamur İşleri",
+  BREAKFAST: "Kahvaltılık & Yumurta Yemekleri",
+  SALAD_MEZE: "Salata & Mezeler",
+  DESSERT: "Tatlı, Pastane & Dondurma",
+  SPORTS_NUTRITION: "Sporcu Beslenmesi",
   OTHER: "Diğer",
 };
 
@@ -141,6 +159,8 @@ export const FoodSchema = z.object({
   source: z.string().trim().max(60).optional(),
   /** Adetli tüketilen besinler için birim ve porsiyon seçenekleri. */
   unit: FoodUnitSchema.optional(),
+  /** İçecek ve çorbalarda "ml" (değerler 100 ml içindir). */
+  measure: FoodMeasureSchema.optional(),
   portions: z.array(PortionSchema).max(6).optional(),
 });
 export type Food = z.infer<typeof FoodSchema>;
@@ -157,6 +177,7 @@ export const FoodSeedEntrySchema = z.object({
   defaultServingG: z.number().positive().max(2000).optional(),
   source: z.string().trim().max(60),
   unit: FoodUnitSchema.optional(),
+  measure: FoodMeasureSchema.optional(),
   portions: z.array(PortionSchema).max(6).optional(),
 });
 export type FoodSeedEntry = z.infer<typeof FoodSeedEntrySchema>;
@@ -206,4 +227,32 @@ export function normalizeFoodName(name: string): string {
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Türkçe karakter duyarsız, kelime bazlı besin araması (saf fonksiyon; API ve mock aynı motoru kullanır).
+ * "cig kofte", "Çiğ Köfte", "köfte", "iskender" gibi sorgular adın herhangi bir kelimesinin başından eşleşir.
+ * Sıralama: tam önek → tüm kelimeler kelime-başı eşleşmesi → içinde geçen; eşitlikte kısa ad önce.
+ */
+export function searchFoodsByName<T extends { name: string; normalizedName?: string }>(
+  foods: readonly T[],
+  query: string,
+  limit: number,
+): T[] {
+  const q = normalizeFoodName(query);
+  if (q === "") return [];
+  const tokens = q.split(" ");
+  const scored: { food: T; rank: number; name: string }[] = [];
+  for (const food of foods) {
+    const name = food.normalizedName ?? normalizeFoodName(food.name);
+    const words = name.split(" ");
+    let rank: number;
+    if (name.startsWith(q)) rank = 0;
+    else if (tokens.every((t) => words.some((w) => w.startsWith(t)))) rank = 1;
+    else if (tokens.every((t) => name.includes(t))) rank = 2;
+    else continue;
+    scored.push({ food, rank, name });
+  }
+  scored.sort((a, b) => a.rank - b.rank || a.name.length - b.name.length || a.name.localeCompare(b.name));
+  return scored.slice(0, limit).map((s) => s.food);
 }

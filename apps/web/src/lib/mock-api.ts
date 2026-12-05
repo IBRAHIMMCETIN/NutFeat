@@ -5,6 +5,7 @@
 import {
   DEFAULT_NOTIFICATION_PREFS,
   normalizeFoodName,
+  searchFoodsByName,
   type ClientProfile,
   type DietPlan,
   type Food,
@@ -210,6 +211,7 @@ async function catalog(): Promise<Food[]> {
     ...(e.defaultServingG ? { defaultServingG: e.defaultServingG } : {}),
     source: e.source,
     ...(e.unit ? { unit: e.unit } : {}),
+    ...(e.measure ? { measure: e.measure } : {}),
     ...(e.portions ? { portions: e.portions } : {}),
   }));
   return foodsCache;
@@ -267,12 +269,8 @@ export function createMockApi(): ApiLike {
     },
 
     searchFoods: async (q, limit = 20) => {
-      const prefix = normalizeFoodName(q);
       const all = [...tenantFoods, ...(await catalog())];
-      return delay(
-        { items: all.filter((f) => f.normalizedName.startsWith(prefix)).slice(0, limit), nextCursor: null },
-        120,
-      );
+      return delay({ items: searchFoodsByName(all, q, limit), nextCursor: null }, 120);
     },
     listFoods: async () => delay({ items: (await catalog()).slice(0, 50), nextCursor: null }),
     createFood: async (input) => {

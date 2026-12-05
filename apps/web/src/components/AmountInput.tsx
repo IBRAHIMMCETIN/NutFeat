@@ -1,3 +1,4 @@
+import { foodMeasureOf, portionOptionLabel } from "@nutfeat/shared";
 import { effectiveGrams, type DraftItem } from "../lib/plan-math";
 
 /**
@@ -57,15 +58,15 @@ export function AmountInput({
             }
           }}
         >
-          <option value="g">g</option>
+          <option value="g">{foodMeasureOf(item.food)}</option>
           {portions.map((p) => (
             <option key={p.key} value={p.key}>
-              {item.food.unit ?? "Adet"} · {p.label}
+              {portionOptionLabel(item.food, p)}
             </option>
           ))}
         </select>
       ) : (
-        <span className="text-xs text-text-secondary">g</span>
+        <span className="text-xs text-text-secondary">{foodMeasureOf(item.food)}</span>
       )}
     </div>
   );

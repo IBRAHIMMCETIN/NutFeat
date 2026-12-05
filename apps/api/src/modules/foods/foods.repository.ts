@@ -46,6 +46,7 @@ export function foodFromSeed(entry: FoodSeedEntry): Food {
     ...(entry.defaultServingG !== undefined ? { defaultServingG: entry.defaultServingG } : {}),
     source: entry.source,
     ...(entry.unit ? { unit: entry.unit } : {}),
+    ...(entry.measure ? { measure: entry.measure } : {}),
     ...(entry.portions ? { portions: entry.portions } : {}),
   };
 }
@@ -70,18 +71,43 @@ export function foodFromInput(input: CreateFoodInput, foodId: string): Food {
   };
 }
 
+/** Global katalog önbelleği (Lambda konteyneri başına; Db örneğine bağlı, testler birbirini etkilemez). */
+const GLOBAL_CATALOG_TTL_MS = 10 * 60 * 1000;
+const catalogCache = new WeakMap<Db, { at: number; foods: Food[] }>();
+/** Tam liste sorgusunun sayfa sınırı (100 × 30 = 3.000 besin). */
+const MAX_CATALOG_PAGES = 30;
+
 export class FoodsRepository {
   constructor(private readonly db: Db) {}
 
-  /** Ad önekine göre arama (GSI1: FOOD_SEARCH#<scope>, begins_with normalizedName). */
-  async searchByPrefix(scopeKey: FoodScopeKey, normalizedPrefix: string, limit: number): Promise<Food[]> {
-    const page = await this.db.query({
-      index: "GSI1",
-      partition: keys.gsi1.foodSearch(scopeKey),
-      sortKey: { beginsWith: normalizedPrefix },
-      limit,
-    });
-    return page.items.map(fromFoodItem);
+  /**
+   * Bir kapsamdaki tüm besinleri GSI1 üzerinden sayfa sayfa okur (Scan yok; sayfa sınırlı).
+   * Kelime bazlı, Türkçe karakter duyarsız arama bu liste üzerinde bellekte yapılır.
+   */
+  async listAll(scopeKey: FoodScopeKey, maxPages = MAX_CATALOG_PAGES): Promise<Food[]> {
+    const foods: Food[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < maxPages; page++) {
+      const res: Page<Item> = await this.db.query({
+        index: "GSI1",
+        partition: keys.gsi1.foodSearch(scopeKey),
+        limit: 100,
+        cursor,
+      });
+      foods.push(...res.items.map(fromFoodItem));
+      cursor = res.nextCursor;
+      if (!cursor) break;
+    }
+    return foods;
+  }
+
+  /** Global katalog (10 dk önbellekli). */
+  async globalCatalog(now = Date.now()): Promise<Food[]> {
+    const cached = catalogCache.get(this.db);
+    if (cached && now - cached.at < GLOBAL_CATALOG_TTL_MS) return cached.foods;
+    const foods = await this.listAll(scopeKeyOf(undefined));
+    catalogCache.set(this.db, { at: now, foods });
+    return foods;
   }
 
   /** Kapsamdaki besinleri ada göre sıralı, sayfalı listeler (katalog görünümü). */

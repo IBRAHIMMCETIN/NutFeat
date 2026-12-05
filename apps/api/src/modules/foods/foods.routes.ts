@@ -3,6 +3,7 @@ import {
   FoodSearchQuerySchema,
   IdSchema,
   normalizeFoodName,
+  searchFoodsByName,
   type Food,
 } from "@nutfeat/shared";
 import { z } from "zod";
@@ -45,22 +46,20 @@ export const foodsRoutes: Route[] = [
       const tenantId = auth.role === "PLATFORM_ADMIN" ? undefined : auth.tenantId;
 
       if (query.q !== undefined && query.q !== "") {
-        const prefix = normalizeFoodName(query.q);
-        if (prefix.length < MIN_QUERY_LENGTH)
+        const normalized = normalizeFoodName(query.q);
+        if (normalized.replace(/ /g, "").length < MIN_QUERY_LENGTH)
           throw badRequest(`Arama en az ${MIN_QUERY_LENGTH} karakter olmalı`);
 
-        const scopes = [scopeKeyOf(undefined), ...(tenantId ? [scopeKeyOf(tenantId)] : [])];
-        const results = await Promise.all(scopes.map((s) => repo.searchByPrefix(s, prefix, query.limit)));
-        // Kiracıya özel besinler önce, ardından ada göre sıralı.
-        const merged = results
-          .flat()
-          .sort(
-            (a: Food, b: Food) =>
-              Number(b.scope === "TENANT") - Number(a.scope === "TENANT") ||
-              a.normalizedName.localeCompare(b.normalizedName),
-          )
-          .slice(0, query.limit);
-        return json(200, { items: merged, nextCursor: null });
+        // Kelime bazlı, Türkçe karakter duyarsız arama: kiracı besinleri önce, ardından global katalog.
+        const [global, tenant] = await Promise.all([
+          repo.globalCatalog(),
+          tenantId ? repo.listAll(scopeKeyOf(tenantId), 5) : Promise.resolve([] as Food[]),
+        ]);
+        const items = [
+          ...searchFoodsByName(tenant, query.q, query.limit),
+          ...searchFoodsByName(global, query.q, query.limit),
+        ].slice(0, query.limit);
+        return json(200, { items, nextCursor: null });
       }
 
       // Arama yoksa: kapsam bazlı, sayfalı katalog listesi.

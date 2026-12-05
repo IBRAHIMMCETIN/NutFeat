@@ -2,6 +2,7 @@ import {
   calculateItemMacros,
   formatPortionItemName,
   portionGrams,
+  portionUnitOf,
   sumMacroTotals,
   type Food,
   type MacroTotals,
@@ -10,7 +11,15 @@ import {
 
 export type DraftFood = Pick<
   Food,
-  "foodId" | "name" | "displayLabel" | "per100g" | "weightState" | "requiresCooking" | "portions" | "unit"
+  | "foodId"
+  | "name"
+  | "displayLabel"
+  | "per100g"
+  | "weightState"
+  | "requiresCooking"
+  | "portions"
+  | "unit"
+  | "measure"
 >;
 
 export interface DraftItem {
@@ -39,7 +48,7 @@ export function draftItemName(item: Pick<DraftItem, "food" | "portion">): string
   return formatPortionItemName(item.food, {
     count: item.portion.count,
     short: option.short,
-    unit: item.food.unit ?? "Adet",
+    unit: portionUnitOf(item.food, option),
   });
 }
 

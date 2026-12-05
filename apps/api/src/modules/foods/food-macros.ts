@@ -2,6 +2,7 @@ import {
   calculateItemMacros,
   formatPortionItemName,
   portionGrams,
+  portionUnitOf,
   sumMacroTotals,
   type Food,
   type MacroTotals,
@@ -36,7 +37,7 @@ export function resolveItemAmount(
       key: option.key,
       count: item.portion.count,
       short: option.short,
-      unit: food.unit ?? "Adet",
+      unit: portionUnitOf(food, option),
       gramsPerUnit: option.grams,
     };
     return {

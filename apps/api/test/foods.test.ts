@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { COOK_REQUIRED_CATEGORIES, FOOD_CATEGORIES, FoodSeedEntrySchema } from "@nutfeat/shared";
+import {
+  COOK_REQUIRED_CATEGORIES,
+  FOOD_CATEGORIES,
+  FoodSeedEntrySchema,
+  buildPortionLabel,
+  normalizeFoodName,
+} from "@nutfeat/shared";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import seed from "../seed/foods.tr.json" with { type: "json" };
@@ -16,30 +22,61 @@ const READY_TO_EAT_EXCEPTIONS = new Set([
   "hindi-fume",
   "ton-baligi-konservesi-suda-suzulmus",
   "ton-baligi-konservesi-yagli-suzulmus",
+  "kurutulmus-domates-yagsiz",
+  "kurutulmus-domates-zeytinyagli",
 ]);
 
 /** USDA'da lifin/kullanılabilir enerjinin Atwater tahmininden belirgin saptığı besinler. */
-const ENERGY_CHECK_EXCEPTIONS = new Set(["yulaf-kepegi-cig", "kakao-tozu-sekersiz", "elma-sirkesi"]);
+const ENERGY_CHECK_EXCEPTIONS = new Set([
+  "yulaf-kepegi-cig",
+  "kakao-tozu-sekersiz",
+  "elma-sirkesi",
+  // Şeker alkolü: karbonhidrat sayılır ama enerji vermez.
+  "eritritol",
+]);
+
+/** Ölçüsü ml olması gereken kategoriler. */
+const LIQUID_CATEGORIES = new Set(["BEVERAGE", "ALCOHOL", "SOUP"]);
 
 /** Hazır kategoride olup çiğ tartılan bilinçli istisnalar (ör. pişirilecek yufka hamuru). */
 const RAW_DOUGH_EXCEPTIONS = new Set(["yufka-cig", "sucuk-cig"]);
 
 describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
-  it("en az 180 besin içerir ve foodId'ler benzersizdir", () => {
-    expect(entries.length).toBeGreaterThanOrEqual(180);
+  it("en az 950 besin içerir; foodId'ler ve adlar benzersizdir", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(950);
     expect(new Set(entries.map((e) => e.foodId)).size).toBe(entries.length);
+    expect(new Set(entries.map((e) => normalizeFoodName(e.name))).size).toBe(entries.length);
+  });
+
+  it("içecek, alkol ve çorbalar ml ölçüsündedir; porsiyon etiketleri birimle tutarlıdır", () => {
+    for (const e of entries) {
+      if (LIQUID_CATEGORIES.has(e.category)) expect(e.measure, e.foodId).toBe("ml");
+      if (e.measure !== "ml") continue;
+      for (const p of e.portions ?? []) {
+        expect(p.label, e.foodId).toBe(buildPortionLabel(e, p));
+        expect(p.label, e.foodId).not.toMatch(/\d g\)/);
+        // "Bardak 1 Kutu" gibi çelişkili etiket yok: tekil porsiyonun etiketi kendi birimiyle başlar.
+        if (!p.short) expect(p.label.startsWith(`1 ${p.unit ?? e.unit ?? "Adet"} `), e.foodId).toBe(true);
+      }
+    }
   });
 
   it("tüm kategoriler geçerlidir ve her kategori en az bir besin içerir", () => {
     for (const c of FOOD_CATEGORIES) expect(entries.some((e) => e.category === c)).toBe(true);
   });
 
-  it("tüm değerler RAW ağırlık durumundadır", () => {
-    expect(entries.every((e) => e.weightState === "RAW")).toBe(true);
+  it("pişmiş değerli besinler (Pişmiş) etiketlidir ve -pismis kimliği taşır", () => {
+    for (const e of entries.filter((x) => x.weightState === "COOKED")) {
+      expect(e.requiresCooking, e.foodId).toBe(false);
+      expect(e.displayLabel, e.foodId).toBe(`${e.name} (Pişmiş)`);
+      expect(e.foodId.endsWith("-pismis"), e.foodId).toBe(true);
+    }
   });
 
   it("et, tavuk, balık, yumurta, baklagil, tahıl ve sebzeler (Çiğ) etiketlidir", () => {
-    for (const e of entries.filter((x) => COOK_REQUIRED_CATEGORIES.has(x.category))) {
+    for (const e of entries.filter(
+      (x) => COOK_REQUIRED_CATEGORIES.has(x.category) && x.weightState === "RAW",
+    )) {
       if (READY_TO_EAT_EXCEPTIONS.has(e.foodId)) {
         expect(e.requiresCooking, e.foodId).toBe(false);
         continue;
@@ -51,7 +88,9 @@ describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
   });
 
   it("meyve, süt ürünleri, peynir ve kuruyemişler (Çiğ) ibaresi taşımaz", () => {
-    for (const e of entries.filter((x) => !COOK_REQUIRED_CATEGORIES.has(x.category))) {
+    for (const e of entries.filter(
+      (x) => !COOK_REQUIRED_CATEGORIES.has(x.category) && x.weightState === "RAW",
+    )) {
       if (RAW_DOUGH_EXCEPTIONS.has(e.foodId)) {
         expect(e.displayLabel).toBe(`${e.name} (Çiğ)`);
         continue;
@@ -119,7 +158,32 @@ describe("GET /api/foods", () => {
     );
     expect(res.status).toBe(200);
     const items = (res.body as { items: { displayLabel: string }[] }).items;
-    expect(items.map((i) => i.displayLabel)).toEqual(["Tavuk Göğsü (Derisiz) (Çiğ)"]);
+    const labels = items.map((i) => i.displayLabel);
+    expect(labels).toContain("Tavuk Göğsü (Derisiz) (Çiğ)");
+    expect(labels).toContain("Tavuk Göğsü (Izgara) (Pişmiş)");
+  });
+
+  it.each([
+    ["cig kofte", "Çiğ Köfte"],
+    ["ÇİĞ KÖFTE", "Çiğ Köfte"],
+    ["iskender", "İskender Kebap"],
+    ["ISKENDER", "İskender Kebap"],
+    ["köfte", "Köfte"],
+    ["mercimek corba", "Mercimek Çorbası"],
+    ["turk kahvesi", "Türk Kahvesi"],
+  ])("Türkçe karakter duyarsız, kelime bazlı arama: %s", async (q, expected) => {
+    const { app } = setup();
+    const res = await app.handle(request({ path: "/api/foods", query: { q }, headers: bearer("clientX") }));
+    expect(res.status).toBe(200);
+    const items = (res.body as { items: { name: string }[] }).items;
+    expect(items.length, q).toBeGreaterThan(0);
+    expect(
+      items.every((i) => normalizeFoodName(i.name).includes(normalizeFoodName(expected).split(" ")[0]!)),
+    ).toBe(true);
+    expect(
+      items.some((i) => i.name.includes(expected)),
+      q,
+    ).toBe(true);
   });
 
   it("çok kısa aramayı reddeder", async () => {

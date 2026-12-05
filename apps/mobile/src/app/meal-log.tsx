@@ -6,6 +6,7 @@ import {
   formatMacroLine,
   formatPortionItemName,
   portionGrams,
+  portionUnitOf,
   sumMacroTotals,
   type Food,
   type MealType,
@@ -112,7 +113,7 @@ export default function MealLogScreen() {
             ? formatPortionItemName(i.food, {
                 count: i.portion.count,
                 short: option.short,
-                unit: i.food.unit ?? "Adet",
+                unit: portionUnitOf(i.food, option),
               })
             : i.food.displayLabel;
         return {
