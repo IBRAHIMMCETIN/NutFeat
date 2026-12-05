@@ -96,8 +96,26 @@ resource "aws_cognito_user_pool" "users" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [schema]
+  # Kiracı & danışan izolasyonu için JWT claim'leri (custom:tenantId, custom:clientId).
+  # Not: Cognito özel alanları eklendikten sonra silinemez veya değiştirilemez.
+  schema {
+    name                = "tenantId"
+    attribute_data_type = "String"
+    mutable             = true
+    string_attribute_constraints {
+      min_length = 1
+      max_length = 64
+    }
+  }
+
+  schema {
+    name                = "clientId"
+    attribute_data_type = "String"
+    mutable             = true
+    string_attribute_constraints {
+      min_length = 1
+      max_length = 64
+    }
   }
 }
 
@@ -112,6 +130,27 @@ resource "aws_cognito_user_pool_client" "app" {
   ]
 
   generate_secret = false
+
+  # Güvenlik: kullanıcılar kendi token'larıyla yalnızca güvenli profil alanlarını yazabilir.
+  # custom:role, custom:tenantId, custom:clientId, custom:dietitianId yalnızca Admin API (backend) ile yazılır.
+  write_attributes = [
+    "name",
+    "phone_number",
+    "picture",
+  ]
+
+  read_attributes = [
+    "email",
+    "email_verified",
+    "name",
+    "phone_number",
+    "phone_number_verified",
+    "picture",
+    "custom:role",
+    "custom:tenantId",
+    "custom:clientId",
+    "custom:dietitianId",
+  ]
 }
 
 # Çıktılar (API ve Frontend .env dosyaları için)
