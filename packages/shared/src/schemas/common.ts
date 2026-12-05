@@ -41,3 +41,15 @@ export const paginatedSchema = <T extends z.ZodType>(item: T) =>
     items: z.array(item),
     nextCursor: z.string().nullable(),
   });
+
+export const DEFAULT_TIME_ZONE = "Europe/Istanbul";
+
+/** Verilen anın belirtilen saat dilimindeki takvim günü (`YYYY-MM-DD`). Varsayılan: Türkiye saati. */
+export function isoDateInTimeZone(date: Date, timeZone: string = DEFAULT_TIME_ZONE): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}

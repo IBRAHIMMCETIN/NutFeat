@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema, noteSchema } from "./common.js";
+import { IdSchema } from "./common.js";
 
 const nonNeg = z.number().finite().nonnegative();
 
@@ -39,26 +39,128 @@ export const FOOD_SCOPES = ["GLOBAL", "TENANT"] as const;
 export const FoodScopeSchema = z.enum(FOOD_SCOPES);
 export type FoodScope = z.infer<typeof FoodScopeSchema>;
 
+/**
+ * Besin değerlerinin hangi ağırlığa göre verildiği.
+ * NutFeat standardı: pişirilmesi gereken besinler **çiğ (RAW)** 100 g değerleriyle tutulur; danışan
+ * gramajı tartarken pişmemiş ağırlığı girer. Hazır tüketilen besinler (meyve, süt ürünü, kuruyemiş,
+ * ekmek…) satın alındığı/tüketildiği hâliyle yine `RAW` sayılır.
+ */
+export const WEIGHT_STATES = ["RAW", "COOKED"] as const;
+export const WeightStateSchema = z.enum(WEIGHT_STATES);
+export type WeightState = z.infer<typeof WeightStateSchema>;
+
+export const FOOD_CATEGORIES = [
+  "RED_MEAT",
+  "POULTRY",
+  "FISH_SEAFOOD",
+  "EGG",
+  "LEGUME",
+  "GRAIN",
+  "VEGETABLE",
+  "FRUIT",
+  "DAIRY",
+  "CHEESE",
+  "NUTS_SEEDS",
+  "BREAD_BAKERY",
+  "FAT_OIL",
+  "SWEETENER_SPREAD",
+  "OTHER",
+] as const;
+export const FoodCategorySchema = z.enum(FOOD_CATEGORIES);
+export type FoodCategory = z.infer<typeof FoodCategorySchema>;
+
+export const FOOD_CATEGORY_LABELS_TR: Record<FoodCategory, string> = {
+  RED_MEAT: "Kırmızı Et & Şarküteri",
+  POULTRY: "Tavuk & Hindi",
+  FISH_SEAFOOD: "Balık & Deniz Ürünleri",
+  EGG: "Yumurta",
+  LEGUME: "Baklagiller",
+  GRAIN: "Tahıllar & Makarna",
+  VEGETABLE: "Sebzeler",
+  FRUIT: "Meyveler",
+  DAIRY: "Süt & Süt Ürünleri",
+  CHEESE: "Peynirler",
+  NUTS_SEEDS: "Kuruyemiş & Tohumlar",
+  BREAD_BAKERY: "Ekmek & Unlu Mamuller",
+  FAT_OIL: "Yağlar",
+  SWEETENER_SPREAD: "Tatlandırıcı & Sürülebilir",
+  OTHER: "Diğer",
+};
+
+/** Çiğ tartılması gereken (pişirilerek tüketilen) kategoriler: adlarında `(Çiğ)` ibaresi bulunur. */
+export const COOK_REQUIRED_CATEGORIES: ReadonlySet<FoodCategory> = new Set<FoodCategory>([
+  "RED_MEAT",
+  "POULTRY",
+  "FISH_SEAFOOD",
+  "EGG",
+  "LEGUME",
+  "GRAIN",
+  "VEGETABLE",
+]);
+
+/**
+ * Arayüzde gösterilecek etiket: pişirilmesi gereken çiğ besin → `"Tavuk Göğsü (Çiğ)"`,
+ * pişmiş değerli besin → `"Pilav (Pişmiş)"`, hazır besin → adın kendisi.
+ */
+export function buildFoodDisplayLabel(input: {
+  name: string;
+  weightState: WeightState;
+  requiresCooking: boolean;
+}): string {
+  const name = input.name.trim();
+  if (input.weightState === "COOKED") return `${name} (Pişmiş)`;
+  return input.requiresCooking ? `${name} (Çiğ)` : name;
+}
+
 export const FoodSchema = z.object({
   foodId: IdSchema,
   scope: FoodScopeSchema,
   name: z.string().trim().min(1).max(120),
+  displayLabel: z.string().trim().min(1).max(140),
   normalizedName: z.string().min(1).max(120),
-  category: z.string().trim().max(60).optional(),
+  category: FoodCategorySchema,
+  weightState: WeightStateSchema,
+  requiresCooking: z.boolean(),
   per100g: Per100gSchema,
   defaultServingG: z.number().positive().max(2000).optional(),
+  source: z.string().trim().max(60).optional(),
 });
 export type Food = z.infer<typeof FoodSchema>;
+
+/** Seed dosyasındaki bir besin kaydı (global katalog). */
+export const FoodSeedEntrySchema = z.object({
+  foodId: IdSchema,
+  name: z.string().trim().min(1).max(120),
+  category: FoodCategorySchema,
+  weightState: WeightStateSchema,
+  requiresCooking: z.boolean(),
+  displayLabel: z.string().trim().min(1).max(140),
+  per100g: Per100gSchema,
+  defaultServingG: z.number().positive().max(2000).optional(),
+  source: z.string().trim().max(60),
+});
+export type FoodSeedEntry = z.infer<typeof FoodSeedEntrySchema>;
 
 /** `POST /api/foods` — kiracıya özel besin. tenantId gövdeden asla alınmaz. */
 export const CreateFoodInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  category: z.string().trim().max(60).optional(),
+  category: FoodCategorySchema.default("OTHER"),
+  weightState: WeightStateSchema.default("RAW"),
+  /** Verilmezse kategoriden çıkarılır (et, tavuk, balık, yumurta, baklagil, tahıl, sebze → true). */
+  requiresCooking: z.boolean().optional(),
   per100g: Per100gSchema,
   defaultServingG: z.number().positive().max(2000).optional(),
-  note: noteSchema(300).optional(),
 });
 export type CreateFoodInput = z.infer<typeof CreateFoodInputSchema>;
+
+/** `GET /api/foods` */
+export const FoodSearchQuerySchema = z.object({
+  q: z.string().trim().max(60).optional(),
+  scope: FoodScopeSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  cursor: z.string().max(1024).optional(),
+});
+export type FoodSearchQuery = z.infer<typeof FoodSearchQuerySchema>;
 
 /**
  * Arama için ad normalizasyonu: Türkçe karakterleri sadeleştirir, küçük harfe çevirir,
@@ -81,7 +183,7 @@ export function normalizeFoodName(name: string): string {
     .replace(/[çğıİöşüâîû]/g, (ch) => map[ch] ?? ch)
     .replace(/[ÇĞÖŞÜ]/g, (ch) => map[ch.toLocaleLowerCase("tr-TR")] ?? ch)
     .toLowerCase()
-    .replace(/#/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

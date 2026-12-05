@@ -36,6 +36,7 @@ export const ClientProfileSchema = z.object({
   status: AccountStatusSchema,
   kvkkAcceptedAt: IsoDateTimeSchema.optional(),
   createdAt: IsoDateTimeSchema,
+  updatedAt: IsoDateTimeSchema,
 });
 export type ClientProfile = z.infer<typeof ClientProfileSchema>;
 
@@ -50,6 +51,14 @@ export const CreateClientInputSchema = z.object({
   targets: DailyTargetsSchema,
 });
 export type CreateClientInput = z.infer<typeof CreateClientInputSchema>;
+
+/** `GET /api/clients` */
+export const ListClientsQuerySchema = z.object({
+  date: IsoDateSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().max(1024).optional(),
+});
+export type ListClientsQuery = z.infer<typeof ListClientsQuerySchema>;
 
 /** `PATCH /api/clients/:clientId/targets` */
 export const UpdateClientTargetsInputSchema = DailyTargetsSchema.partial().refine(

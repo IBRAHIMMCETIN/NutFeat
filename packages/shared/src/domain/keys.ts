@@ -2,7 +2,10 @@
  * DynamoDB single-table anahtar üreticileri (bkz. ürün/mimari spec §4.3).
  * Anahtar formatı tek yerde tutulur; API ve worker'lar string birleştirmez.
  */
-import type { MealType, ReviewStatus, SupplementStatus, PhotoAngle } from "./enums.js";
+import type { DietPlanStatus, MealType, PhotoAngle, ReviewStatus, SupplementStatus } from "./enums.js";
+
+/** Besin kapsamı anahtar parçası: `GLOBAL` veya `TENANT#<tenantId>`. */
+export type FoodScopeKey = "GLOBAL" | `TENANT#${string}`;
 
 export const keys = {
   tenantProfile: (tenantId: string) => ({ PK: `TENANT#${tenantId}`, SK: "PROFILE" }),
@@ -16,6 +19,11 @@ export const keys = {
   clientDay: (clientId: string, date: string) => `CLIENT#${clientId}#${date}`,
 
   dietPlanSk: (startDate: string, planId: string) => `PLAN#${startDate}#${planId}`,
+  /** Danışanın aktif plan işaretçisi (PK = CLIENT#<cId>); plan yayınlama transaction'ında kilit görevi görür. */
+  activePlanPointerSk: () => "ACTIVE_PLAN",
+
+  food: (scope: FoodScopeKey, foodId: string) => ({ PK: `FOOD#${scope}`, SK: `ITEM#${foodId}` }),
+  foodScopeKey: (tenantId?: string): FoodScopeKey => (tenantId ? `TENANT#${tenantId}` : "GLOBAL"),
   mealSk: (mealType: MealType, mealId: string) => `MEAL#${mealType}#${mealId}`,
   summarySk: () => "SUMMARY",
   waterSk: (ts: string, waterId: string) => `WATER#${ts}#${waterId}`,
@@ -28,6 +36,9 @@ export const keys = {
 
   gsi1: {
     allTenants: () => "ALL_TENANTS",
+    foodSearch: (scope: FoodScopeKey) => `FOOD_SEARCH#${scope}`,
+    foodSearchSk: (normalizedName: string, foodId: string) => `${normalizedName}#${foodId}`,
+    planStatusSk: (clientId: string, status: DietPlanStatus) => `CLIENT#${clientId}#${status}`,
     tenantPlans: (tenantId: string) => `TENANT#${tenantId}#PLANS`,
     mealReview: (tenantId: string, status: ReviewStatus) => `TENANT#${tenantId}#REVIEW#${status}`,
     tenantDate: (tenantId: string, date: string) => `TENANT#${tenantId}#DATE#${date}`,

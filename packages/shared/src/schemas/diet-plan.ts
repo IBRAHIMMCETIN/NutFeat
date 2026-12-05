@@ -55,6 +55,8 @@ export const DietPlanSchema = z.object({
   dailyTargets: DailyTargetsSchema,
   meals: z.array(PlannedMealSchema),
   notes: z.string().optional(),
+  createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
+  archivedAt: IsoDateTimeSchema.optional(),
 });
 export type DietPlan = z.infer<typeof DietPlanSchema>;
