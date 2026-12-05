@@ -10,7 +10,7 @@ import {
   type Food,
   type FoodSeedEntry,
 } from "@nutfeat/shared";
-import { ApiError, type ApiClient, type DaySnapshot } from "@nutfeat/shared/client";
+import { ApiError, type ApiClient, type DaySnapshot, type PendingReviewItem } from "@nutfeat/shared/client";
 
 export type ApiLike = Pick<
   ApiClient,
@@ -26,6 +26,8 @@ export type ApiLike = Pick<
   | "createFood"
   | "publishDietPlan"
   | "activeDietPlan"
+  | "pendingReviews"
+  | "reviewMeal"
 >;
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -82,6 +84,108 @@ const days = new Map<string, DaySnapshot | null>([
 ]);
 
 const plans = new Map<string, DietPlan>();
+
+const reviewDay = {
+  consumedKcal: 1240,
+  targetKcal: 1850,
+  consumedProtein: 85,
+  targetProtein: 110,
+  consumedCarbs: 110,
+  targetCarbs: 190,
+  consumedFat: 42,
+  targetFat: 62,
+  adherencePct: 92,
+};
+
+let pending: PendingReviewItem[] = [
+  {
+    mealId: "m1",
+    clientId: "zeyna",
+    tenantId: "demo",
+    clientName: "Zeyna Çetin",
+    date: TODAY,
+    mealType: "LUNCH",
+    items: [
+      {
+        foodId: "somon-atlantik-cig",
+        name: "Somon (Atlantik) (Çiğ)",
+        grams: 150,
+        kcal: 312,
+        protein: 30.6,
+        carbs: 0,
+        fat: 20.1,
+        fiber: 0,
+      },
+      {
+        foodId: "avokado",
+        name: "Avokado",
+        grams: 60,
+        kcal: 96,
+        protein: 1.2,
+        carbs: 5.1,
+        fat: 8.8,
+        fiber: 4,
+      },
+      {
+        foodId: "roka-cig",
+        name: "Roka (Çiğ)",
+        grams: 50,
+        kcal: 13,
+        protein: 1.3,
+        carbs: 1.9,
+        fat: 0.4,
+        fiber: 0.8,
+      },
+    ],
+    totals: { kcal: 421, protein: 33.1, carbs: 7, fat: 29.3, fiber: 4.8 },
+    reviewStatus: "PENDING_REVIEW",
+    dietitianComment: null,
+    reviewedAt: null,
+    createdAt: `${TODAY}T13:12:00.000Z`,
+    updatedAt: `${TODAY}T13:12:00.000Z`,
+    photoUrl: null,
+    day: reviewDay,
+  },
+  {
+    mealId: "m2",
+    clientId: "ali",
+    tenantId: "demo",
+    clientName: "Ali Demir",
+    date: TODAY,
+    mealType: "BREAKFAST",
+    items: [
+      {
+        foodId: "yulaf-ezmesi-cig",
+        name: "Yulaf Ezmesi (Çiğ)",
+        grams: 50,
+        kcal: 195,
+        protein: 8.5,
+        carbs: 33.2,
+        fat: 3.5,
+        fiber: 5.3,
+      },
+      {
+        foodId: "yumurta-butun-cig",
+        name: "Yumurta (Bütün) (Çiğ)",
+        grams: 100,
+        kcal: 143,
+        protein: 12.6,
+        carbs: 0.7,
+        fat: 9.5,
+        fiber: 0,
+      },
+    ],
+    totals: { kcal: 338, protein: 21.1, carbs: 33.9, fat: 13, fiber: 5.3 },
+    clientNote: "Yulafı sütle pişirdim.",
+    reviewStatus: "PENDING_REVIEW",
+    dietitianComment: null,
+    reviewedAt: null,
+    createdAt: `${TODAY}T08:40:00.000Z`,
+    updatedAt: `${TODAY}T08:40:00.000Z`,
+    photoUrl: null,
+    day: { ...reviewDay, consumedKcal: 980, adherencePct: 88 },
+  },
+];
 let foodsCache: Food[] | null = null;
 const tenantFoods: Food[] = [];
 
@@ -128,7 +232,7 @@ export function createMockApi(): ApiLike {
       return delay({
         date: date ?? TODAY,
         activeClientsCount: 42,
-        pendingMealsCount: 8,
+        pendingMealsCount: pending.length,
         pendingMealsCapped: false,
         avgDailyAdherencePct: scores.length ? 89 : null,
         clients: rows.sort((a, b) => (b.day?.adherencePct ?? -1) - (a.day?.adherencePct ?? -1)),
@@ -199,6 +303,18 @@ export function createMockApi(): ApiLike {
       };
       plans.set(clientId, plan);
       return delay({ plan, archivedPlanId: previous?.planId ?? null }, 500);
+    },
+    pendingReviews: async () => delay({ items: pending, nextCursor: null }),
+    reviewMeal: async (mealId, input) => {
+      const item = pending.find((p) => p.mealId === mealId);
+      if (!item) throw new ApiError(404, "NOT_FOUND", "Öğün kaydı bulunamadı");
+      pending = pending.filter((p) => p.mealId !== mealId);
+      return delay({
+        ...item,
+        reviewStatus: "REVIEWED" as const,
+        dietitianComment: input.comment ?? null,
+        reviewedAt: now(),
+      });
     },
     activeDietPlan: async (clientId) => {
       requireClient(clientId);

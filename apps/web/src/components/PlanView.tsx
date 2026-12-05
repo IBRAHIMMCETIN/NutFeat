@@ -1,8 +1,8 @@
-import { MEAL_TYPE_LABELS_TR, type DietPlan } from "@nutfeat/shared";
+import { MEAL_TYPE_LABELS_TR, formatMacroLine, type DietPlan } from "@nutfeat/shared";
 import { Clock } from "lucide-react";
 import { fmtInt } from "../lib/format";
 
-/** Aktif diyet planının öğün saatleri ve öğün kalori hedefleriyle okunur görünümü. */
+/** Aktif diyet planının öğün saatleri, öğün kalori hedefleri ve öğün bazlı makro toplamlarıyla görünümü. */
 export function PlanView({ plan }: { plan: DietPlan }) {
   return (
     <div className="space-y-3">
@@ -15,16 +15,26 @@ export function PlanView({ plan }: { plan: DietPlan }) {
                 <Clock className="h-3.5 w-3.5 text-accent-gold" /> {meal.scheduledTime}
               </span>
               <span className="num rounded-full bg-bg-elevated px-2 py-0.5 text-accent-gold-dark">
-                {fmtInt(meal.targetKcal)} kcal
+                Hedef {fmtInt(meal.targetKcal)} kcal
               </span>
             </div>
           </div>
+          {meal.totals && (
+            <p className="num mt-1.5 text-xs font-medium text-accent-gold-dark">
+              {formatMacroLine(meal.totals)}
+            </p>
+          )}
           {meal.items.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-sm text-text-secondary">
+            <ul className="mt-2 space-y-1.5 text-sm">
               {meal.items.map((item, i) => (
-                <li key={i} className="flex justify-between gap-4">
-                  <span>{item.name}</span>
-                  <span className="num">{fmtInt(item.grams)} g</span>
+                <li key={i}>
+                  <div className="flex justify-between gap-4 text-text-primary">
+                    <span>{item.name}</span>
+                    <span className="num text-text-secondary">{fmtInt(item.grams)} g</span>
+                  </div>
+                  {item.macros && (
+                    <p className="num text-[11px] text-text-secondary">{formatMacroLine(item.macros)}</p>
+                  )}
                 </li>
               ))}
             </ul>

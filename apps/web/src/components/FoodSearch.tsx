@@ -2,8 +2,8 @@ import type { Food } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { formatMacroLine } from "@nutfeat/shared";
 import { useApi } from "../lib/auth";
-import { fmt1 } from "../lib/format";
 import { FoodStateBadge } from "./FoodStateBadge";
 
 function useDebounced<T>(value: T, ms = 250): T {
@@ -88,8 +88,7 @@ export function FoodSearch({ onSelect, autoFocus }: { onSelect: (food: Food) => 
                     )}
                   </span>
                   <span className="num mt-0.5 block text-xs text-text-secondary">
-                    100 g: {food.per100g.kcal} kcal · P {fmt1(food.per100g.protein)} · K{" "}
-                    {fmt1(food.per100g.carbs)} · Y {fmt1(food.per100g.fat)}
+                    100 g: {formatMacroLine(food.per100g)}
                   </span>
                 </span>
                 {food.defaultServingG && (

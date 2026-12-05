@@ -6,6 +6,7 @@ import {
   type DailyTargets,
   type Food,
   type MealType,
+  formatMacroLine,
 } from "@nutfeat/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Plus, Trash2, X } from "lucide-react";
@@ -236,6 +237,9 @@ export function DietPlanEditorPage() {
                   <div className="ml-auto text-right">
                     <p className="num font-serif text-3xl leading-none text-text-primary">{fmtInt(t.kcal)}</p>
                     <p className="text-xs text-text-secondary">/ {fmtInt(meal.targetKcal)} kcal</p>
+                    <p className="num mt-1 text-xs text-text-secondary">
+                      Protein {fmt1(t.protein)} g · Karbonhidrat {fmt1(t.carbs)} g · Yağ {fmt1(t.fat)} g
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -276,8 +280,8 @@ export function DietPlanEditorPage() {
                           />
                           <span className="text-xs text-text-secondary">g</span>
                         </div>
-                        <span className="num w-56 text-right text-xs text-text-secondary">
-                          {it.kcal} kcal · P {fmt1(it.protein)} · K {fmt1(it.carbs)} · Y {fmt1(it.fat)}
+                        <span className="num w-full text-right text-xs text-text-secondary md:w-auto">
+                          {formatMacroLine(it)}
                         </span>
                         <button
                           type="button"

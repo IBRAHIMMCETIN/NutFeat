@@ -3,6 +3,7 @@ import { ClipboardCheck, HeartPulse, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { KpiCard } from "../components/KpiCard";
+import { ReviewCard } from "../components/ReviewCard";
 import { Avatar, Card, EmptyState, ErrorNote, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
 import { useApi, useAuth } from "../lib/auth";
 import { adherenceTone, fmtDateLong, fmtInt, fmtLiters, fmtPct, fmtSleep } from "../lib/format";
@@ -18,6 +19,11 @@ export function OverviewPage() {
   const api = useApi();
   const { state } = useAuth();
   const { data, error, isLoading } = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
+  const reviews = useQuery({
+    queryKey: ["reviews", "pending"],
+    queryFn: () => api.pendingReviews(),
+    refetchInterval: 60_000,
+  });
   const name = state.status === "signedIn" ? state.user.name.split(" ").slice(0, 2).join(" ") : "";
 
   const chart = (data?.clients ?? [])
@@ -58,17 +64,35 @@ export function OverviewPage() {
         />
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Card className="p-6">
-          <SectionTitle>Bugünkü Öğün İncelemeleri</SectionTitle>
-          <EmptyState icon={<Sparkles className="h-5 w-5" />} title="İnceleme kuyruğu hazırlanıyor">
+      <Card className="mt-8 p-6">
+        <SectionTitle
+          action={
+            reviews.data && reviews.data.items.length > 3 ? (
+              <Link to="/reviews" className="text-sm text-accent-gold-dark hover:underline">
+                Tümünü gör ({reviews.data.items.length})
+              </Link>
+            ) : undefined
+          }
+        >
+          Bugünkü Öğün İncelemeleri
+        </SectionTitle>
+        <ErrorNote error={reviews.error} />
+        <div className="space-y-4">
+          {(reviews.data?.items ?? []).slice(0, 3).map((item) => (
+            <ReviewCard key={`${item.clientId}-${item.mealId}`} item={item} compact />
+          ))}
+        </div>
+        {reviews.data && reviews.data.items.length === 0 && (
+          <EmptyState icon={<Sparkles className="h-5 w-5" />} title="Bekleyen öğün yok">
             Danışanlarınız mobil uygulamadan öğün fotoğrafı ve gramaj girdiğinde öğünler burada
             <strong className="font-medium text-text-primary"> Yorumla ve Onayla</strong> ile
             <strong className="font-medium text-text-primary"> Hızlı Onayla</strong> aksiyonlarıyla
-            listelenecek.
+            listelenir.
           </EmptyState>
-        </Card>
+        )}
+      </Card>
 
+      <div className="mt-6 grid gap-6">
         <Card className="p-6">
           <SectionTitle>Uyum Dağılımı</SectionTitle>
           {chart.length === 0 ? (

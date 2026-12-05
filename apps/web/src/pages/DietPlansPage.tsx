@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PenLine } from "lucide-react";
 import { Link } from "react-router";
 import { Avatar, Card, ErrorNote, PageHeader } from "../components/ui";
+import { formatMacroLine } from "@nutfeat/shared";
 import { useApi } from "../lib/auth";
 
 export function DietPlansPage() {
@@ -24,10 +25,7 @@ export function DietPlansPage() {
               >
                 {c.fullName}
               </Link>
-              <p className="num text-xs text-text-secondary">
-                Hedef {c.targets.kcal} kcal · P {c.targets.protein} g · K {c.targets.carbs} g · Y{" "}
-                {c.targets.fat} g
-              </p>
+              <p className="num text-xs text-text-secondary">Hedef {formatMacroLine(c.targets)}</p>
             </div>
             <Link
               to={`/clients/${c.clientId}/diet-plan/new`}
