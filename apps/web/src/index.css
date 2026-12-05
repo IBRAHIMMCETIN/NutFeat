@@ -27,6 +27,8 @@
 
 @layer base {
   html {
+    /* Tarayıcının otomatik karanlık modu krem/altın paleti bozmasın. */
+    color-scheme: light only;
     background: var(--color-bg-canvas);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
@@ -37,6 +39,18 @@
     background:
       radial-gradient(1200px 600px at 100% -10%, rgb(244 237 226 / 0.8), transparent 60%),
       var(--color-bg-canvas);
+  }
+  /* Tarayıcı otomatik doldurma arka planı beyaz kalsın (sarı/mavi dolgu yerine). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: var(--color-text-primary) !important;
+    caret-color: var(--color-text-primary);
+    transition: background-color 9999s ease-out 0s;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent-gold);
