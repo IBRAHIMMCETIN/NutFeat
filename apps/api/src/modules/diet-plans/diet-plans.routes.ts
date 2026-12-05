@@ -1,0 +1,61 @@
+import { CreateDietPlanInputSchema } from "@nutfeat/shared";
+import { resolveClientScope } from "../../shared/auth/guards.js";
+import { createClientDirectory } from "../../shared/db/client-directory.js";
+import { AppError, toAppError } from "../../shared/errors.js";
+import { readJsonBody } from "../../shared/http/body.js";
+import { protectedRoute, type Route } from "../../shared/http/router.js";
+import { json, newIdOf, nowOf } from "../../shared/http/types.js";
+import { DietPlansRepository, newDietPlan } from "./diet-plans.repository.js";
+
+export const dietPlansRoutes: Route[] = [
+  /**
+   * `POST /api/clients/:clientId/diet-plans` — yeni diyet listesini yayınlar; önceki ACTIVE plan aynı
+   * transaction içinde ARCHIVED olur. Öğünler `scheduledTime` ve `targetKcal` içerir.
+   */
+  protectedRoute(
+    "POST",
+    "/api/clients/:clientId/diet-plans",
+    ["DIETITIAN"],
+    async ({ req, params, auth, deps, log }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const input = readJsonBody(req, CreateDietPlanInputSchema);
+      const now = nowOf(deps).toISOString();
+      const plan = newDietPlan(input, { ...scope, planId: newIdOf(deps) }, now);
+
+      try {
+        const { archivedPlanId } = await new DietPlansRepository(deps.db).publish(plan, auth.sub, now);
+        log.info("diet_plan_published", { clientId: scope.clientId, planId: plan.planId, archivedPlanId });
+        return json(201, { plan, archivedPlanId });
+      } catch (err) {
+        const appErr = toAppError(err);
+        if (appErr.status === 409) {
+          throw new AppError(
+            409,
+            "PLAN_CONFLICT",
+            "Plan eşzamanlı olarak güncellendi, lütfen tekrar deneyin",
+            {
+              cause: err,
+            },
+          );
+        }
+        throw err;
+      }
+    },
+  ),
+
+  /** `GET /api/clients/:clientId/diet-plans/active` — diyetisyen (kendi kiracısı) veya danışanın kendisi. */
+  protectedRoute(
+    "GET",
+    "/api/clients/:clientId/diet-plans/active",
+    ["DIETITIAN", "CLIENT"],
+    async ({ params, auth, deps }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const plan = await new DietPlansRepository(deps.db).getActive(scope.clientId);
+      // Derinlemesine savunma: plan kaydı JWT kiracısına ait değilse hiç yokmuş gibi davran.
+      if (!plan || plan.tenantId !== scope.tenantId) {
+        throw new AppError(404, "NO_ACTIVE_PLAN", "Aktif diyet planı bulunamadı");
+      }
+      return json(200, plan);
+    },
+  ),
+];
