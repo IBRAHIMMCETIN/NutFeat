@@ -1,8 +1,10 @@
-import { Bell, CalendarDays, ClipboardCheck, FlaskConical, Home, LogOut, Users } from "lucide-react";
+import { CalendarDays, ClipboardCheck, FlaskConical, Home, LogOut, Users } from "lucide-react";
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { config } from "../lib/config";
 import { useAuth } from "../lib/auth";
+import { NotificationsMenu } from "./NotificationsMenu";
+import { PageSkeleton } from "./Skeleton";
 import { Avatar } from "./ui";
 
 const NAV = [
@@ -20,7 +22,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-border-soft bg-gradient-to-b from-bg-surface to-bg-elevated/70">
+      <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-hairline bg-gradient-to-b from-offwhite to-champagne/70">
         <div className="px-7 pb-8 pt-9">
           <p className="font-serif text-[26px] leading-tight text-text-primary">
             Diyetisyen
@@ -38,7 +40,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 `group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition ${
                   isActive
-                    ? "bg-bg-elevated font-medium text-text-primary shadow-soft ring-1 ring-border-soft"
+                    ? "bg-champagne font-medium text-text-primary ring-1 ring-hairline"
                     : "text-text-secondary hover:bg-bg-elevated/60 hover:text-text-primary"
                 }`
               }
@@ -56,7 +58,7 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-border-soft px-7 py-6">
+        <div className="border-t border-hairline px-7 py-6">
           <p className="font-serif text-lg text-accent-gold-dark">NutFeat</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-text-secondary">
             Beslenme, Dönüşüm & Başarı
@@ -65,19 +67,13 @@ export function AppLayout() {
       </aside>
 
       <div className="pl-64">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-end gap-3 border-b border-border-soft/60 bg-bg-canvas/80 px-10 backdrop-blur">
+        <header className="glass sticky top-0 z-10 flex h-16 items-center justify-end gap-3 border-b px-10">
           {config.useMock && (
-            <span className="mr-auto rounded-full bg-bg-elevated px-3 py-1 text-xs text-accent-gold-dark ring-1 ring-border-soft">
+            <span className="mr-auto rounded-full border border-hairline bg-champagne px-3 py-1 text-xs text-champagne-gold">
               Demo modu — örnek veriler
             </span>
           )}
-          <button
-            type="button"
-            className="rounded-full p-2 text-text-secondary transition hover:bg-bg-elevated hover:text-accent-gold-dark"
-            aria-label="Bildirimler"
-          >
-            <Bell className="h-5 w-5" strokeWidth={1.6} />
-          </button>
+          <NotificationsMenu />
           {user && (
             <div className="flex items-center gap-3">
               <div className="text-right leading-tight">
@@ -99,7 +95,7 @@ export function AppLayout() {
           )}
         </header>
         <main className="mx-auto max-w-7xl px-10 py-10">
-          <Suspense fallback={<p className="text-sm text-text-secondary">Yükleniyor…</p>}>
+          <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </main>

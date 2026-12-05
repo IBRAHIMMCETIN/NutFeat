@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck } from "lucide-react";
 import { ReviewCard } from "../components/ReviewCard";
+import { ReviewCardSkeleton } from "../components/Skeleton";
 import { Card, EmptyState, ErrorNote, PageHeader } from "../components/ui";
 import { useApi } from "../lib/auth";
 
@@ -25,7 +26,12 @@ export function ReviewsPage() {
         }
       />
       <ErrorNote error={error} />
-      {isLoading && <p className="text-sm text-text-secondary">Yükleniyor…</p>}
+      {isLoading && (
+        <div className="space-y-4">
+          <ReviewCardSkeleton />
+          <ReviewCardSkeleton />
+        </div>
+      )}
       <div className="space-y-4">
         {items.map((item) => (
           <ReviewCard key={`${item.clientId}-${item.mealId}`} item={item} />

@@ -3,6 +3,7 @@ import { ClipboardCheck, HeartPulse, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { KpiCard } from "../components/KpiCard";
+import { KpiSkeleton, ReviewCardSkeleton, TableRowsSkeleton } from "../components/Skeleton";
 import { ReviewCard } from "../components/ReviewCard";
 import { Avatar, Card, EmptyState, ErrorNote, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
 import { useApi, useAuth } from "../lib/auth";
@@ -42,27 +43,37 @@ export function OverviewPage() {
       />
       <ErrorNote error={error} />
 
-      <div className="grid gap-5 md:grid-cols-3">
-        <KpiCard
-          label="Aktif Danışan"
-          icon={Users}
-          value={isLoading ? "—" : fmtInt(data?.activeClientsCount ?? 0)}
-        />
-        <KpiCard
-          label="Bekleyen Öğün"
-          icon={ClipboardCheck}
-          value={
-            isLoading ? "—" : `${fmtInt(data?.pendingMealsCount ?? 0)}${data?.pendingMealsCapped ? "+" : ""}`
-          }
-          hint="İncelemenizi bekleyen öğün kayıtları"
-        />
-        <KpiCard
-          label="Günlük Uyum"
-          icon={HeartPulse}
-          value={isLoading ? "—" : fmtPct(data?.avgDailyAdherencePct)}
-          hint="Bugün kayıt giren danışanların ortalaması"
-        />
-      </div>
+      {isLoading ? (
+        <div className="grid gap-5 md:grid-cols-3">
+          <KpiSkeleton />
+          <KpiSkeleton />
+          <KpiSkeleton />
+        </div>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-3">
+          <KpiCard
+            label="Aktif Danışan"
+            icon={Users}
+            value={isLoading ? "—" : fmtInt(data?.activeClientsCount ?? 0)}
+          />
+          <KpiCard
+            label="Bekleyen Öğün"
+            icon={ClipboardCheck}
+            value={
+              isLoading
+                ? "—"
+                : `${fmtInt(data?.pendingMealsCount ?? 0)}${data?.pendingMealsCapped ? "+" : ""}`
+            }
+            hint="İncelemenizi bekleyen öğün kayıtları"
+          />
+          <KpiCard
+            label="Günlük Uyum"
+            icon={HeartPulse}
+            value={isLoading ? "—" : fmtPct(data?.avgDailyAdherencePct)}
+            hint="Bugün kayıt giren danışanların ortalaması"
+          />
+        </div>
+      )}
 
       <Card className="mt-8 p-6">
         <SectionTitle
@@ -77,6 +88,7 @@ export function OverviewPage() {
           Bugünkü Öğün İncelemeleri
         </SectionTitle>
         <ErrorNote error={reviews.error} />
+        {reviews.isLoading && <ReviewCardSkeleton />}
         <div className="space-y-4">
           {(reviews.data?.items ?? []).slice(0, 3).map((item) => (
             <ReviewCard key={`${item.clientId}-${item.mealId}`} item={item} compact />
@@ -155,6 +167,7 @@ export function OverviewPage() {
               </tr>
             </thead>
             <tbody>
+              {isLoading && <TableRowsSkeleton />}
               {(data?.clients ?? []).map((c) => (
                 <tr key={c.clientId} className="border-b border-border-soft/60 last:border-0">
                   <td className="py-3.5">

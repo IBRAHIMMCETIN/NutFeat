@@ -22,7 +22,44 @@
   --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(43 36 30 / 0.04), 0 8px 24px -12px rgb(156 122 71 / 0.18);
+  /* Soft & Luxury genişletilmiş palet (yalnızca açık tema) */
+  --color-ivory: #f8f4ed;
+  --color-champagne: #efe8dc;
+  --color-offwhite: #fffdf9;
+  --color-champagne-gold: #b89356;
+  --color-hairline: #e5dccb;
+
+  /* Kalın gölge yerine çok hafif derinlik; yüzeyleri 1px sıcak kenarlık tanımlar. */
+  --shadow-soft: 0 1px 2px rgb(43 36 30 / 0.03);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-breathe: breathe 18s ease-in-out infinite alternate;
+
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  @keyframes breathe {
+    0% {
+      background-position:
+        0% 0%,
+        100% 20%,
+        30% 100%;
+      filter: saturate(1);
+    }
+    100% {
+      background-position:
+        40% 30%,
+        60% 70%,
+        80% 40%;
+      filter: saturate(1.08);
+    }
+  }
 }
 
 @layer base {
@@ -33,12 +70,13 @@
     color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Tüm rakamlar eşit genişlikte: sayaçlar güncellenirken hizalı kalır. */
+    font-variant-numeric: tabular-nums;
   }
   body {
     min-height: 100vh;
     background:
-      radial-gradient(1200px 600px at 100% -10%, rgb(244 237 226 / 0.8), transparent 60%),
-      var(--color-bg-canvas);
+      radial-gradient(1200px 600px at 100% -10%, rgb(239 232 220 / 0.9), transparent 60%), var(--color-ivory);
   }
   /* Tarayıcı otomatik doldurma arka planı beyaz kalsın (sarı/mavi dolgu yerine). */
   input:-webkit-autofill,
@@ -60,7 +98,7 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-border-soft bg-bg-surface shadow-soft;
+    @apply rounded-2xl border border-hairline bg-offwhite shadow-soft;
   }
   .input {
     @apply w-full rounded-xl border border-border-soft bg-white/70 px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 transition focus:border-accent-gold focus:bg-white focus:outline-none;
@@ -70,5 +108,74 @@
   }
   .num {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Buzlu cam yüzey: header, bildirim penceresi, modal/drawer. */
+  .glass {
+    background-color: rgb(248 244 237 / 0.72);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+    border-color: var(--color-hairline);
+  }
+
+  /* Şampanya-krem shimmer iskelet (#EFE8DC → #F8F4ED). */
+  .skeleton {
+    border-radius: 0.6rem;
+    background-image: linear-gradient(90deg, #efe8dc 0%, #f8f4ed 45%, #efe8dc 90%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Yay hissi veren ilerleme çubuğu geçişi (hafif aşma ile oturur). */
+  .spring-width {
+    transition: width 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Giriş: yavaş nefes alan altın/fildişi mesh gradient. */
+  .mesh-breathe {
+    background-color: var(--color-champagne);
+    background-image:
+      radial-gradient(60% 55% at 20% 25%, rgb(184 147 86 / 0.32), transparent 70%),
+      radial-gradient(55% 60% at 85% 30%, rgb(255 253 249 / 0.95), transparent 70%),
+      radial-gradient(70% 60% at 45% 95%, rgb(227 207 168 / 0.55), transparent 70%);
+    background-size: 160% 160%;
+    animation: var(--animate-breathe);
+  }
+
+  /* İmleci izleyen ince şampanya-altın kenarlık parıltısı. */
+  .glow-card {
+    position: relative;
+  }
+  .glow-card::before {
+    content:;
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(184 147 86 / 0.9),
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--glow, 0);
+    transition: opacity 300ms ease;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mesh-breathe,
+    .skeleton {
+      animation: none;
+    }
+    .spring-width {
+      transition: none;
+    }
   }
 }

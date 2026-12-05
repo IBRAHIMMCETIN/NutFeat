@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Droplets, Moon, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import { ClientCardSkeleton } from "../components/Skeleton";
 import { Avatar, ErrorNote, PageHeader, ProgressBar } from "../components/ui";
 import { useApi } from "../lib/auth";
 import { adherenceTone, fmtPct, fmtSleep } from "../lib/format";
@@ -46,9 +47,8 @@ export function ClientsPage() {
         />
       </div>
 
-      {isLoading && <p className="text-sm text-text-secondary">Yükleniyor…</p>}
-
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {isLoading && [0, 1, 2].map((i) => <ClientCardSkeleton key={i} />)}
         {items.map((c) => (
           <Link
             key={c.clientId}

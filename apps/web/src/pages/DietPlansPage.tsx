@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PenLine } from "lucide-react";
 import { Link } from "react-router";
+import { ListRowsSkeleton } from "../components/Skeleton";
 import { Avatar, Card, ErrorNote, PageHeader } from "../components/ui";
 import { formatMacroLine } from "@nutfeat/shared";
 import { useApi } from "../lib/auth";
@@ -13,7 +14,7 @@ export function DietPlansPage() {
     <>
       <PageHeader eyebrow="Diyet Planları" title="Plan yazmak için danışan seçin" />
       <ErrorNote error={error} />
-      {isLoading && <p className="text-sm text-text-secondary">Yükleniyor…</p>}
+      {isLoading && <ListRowsSkeleton />}
       <Card className="divide-y divide-border-soft">
         {(data?.items ?? []).map((c) => (
           <div key={c.clientId} className="flex items-center gap-4 px-6 py-4">

@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { FoodSearch } from "../components/FoodSearch";
 import { FoodStateBadge } from "../components/FoodStateBadge";
+import { PageSkeleton } from "../components/Skeleton";
 import { TargetsFields } from "../components/TargetsFields";
 import { Button, Card, ErrorNote, Field, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
 import { useApi } from "../lib/auth";
@@ -143,7 +144,7 @@ export function DietPlanEditorPage() {
     return (
       <>
         <ErrorNote error={client.error} />
-        <p className="text-sm text-text-secondary">Yükleniyor…</p>
+        <PageSkeleton />
       </>
     );
   }

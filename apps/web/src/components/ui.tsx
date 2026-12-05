@@ -71,7 +71,7 @@ const TONES = {
   warning: "bg-status-warning",
   danger: "bg-status-danger",
   muted: "bg-border-soft",
-  gold: "bg-accent-gold",
+  gold: "bg-champagne-gold",
 } as const;
 
 /** İnce, yuvarlak uçlu ilerleme çubuğu (makro/uyum/su). */
@@ -87,17 +87,14 @@ export function ProgressBar({
   const pct = Math.max(0, Math.min(100, value ?? 0));
   return (
     <div
-      className="h-1.5 w-full overflow-hidden rounded-full bg-bg-elevated"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-champagne"
       role="progressbar"
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
     >
-      <div
-        className={`h-full rounded-full ${TONES[tone]} transition-[width] duration-500`}
-        style={{ width: `${pct}%` }}
-      />
+      <div className={`h-full rounded-full ${TONES[tone]} spring-width`} style={{ width: `${pct}%` }} />
     </div>
   );
 }

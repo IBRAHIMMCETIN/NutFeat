@@ -1,11 +1,14 @@
 import { MEAL_TYPE_LABELS_TR, formatMacroLine } from "@nutfeat/shared";
-import type { PendingReviewItem } from "@nutfeat/shared/client";
+import type { DashboardOverview, PendingReviewItem } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ImageOff, MessageSquareText } from "lucide-react";
 import { useState } from "react";
 import { useApi } from "../lib/auth";
 import { fmt1, fmtInt } from "../lib/format";
+import { useToast } from "./Toast";
 import { Avatar, Button, ErrorNote, ProgressBar } from "./ui";
+
+type ReviewsPage = { items: PendingReviewItem[]; nextCursor: string | null };
 
 function DayBar({
   label,
@@ -40,6 +43,7 @@ function DayBar({
 export function ReviewCard({ item, compact = false }: { item: PendingReviewItem; compact?: boolean }) {
   const api = useApi();
   const qc = useQueryClient();
+  const toast = useToast();
   const [comment, setComment] = useState("");
 
   const review = useMutation({
@@ -49,7 +53,32 @@ export function ReviewCard({ item, compact = false }: { item: PendingReviewItem;
         date: item.date,
         ...(withComment && comment.trim() ? { comment: comment.trim() } : {}),
       }),
-    onSuccess: () => {
+    // Optimistic UI: kart kuyruktan ve "Bekleyen Öğün" sayacından anında düşer; hata olursa geri gelir.
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: ["reviews", "pending"] });
+      await qc.cancelQueries({ queryKey: ["dashboard"] });
+      const previousReviews = qc.getQueryData<ReviewsPage>(["reviews", "pending"]);
+      const previousDashboard = qc.getQueryData<DashboardOverview>(["dashboard"]);
+      qc.setQueryData<ReviewsPage>(["reviews", "pending"], (page) =>
+        page ? { ...page, items: page.items.filter((i) => i.mealId !== item.mealId) } : page,
+      );
+      qc.setQueryData<DashboardOverview>(["dashboard"], (d) =>
+        d ? { ...d, pendingMealsCount: Math.max(0, d.pendingMealsCount - 1) } : d,
+      );
+      return { previousReviews, previousDashboard };
+    },
+    onError: (err, _withComment, ctx) => {
+      if (ctx?.previousReviews) qc.setQueryData(["reviews", "pending"], ctx.previousReviews);
+      if (ctx?.previousDashboard) qc.setQueryData(["dashboard"], ctx.previousDashboard);
+      toast.show(
+        "error",
+        `${item.clientName} öğünü onaylanamadı: ${err instanceof Error ? err.message : "hata"}`,
+      );
+    },
+    onSuccess: (_res, withComment) => {
+      toast.show("success", withComment ? "Yorum gönderildi ve öğün onaylandı." : "Öğün hızlıca onaylandı.");
+    },
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["reviews"] });
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
     },

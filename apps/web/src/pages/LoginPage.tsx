@@ -1,6 +1,15 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { Button, ErrorNote, Field } from "../components/ui";
 import { useAuth } from "../lib/auth";
+
+/** İmleç kartın üzerindeyken kenarlıkta konumunu izleyen ince şampanya-altın parıltı. */
+function trackGlow(e: MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  el.style.setProperty("--glow", "1");
+}
 
 export function LoginPage() {
   const { signIn, completeNewPassword } = useAuth();
@@ -34,18 +43,18 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-bg-surface via-bg-elevated to-[#efe3cf] p-14 lg:flex">
-        <div className="pointer-events-none absolute -left-24 top-1/3 h-96 w-96 rounded-full bg-accent-gold/15 blur-3xl" />
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-accent-gold-dark">
+    <div className="grid min-h-screen bg-ivory lg:grid-cols-[1.1fr_1fr]">
+      <section className="mesh-breathe relative hidden flex-col justify-between overflow-hidden p-14 lg:flex">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-champagne-gold">
           Diyetisyen Yönetim Paneli
         </p>
         <div className="relative">
           <p className="font-serif text-7xl leading-none">
             <span className="text-accent-gold">Nut</span>
-            <span className="text-accent-gold-dark">Feat</span>
+            <span className="text-champagne-gold">Feat</span>
           </p>
-          <p className="mt-4 text-sm uppercase tracking-[0.3em] text-text-secondary">
+          <div className="mt-5 h-px w-16 bg-champagne-gold/60" />
+          <p className="mt-5 text-sm uppercase tracking-[0.3em] text-text-secondary">
             Beslenme, Dönüşüm & Başarı
           </p>
           <p className="mt-10 max-w-md font-serif text-2xl leading-snug text-text-primary">
@@ -55,8 +64,14 @@ export function LoginPage() {
         <p className="text-xs text-text-secondary">%100 reklamsız · KVKK uyumlu sağlık verisi saklama</p>
       </section>
 
-      <section className="flex items-center justify-center px-6 py-12">
-        <form onSubmit={submit} className="card w-full max-w-md space-y-5 px-8 py-10">
+      <section className="relative flex items-center justify-center overflow-hidden px-6 py-12">
+        <div className="mesh-breathe pointer-events-none absolute inset-0 opacity-40 lg:hidden" />
+        <form
+          onSubmit={submit}
+          onMouseMove={trackGlow}
+          onMouseLeave={(e) => e.currentTarget.style.setProperty("--glow", "0")}
+          className="glow-card relative w-full max-w-md space-y-5 rounded-3xl border border-hairline bg-offwhite/60 px-8 py-10 [-webkit-backdrop-filter:blur(16px)] [backdrop-filter:blur(16px)]"
+        >
           <div>
             <h1 className="font-serif text-3xl text-text-primary">
               {step === "credentials" ? "Hoş geldiniz" : "Yeni şifre belirleyin"}
