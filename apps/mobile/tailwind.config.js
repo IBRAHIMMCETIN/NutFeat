@@ -1,6 +1,8 @@
 // NutFeat "Soft & Luxury" tokenları — packages/shared/src/tokens/colors.ts ile birebir aynı (testle doğrulanır).
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // Uygulama yalnızca açık temada çalışır; "class" modu NativeWind renk şemasının elle kilitlenmesine izin verir.
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
