@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { createApp } from "../app.js";
 import { createDefaultDeps } from "../handlers/api.js";
+import { isLocalDevOrigin } from "../shared/http/dev-cors.js";
 
 const port = Number(process.env.PORT ?? 3001);
 const app = createApp(
@@ -25,15 +26,9 @@ const app = createApp(
   }),
 );
 
-/**
- * Yalnızca yerel geliştirme için CORS: Expo web (http://localhost:8081) ve LAN'daki cihazlar API'ye
- * doğrudan istek atar. Üretimde CORS'u API Gateway yönetir.
- */
-const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?$/;
-
 createServer(async (req, res) => {
   const origin = req.headers.origin;
-  if (origin && LOCAL_ORIGIN.test(origin)) {
+  if (isLocalDevOrigin(origin)) {
     res.setHeader("access-control-allow-origin", origin);
     res.setHeader("access-control-allow-headers", "authorization, content-type");
     res.setHeader("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
