@@ -38,9 +38,19 @@ API yerelde çalıştırılırken ortam değişkenleri `apps/api/.env.example` d
 ### Faz 1 (backend)
 
 - [x] **T1.1** — `GET /api/me` (profil + KVKK durumu), `POST /api/clients` (Cognito CLIENT kullanıcısı + DynamoDB profili; profil yazılamazsa Cognito kullanıcısı geri alınır), `GET /api/clients` (seçili günün özetiyle), `GET /api/clients/:clientId`, `PATCH /api/clients/:clientId/targets`
-- [x] **T1.2** — 208 besinlik çiğ ağırlık standartlı global katalog (`apps/api/seed/foods.tr.json`, [docs/FOOD_CATALOG.md](docs/FOOD_CATALOG.md)), `GET /api/foods` (global + kiracı araması / sayfalı katalog), `POST /api/foods`
+- [x] **T1.2** — 229 besinlik çiğ ağırlık standartlı global katalog (`apps/api/seed/foods.tr.json`, [docs/FOOD_CATALOG.md](docs/FOOD_CATALOG.md)), `GET /api/foods` (global + kiracı araması / sayfalı katalog), `POST /api/foods`
 - [x] **T1.3** — `POST /api/clients/:clientId/diet-plans` (önceki planı tek TransactWriteItems ile arşivler; aktif plan işaretçisi iyimser kilitli), `GET /api/clients/:clientId/diet-plans/active`
-- [ ] **T1.4 / T1.5** — Web paneli ve mobil uygulama temelleri
+- [x] **T1.4** — `apps/web` Diyetisyen Yönetim Paneli: Cognito girişi (ilk girişte şifre değiştirme), sol sabit menü, KPI kartları (`GET /api/dashboard/overview`), danışan listesi/oluşturma/detay, hedef düzenleme, çiğ/hazır/pişmiş rozetli besin aramalı diyet planı editörü
+- [x] **T1.5** — `apps/mobile` Danışan uygulaması (Expo SDK 58 + Expo Router + NativeWind): giriş, KVKK onay ekranı (`POST /api/me/kvkk-consent`), 5 sekmeli alt menü, kalori halkası ve aktif diyet planı (öğün saatleri + hedef kaloriler)
+
+Yerel geliştirme:
+
+```powershell
+$env:AWS_PROFILE='nutfeat'; pnpm --filter @nutfeat/api dev   # API → http://localhost:3001 (gerçek dev kaynakları)
+pnpm --filter @nutfeat/web dev                                  # Panel → http://localhost:5173 (/api proxy'si)
+pnpm --filter @nutfeat/web dev:mock                             # Backend olmadan örnek verilerle panel
+pnpm --filter @nutfeat/mobile start                             # Expo (EXPO_PUBLIC_API_BASE_URL = bilgisayarın LAN IP'si:3001)
+```
 
 Besin kataloğu komutları:
 
