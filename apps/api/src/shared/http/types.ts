@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { AuthContext } from "@nutfeat/shared";
+import type { IdentityProvider } from "../auth/identity.js";
 import type { AppConfig } from "../config.js";
 import type { Db } from "../db/dynamo.js";
 import type { Logger } from "../logger.js";
@@ -32,8 +34,14 @@ export interface AppDeps {
   verifier: TokenVerifier;
   db: Db;
   media: MediaStorage;
+  identity: IdentityProvider;
   now?: () => Date;
+  /** Yeni kayıt kimlikleri (varsayılan: crypto.randomUUID). */
+  newId?: () => string;
 }
+
+export const nowOf = (deps: AppDeps): Date => deps.now?.() ?? new Date();
+export const newIdOf = (deps: AppDeps): string => deps.newId?.() ?? randomUUID();
 
 export interface BaseRouteContext {
   req: HttpRequest;

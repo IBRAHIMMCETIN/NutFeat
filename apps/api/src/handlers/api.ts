@@ -1,5 +1,6 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from "aws-lambda";
 import { createApp, type App } from "../app.js";
+import { createCognitoIdentityProvider } from "../shared/auth/identity.js";
 import { createCognitoVerifier } from "../shared/auth/jwt.js";
 import { loadConfig } from "../shared/config.js";
 import { Db, createDocumentClient } from "../shared/db/dynamo.js";
@@ -20,6 +21,7 @@ export function createDefaultDeps(env: NodeJS.ProcessEnv = process.env): AppDeps
     verifier: createCognitoVerifier(config),
     db: new Db(createDocumentClient(config), config.tableName),
     media: new MediaStorage(createS3Client(config), config.mediaBucket),
+    identity: createCognitoIdentityProvider(config),
   };
 }
 

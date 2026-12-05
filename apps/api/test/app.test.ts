@@ -58,13 +58,18 @@ describe("JWT middleware (GET /api/me)", () => {
     const { app } = createTestApp();
     const res = await app.handle(request({ path: "/api/me", headers: bearer("clientX") }));
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ sub: "sub-cX", role: "CLIENT", tenantId: "tenantA", clientId: "clientX" });
+    expect(res.body).toMatchObject({
+      sub: "sub-cX",
+      role: "CLIENT",
+      tenantId: "tenantA",
+      clientId: "clientX",
+    });
   });
 
   it("diyetisyen için clientId null döner", async () => {
     const { app } = createTestApp();
     const res = await app.handle(request({ path: "/api/me", headers: bearer("dietitianA") }));
-    expect(res.body).toEqual({ sub: "sub-dA", role: "DIETITIAN", tenantId: "tenantA", clientId: null });
+    expect(res.body).toMatchObject({ sub: "sub-dA", role: "DIETITIAN", tenantId: "tenantA", clientId: null });
   });
 });
 

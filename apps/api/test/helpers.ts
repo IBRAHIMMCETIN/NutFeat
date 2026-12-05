@@ -1,6 +1,7 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import { vi } from "vitest";
 import { createApp } from "../src/app.js";
+import type { CreateClientUserInput, IdentityProvider } from "../src/shared/auth/identity.js";
 import type { JwtClaims, TokenVerifier } from "../src/shared/auth/jwt.js";
 import type { AppConfig } from "../src/shared/config.js";
 import { Db, type DocumentClientLike } from "../src/shared/db/dynamo.js";
@@ -75,6 +76,7 @@ export function createTestDeps(overrides: Partial<AppDeps> = {}) {
     verifier: fakeVerifier(TOKENS),
     db: new Db(fakeDocumentClient().client, testConfig.tableName),
     media: new MediaStorage(fakeS3(), testConfig.mediaBucket),
+    identity: fakeIdentity().provider,
     now: () => new Date("2026-12-05T10:00:00.000Z"),
     ...overrides,
   };
@@ -98,3 +100,32 @@ export function request(partial: Partial<HttpRequest> & { path: string }): HttpR
 }
 
 export const bearer = (name: keyof typeof CLAIMS) => ({ authorization: `Bearer token-${name}` });
+
+/** Bellek içi Cognito sahtesi: e-posta benzersizliği ve silme (rollback) kaydı. */
+export function fakeIdentity() {
+  const users = new Map<string, CreateClientUserInput & { sub: string }>();
+  const deleted: string[] = [];
+  let n = 0;
+  const provider: IdentityProvider = {
+    async createClientUser(input) {
+      if (users.has(input.email)) {
+        const { AppError } = await import("../src/shared/errors.js");
+        throw new AppError(409, "EMAIL_ALREADY_REGISTERED", "Bu e-posta adresiyle kayıtlı bir kullanıcı var");
+      }
+      const sub = `cognito-sub-${++n}`;
+      users.set(input.email, { ...input, sub });
+      return { sub, username: input.email };
+    },
+    async deleteUser(username) {
+      deleted.push(username);
+      users.delete(username);
+    },
+  };
+  return { provider, users, deleted };
+}
+
+/** Sıralı, deterministik kimlik üreteci (id-1, id-2 …). */
+export function sequentialIds(prefix = "id") {
+  let n = 0;
+  return () => `${prefix}-${++n}`;
+}
