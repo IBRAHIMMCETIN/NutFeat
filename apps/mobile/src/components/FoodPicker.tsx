@@ -30,7 +30,7 @@ export function FoodStateBadge({ food }: { food: Pick<Food, "weightState" | "req
 }
 
 /** Katalogdan besin arama ve seçme (en az 2 harf). */
-export function FoodPicker({ onSelect }: { onSelect: (food: Food) => void }) {
+export function FoodPicker({ onSelect, onFocus }: { onSelect: (food: Food) => void; onFocus?: () => void }) {
   const { api } = useAuth();
   const [q, setQ] = useState("");
   const debounced = useDebounced(q.trim());
@@ -50,6 +50,7 @@ export function FoodPicker({ onSelect }: { onSelect: (food: Food) => void }) {
           placeholderTextColor="#6B605680"
           value={q}
           onChangeText={setQ}
+          onFocus={onFocus}
           autoCorrect={false}
         />
         {search.isFetching && <ActivityIndicator color="#C5A87C" />}

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { CalorieGauge } from "../../components/CalorieGauge";
+import { DietitianComment, ReviewBadge } from "../../components/Review";
 import { GaugeCardSkeleton, MealRowSkeleton } from "../../components/Skeleton";
 import { SwipeMealRow } from "../../components/SwipeMealRow";
 import { Body, Card, ErrorText, MacroBar, Screen } from "../../components/ui";
@@ -106,7 +107,11 @@ export default function HomeScreen() {
                     {logged ? (
                       <Body className="text-xs tabular-nums">
                         {logged.totals.kcal} kcal ·{" "}
-                        {logged.reviewStatus === "REVIEWED" ? "Diyetisyen onayladı" : "İnceleme bekliyor"}
+                        {logged.reviewStatus === "REVIEWED"
+                          ? "Diyetisyen onayladı"
+                          : logged.reviewStatus === "NEEDS_REVISION"
+                            ? "Diyetisyen uyarısı"
+                            : "İnceleme bekliyor"}
                       </Body>
                     ) : (
                       <Body className="text-xs tabular-nums">Hedef {meal.targetKcal} kcal</Body>
@@ -121,6 +126,15 @@ export default function HomeScreen() {
               </SwipeMealRow>
             );
           })}
+          {(today.data?.meals ?? [])
+            .filter((m) => m.dietitianComment)
+            .slice(-2)
+            .map((m) => (
+              <View key={`c-${m.mealId}`} className="gap-2">
+                <ReviewBadge status={m.reviewStatus} />
+                <DietitianComment comment={m.dietitianComment!} status={m.reviewStatus} />
+              </View>
+            ))}
         </Card>
       )}
 

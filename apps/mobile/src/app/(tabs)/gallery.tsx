@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
 import { Image, Text, View } from "react-native";
+import { DietitianComment, ReviewBadge } from "../../components/Review";
 import { GalleryTileSkeleton } from "../../components/Skeleton";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../../components/ui";
 import { useMealHistory } from "../../lib/queries";
@@ -38,49 +39,30 @@ export default function GalleryScreen() {
           Öğünler sekmesinden tabağınızın fotoğrafını çekip besinlerinizi eklediğinizde burada görünecek.
         </Placeholder>
       )}
-      <View className="flex-row flex-wrap justify-between gap-y-4">
-        {meals.map((m) => {
-          const reviewed = m.reviewStatus === "REVIEWED";
-          return (
-            <Card key={m.mealId} className="w-[48%] gap-2 p-3">
-              {m.photoUrl ? (
-                <Image
-                  source={{ uri: m.photoUrl }}
-                  className="aspect-square w-full rounded-2xl"
-                  resizeMode="cover"
-                />
-              ) : (
-                <View className="aspect-square w-full items-center justify-center rounded-2xl bg-bg-elevated">
-                  <Feather name="image" size={22} color="#C5A87C" />
-                </View>
-              )}
-              <View
-                className={`flex-row items-center gap-1 self-start rounded-full px-2 py-0.5 ${reviewed ? "bg-status-success/15" : "bg-status-warning/15"}`}
-              >
-                <Feather
-                  name={reviewed ? "check" : "clock"}
-                  size={11}
-                  color={reviewed ? "#7A9178" : "#C99A5B"}
-                />
-                <Text
-                  className={`font-sans-semibold text-[10px] ${reviewed ? "text-status-success" : "text-status-warning"}`}
-                >
-                  {reviewed ? "Onaylandı" : "İnceleniyor"}
-                </Text>
+      {meals.map((m) => (
+        <Card key={m.mealId} className="gap-3 p-4">
+          <View className="flex-row gap-3">
+            {m.photoUrl ? (
+              <Image source={{ uri: m.photoUrl }} className="h-24 w-24 rounded-2xl" resizeMode="cover" />
+            ) : (
+              <View className="h-24 w-24 items-center justify-center rounded-2xl bg-champagne">
+                <Feather name="image" size={22} color="#B89356" />
               </View>
-              <Text className="font-serif text-sm tabular-nums text-text-primary">
+            )}
+            <View className="flex-1 gap-1.5">
+              <Text className="font-serif text-base tabular-nums text-text-primary">
                 {MEAL_TYPE_LABELS_TR[m.mealType]} · {m.totals.kcal} kcal
               </Text>
               <Text className="font-sans text-[11px] text-text-secondary">{dateLabel(m.date)}</Text>
-              {m.dietitianComment && (
-                <Text numberOfLines={3} className="font-sans text-[11px] italic text-text-secondary">
-                  “{m.dietitianComment}”
-                </Text>
-              )}
-            </Card>
-          );
-        })}
-      </View>
+              <ReviewBadge status={m.reviewStatus} />
+            </View>
+          </View>
+          <Text className="font-sans text-xs text-text-secondary">
+            {m.items.map((i) => i.name).join(", ")}
+          </Text>
+          {m.dietitianComment && <DietitianComment comment={m.dietitianComment} status={m.reviewStatus} />}
+        </Card>
+      ))}
     </Screen>
   );
 }
