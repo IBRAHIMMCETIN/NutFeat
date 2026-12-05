@@ -1,0 +1,27 @@
+{
+  "name": "@nutfeat/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NutFeat modüler monolit API (AWS Lambda, Node.js 22)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1100.0",
+    "@aws-sdk/client-s3": "^3.1100.0",
+    "@aws-sdk/lib-dynamodb": "^3.1100.0",
+    "@aws-sdk/s3-request-presigner": "^3.1100.0",
+    "@nutfeat/shared": "workspace:*",
+    "aws-jwt-verify": "^5.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,131 @@
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import {
+  MAX_UPLOAD_BYTES,
+  PRESIGN_TTL_SECONDS,
+  UPLOAD_MIME_TYPES_BY_KIND,
+  type PhotoAngle,
+  type UploadKind,
+} from "@nutfeat/shared";
+import type { AppConfig } from "../config.js";
+import { badRequest, forbidden } from "../errors.js";
+
+const EXT_BY_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+export function extensionForMime(mimeType: string): string {
+  const ext = EXT_BY_MIME[mimeType];
+  if (!ext) throw badRequest("Desteklenmeyen dosya tipi");
+  return ext;
+}
+
+const clientPrefix = (tenantId: string, clientId: string) => `tenants/${tenantId}/clients/${clientId}/`;
+
+/** S3 anahtar düzeni (bkz. spec §4.4). */
+export const mediaKeys = {
+  clientPrefix,
+  mealOriginal: (t: string, c: string, date: string, mealId: string, ext: string) =>
+    `${clientPrefix(t, c)}meals/${date}/${mealId}/original.${ext}`,
+  mealOptimized: (t: string, c: string, date: string, mealId: string) =>
+    `${clientPrefix(t, c)}meals/${date}/${mealId}/optimized.webp`,
+  progressOriginal: (t: string, c: string, month: string, angle: PhotoAngle, photoId: string, ext: string) =>
+    `${clientPrefix(t, c)}progress-photos/${month}/${angle}_${photoId}/original.${ext}`,
+  labDocument: (t: string, c: string, month: string, labId: string, ext: string) =>
+    `${clientPrefix(t, c)}lab-results/${month}/${labId}/document.${ext}`,
+};
+
+/**
+ * İstemcinin gönderdiği bir S3 anahtarının (imageKey/fileKey) gerçekten bu kiracı/danışana ait
+ * olduğunu doğrular. Başka danışanın dosyasına referans verilmesini engeller.
+ */
+export function assertKeyBelongsToClient(key: string, tenantId: string, clientId: string): void {
+  if (key.includes("..") || key.includes("//") || !key.startsWith(clientPrefix(tenantId, clientId))) {
+    throw forbidden("Dosya bu danışana ait değil");
+  }
+}
+
+/** Görüntüleme süreleri: öğün 15 dk, form fotoğrafı ve tahlil en fazla 5 dk. */
+export const DOWNLOAD_TTL_BY_KIND: Record<UploadKind, number> = {
+  MEAL_PHOTO: PRESIGN_TTL_SECONDS.mealPhotoGet,
+  PROGRESS_PHOTO: PRESIGN_TTL_SECONDS.progressPhotoGet,
+  LAB_RESULT: PRESIGN_TTL_SECONDS.labResultGet,
+};
+
+export interface PresignedUpload {
+  url: string;
+  key: string;
+  expiresIn: number;
+  /** İstemcinin PUT isteğinde aynen göndermesi gereken başlıklar (imzaya dahil). */
+  headers: Record<string, string>;
+}
+
+export interface PresignedDownload {
+  url: string;
+  expiresIn: number;
+}
+
+type Presigner = typeof getSignedUrl;
+
+/**
+ * S3 medya sarmalayıcısı. Dosyalar Lambda'dan geçmez: yalnızca kısa ömürlü presigned URL üretilir.
+ */
+export class MediaStorage {
+  constructor(
+    private readonly s3: S3Client,
+    readonly bucket: string,
+    private readonly presigner: Presigner = getSignedUrl,
+  ) {}
+
+  /** 60 sn geçerli PUT URL; Content-Type ve Content-Length imzaya dahildir (boyut/MIME atlatılamaz). */
+  async presignUpload(input: {
+    key: string;
+    kind: UploadKind;
+    contentType: string;
+    contentLength: number;
+  }): Promise<PresignedUpload> {
+    const allowed: readonly string[] = UPLOAD_MIME_TYPES_BY_KIND[input.kind];
+    if (!allowed.includes(input.contentType))
+      throw badRequest("Bu yükleme türü için dosya tipi desteklenmiyor");
+    if (
+      !Number.isInteger(input.contentLength) ||
+      input.contentLength <= 0 ||
+      input.contentLength > MAX_UPLOAD_BYTES[input.kind]
+    ) {
+      throw badRequest("Dosya boyutu limiti aşıldı");
+    }
+    const expiresIn = PRESIGN_TTL_SECONDS.upload;
+    const url = await this.presigner(
+      this.s3,
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: input.key,
+        ContentType: input.contentType,
+        ContentLength: input.contentLength,
+      }),
+      { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) },
+    );
+    return { url, key: input.key, expiresIn, headers: { "Content-Type": input.contentType } };
+  }
+
+  /** Türüne göre en fazla 15 dk (öğün) veya 5 dk (form fotoğrafı/tahlil) geçerli GET URL. */
+  async presignDownload(input: {
+    key: string;
+    kind: UploadKind;
+    expiresIn?: number;
+  }): Promise<PresignedDownload> {
+    const max = DOWNLOAD_TTL_BY_KIND[input.kind];
+    const expiresIn = Math.min(input.expiresIn ?? max, max);
+    const url = await this.presigner(this.s3, new GetObjectCommand({ Bucket: this.bucket, Key: input.key }), {
+      expiresIn,
+    });
+    return { url, expiresIn };
+  }
+}
+
+export function createS3Client(config: AppConfig): S3Client {
+  return new S3Client({ region: config.region });
+}
