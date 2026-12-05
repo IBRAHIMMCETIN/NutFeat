@@ -13,8 +13,13 @@ const optionalString = (v: unknown): string | undefined =>
  * Doğrulanmış JWT claim'lerinden kimlik bağlamı üretir.
  * Rol ve kiracı YALNIZCA `custom:role`, `custom:tenantId`, `custom:clientId` claim'lerinden okunur.
  */
+/** Cognito'daki Super Admin grubu; üyeleri platform yöneticisi (PLATFORM_ADMIN) yetkisi alır. */
+export const SUPER_ADMIN_GROUP = "SUPER_ADMIN";
+
 export function claimsToAuthContext(claims: JwtClaims): AuthContext {
-  const role = claims["custom:role"];
+  const groups = claims["cognito:groups"];
+  const isSuperAdmin = Array.isArray(groups) && groups.includes(SUPER_ADMIN_GROUP);
+  const role = isSuperAdmin ? "PLATFORM_ADMIN" : claims["custom:role"];
   if (!isRole(role)) throw forbidden("Token geçerli bir rol içermiyor");
 
   const candidate = {

@@ -2,11 +2,13 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
   BatchGetCommand,
+  DeleteCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
   TransactWriteCommand,
   UpdateCommand,
+  type DeleteCommandInput,
   type PutCommandInput,
   type TransactWriteCommandInput,
   type UpdateCommandInput,
@@ -104,6 +106,13 @@ export class Db {
 
   async put(item: Item, options: Omit<PutCommandInput, "TableName" | "Item"> = {}): Promise<void> {
     await this.client.send(new PutCommand({ ...options, TableName: this.tableName, Item: item }));
+  }
+
+  async delete(
+    key: { PK: string; SK: string },
+    options: Omit<DeleteCommandInput, "TableName" | "Key"> = {},
+  ): Promise<void> {
+    await this.client.send(new DeleteCommand({ ...options, TableName: this.tableName, Key: key }));
   }
 
   async update(input: Omit<UpdateCommandInput, "TableName">): Promise<Item | null> {

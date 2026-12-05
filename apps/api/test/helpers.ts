@@ -105,6 +105,7 @@ export const bearer = (name: keyof typeof CLAIMS) => ({ authorization: `Bearer t
 export function fakeIdentity() {
   const users = new Map<string, CreateClientUserInput & { sub: string }>();
   const deleted: string[] = [];
+  const enabledChanges: { username: string; enabled: boolean }[] = [];
   let n = 0;
   const provider: IdentityProvider = {
     async createClientUser(input) {
@@ -120,8 +121,26 @@ export function fakeIdentity() {
       deleted.push(username);
       users.delete(username);
     },
+    async createDietitianUser(input) {
+      if (users.has(input.email)) {
+        const { AppError } = await import("../src/shared/errors.js");
+        throw new AppError(409, "EMAIL_ALREADY_REGISTERED", "Bu e-posta adresiyle kayıtlı bir kullanıcı var");
+      }
+      const sub = `cognito-sub-${++n}`;
+      users.set(input.email, {
+        email: input.email,
+        fullName: input.name,
+        tenantId: input.tenantId,
+        clientId: "",
+        sub,
+      });
+      return { sub, username: input.email };
+    },
+    async setUserEnabled(username, enabled) {
+      enabledChanges.push({ username, enabled });
+    },
   };
-  return { provider, users, deleted };
+  return { provider, users, deleted, enabledChanges };
 }
 
 /** Sıralı, deterministik kimlik üreteci (id-1, id-2 …). */

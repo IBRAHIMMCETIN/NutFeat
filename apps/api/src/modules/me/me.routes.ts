@@ -3,15 +3,20 @@ import { readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, nowOf } from "../../shared/http/types.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
+import { avatarUrlOf } from "../profile/avatar.js";
 
 const TENANT_PROFILE_FIELDS = [
   "name",
+  "title",
   "clinicName",
   "email",
   "status",
   "brandSettings",
+  "clientQuota",
   "createdAt",
 ] as const;
+
+const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /**
  * `GET /api/me` — JWT'den çözülen kimlik + kullanıcının kendi profili.
@@ -27,11 +32,23 @@ export const meRoutes: Route[] = [
     };
 
     if (auth.role === "CLIENT") {
-      const profile = await new ClientsRepository(deps.db).get(auth.tenantId, auth.clientId);
+      const [profile, tenant] = await Promise.all([
+        new ClientsRepository(deps.db).get(auth.tenantId, auth.clientId),
+        deps.db.get(keys.tenantProfile(auth.tenantId)),
+      ]);
       return json(200, {
         ...identity,
         profile,
+        avatarUrl: await avatarUrlOf(deps, profile?.avatarKey),
         kvkkConsentRequired: !profile?.kvkkAcceptedAt,
+        dietitian: tenant
+          ? {
+              name: str(tenant.name) ?? "Diyetisyeniniz",
+              title: str(tenant.title),
+              clinicName: str(tenant.clinicName),
+              avatarUrl: await avatarUrlOf(deps, tenant.avatarKey),
+            }
+          : null,
       });
     }
 
@@ -40,7 +57,7 @@ export const meRoutes: Route[] = [
       const profile = item
         ? Object.fromEntries(TENANT_PROFILE_FIELDS.filter((f) => f in item).map((f) => [f, item[f]]))
         : null;
-      return json(200, { ...identity, profile });
+      return json(200, { ...identity, profile, avatarUrl: await avatarUrlOf(deps, item?.avatarKey) });
     }
 
     return json(200, { ...identity, profile: null });

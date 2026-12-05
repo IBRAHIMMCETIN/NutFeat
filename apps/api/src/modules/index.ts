@@ -6,6 +6,11 @@ import { foodsRoutes } from "./foods/foods.routes.js";
 import { healthRoutes } from "./health/health.routes.js";
 import { mealLogsRoutes } from "./meal-logs/meal-logs.routes.js";
 import { meRoutes } from "./me/me.routes.js";
+import { adminRoutes } from "./admin/admin.routes.js";
+import { daysRoutes } from "./days/days.routes.js";
+import { labResultsRoutes } from "./lab-results/lab-results.routes.js";
+import { measurementsRoutes } from "./measurements/measurements.routes.js";
+import { profileRoutes } from "./profile/profile.routes.js";
 
 /**
  * Modüler monolit rota kaydı. Yeni modüller (meal-logs, wellness, tanita, progress-photos,
@@ -19,4 +24,9 @@ export const allRoutes: Route[] = [
   ...foodsRoutes,
   ...dietPlansRoutes,
   ...mealLogsRoutes,
+  ...daysRoutes,
+  ...measurementsRoutes,
+  ...labResultsRoutes,
+  ...profileRoutes,
+  ...adminRoutes,
 ];

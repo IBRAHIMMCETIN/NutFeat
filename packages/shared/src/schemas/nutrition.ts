@@ -162,6 +162,8 @@ export const FoodSchema = z.object({
   /** İçecek ve çorbalarda "ml" (değerler 100 ml içindir). */
   measure: FoodMeasureSchema.optional(),
   portions: z.array(PortionSchema).max(6).optional(),
+  /** Super Admin pasife aldıysa `false`: aramada ve yeni planlarda görünmez. */
+  active: z.boolean().optional(),
 });
 export type Food = z.infer<typeof FoodSchema>;
 

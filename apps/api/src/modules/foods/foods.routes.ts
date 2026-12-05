@@ -12,7 +12,7 @@ import { badRequest } from "../../shared/errors.js";
 import { parseWith, readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf } from "../../shared/http/types.js";
-import { FoodsRepository, foodFromInput, scopeKeyOf } from "./foods.repository.js";
+import { FoodsRepository, foodFromInput, isActiveFood, scopeKeyOf } from "./foods.repository.js";
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -56,8 +56,8 @@ export const foodsRoutes: Route[] = [
           tenantId ? repo.listAll(scopeKeyOf(tenantId), 5) : Promise.resolve([] as Food[]),
         ]);
         const items = [
-          ...searchFoodsByName(tenant, query.q, query.limit),
-          ...searchFoodsByName(global, query.q, query.limit),
+          ...searchFoodsByName(tenant.filter(isActiveFood), query.q, query.limit),
+          ...searchFoodsByName(global.filter(isActiveFood), query.q, query.limit),
         ].slice(0, query.limit);
         return json(200, { items, nextCursor: null });
       }

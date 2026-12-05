@@ -82,6 +82,9 @@ data "aws_iam_policy_document" "api_lambda" {
       "cognito-idp:AdminSetUserPassword",
       "cognito-idp:AdminUpdateUserAttributes",
       "cognito-idp:AdminGetUser",
+      # Faz 2: Super Admin diyetisyen hesabını pasife alır / yeniden açar.
+      "cognito-idp:AdminDisableUser",
+      "cognito-idp:AdminEnableUser",
     ]
     resources = [aws_cognito_user_pool.users.arn]
   }

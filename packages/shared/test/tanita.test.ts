@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateTanitaDeltas } from "../src/index.js";
+import { calculateMeasurementDeltas, calculateTanitaDeltas, measurementTotalChange } from "../src/index.js";
 
 describe("calculateTanitaDeltas", () => {
   it("tarihe göre sıralar ve bir önceki ölçüme göre Δ hesaplar", () => {
@@ -14,5 +14,39 @@ describe("calculateTanitaDeltas", () => {
 
   it("boş liste için boş dizi döner", () => {
     expect(calculateTanitaDeltas([])).toEqual([]);
+  });
+});
+
+describe("calculateMeasurementDeltas", () => {
+  it("alan bazında bir önceki değere göre fark hesaplar; eksik alanları atlar", () => {
+    const result = calculateMeasurementDeltas([
+      { measuredAt: "2026-11-10", weightKg: 79.4, waistCm: 88 },
+      { measuredAt: "2026-11-01", weightKg: 80, bodyFatPct: 25, waistCm: 90 },
+      { measuredAt: "2026-11-20", weightKg: 78.9, bodyFatPct: 24.1 },
+    ]);
+    expect(result.map((r) => r.measuredAt)).toEqual(["2026-11-01", "2026-11-10", "2026-11-20"]);
+    expect(result[0]?.delta).toEqual({});
+    expect(result[1]?.delta).toEqual({ weightKg: -0.6, waistCm: -2 });
+    expect(result[2]?.delta).toEqual({ weightKg: -0.5, bodyFatPct: -0.9 });
+  });
+
+  it("aynı gündeki ölçümleri oluşturulma anına göre sıralar", () => {
+    const result = calculateMeasurementDeltas([
+      { measuredAt: "2026-11-01", createdAt: "2026-11-01T10:00:00Z", weightKg: 79 },
+      { measuredAt: "2026-11-01", createdAt: "2026-11-01T08:00:00Z", weightKg: 80 },
+    ]);
+    expect(result[1]?.delta).toEqual({ weightKg: -1 });
+  });
+});
+
+describe("measurementTotalChange", () => {
+  it("ilk ve son değer arasındaki farkı yalnızca iki uçta da varsa döner", () => {
+    expect(
+      measurementTotalChange([
+        { measuredAt: "2026-10-01", weightKg: 82, hipCm: 104 },
+        { measuredAt: "2026-11-01", weightKg: 80.5, bodyFatPct: 24 },
+        { measuredAt: "2026-12-01", weightKg: 79.2, hipCm: 101.5 },
+      ]),
+    ).toEqual({ weightKg: -2.8, hipCm: -2.5 });
   });
 });

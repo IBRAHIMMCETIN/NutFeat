@@ -7,6 +7,7 @@ import { Db, createDocumentClient } from "../shared/db/dynamo.js";
 import { fromApiGatewayEvent, toApiGatewayResult } from "../shared/http/lambda-adapter.js";
 import type { AppDeps } from "../shared/http/types.js";
 import { createLogger } from "../shared/logger.js";
+import { createExpoPushSender } from "../shared/push/expo.js";
 import { MediaStorage, createS3Client } from "../shared/s3/media.js";
 
 /** Soğuk başlangıçta bir kez kurulan bağımlılıklar (SDK istemcileri, JWKS önbelleği). */
@@ -22,6 +23,7 @@ export function createDefaultDeps(env: NodeJS.ProcessEnv = process.env): AppDeps
     db: new Db(createDocumentClient(config), config.tableName),
     media: new MediaStorage(createS3Client(config), config.mediaBucket),
     identity: createCognitoIdentityProvider(config),
+    push: createExpoPushSender(),
   };
 }
 

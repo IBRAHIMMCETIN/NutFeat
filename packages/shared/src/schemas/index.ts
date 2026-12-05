@@ -12,3 +12,5 @@ export * from "./supplement.js";
 export * from "./media.js";
 export * from "./summary.js";
 export * from "./auth.js";
+export * from "./profile.js";
+export * from "./admin.js";

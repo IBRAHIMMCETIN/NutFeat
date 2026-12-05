@@ -37,3 +37,61 @@ export function calculateTanitaDeltas<T extends TanitaPoint>(
     };
   });
 }
+
+/** Vücut ölçümünde farkı izlenen alanlar (danışan/diyetisyen grafikleri). */
+export const MEASUREMENT_METRICS = [
+  "weightKg",
+  "bodyFatPct",
+  "muscleMassKg",
+  "bodyWaterPct",
+  "waistCm",
+  "hipCm",
+] as const;
+export type MeasurementMetric = (typeof MEASUREMENT_METRICS)[number];
+
+export type MeasurementLike = { measuredAt: string; createdAt?: string } & Partial<
+  Record<MeasurementMetric, number>
+>;
+
+export type MeasurementDeltas = Partial<Record<MeasurementMetric, number>>;
+
+/**
+ * Ölçümleri eskiden yeniye sıralar; her ölçüme, o alanı içeren bir önceki ölçüme göre farkı
+ * (1 ondalık) ekler. Kaynak (Tanita/ev ölçümü) fark etmeksizin alan bazında ilerler: ev ölçümünde
+ * yağ oranı yoksa yağ farkı bir önceki Tanita'ya göre değil, alanın son değerine göre hesaplanır.
+ */
+export function calculateMeasurementDeltas<T extends MeasurementLike>(
+  measurements: readonly T[],
+): (T & { delta: MeasurementDeltas })[] {
+  const sorted = [...measurements].sort(
+    (a, b) =>
+      a.measuredAt.localeCompare(b.measuredAt) || (a.createdAt ?? "").localeCompare(b.createdAt ?? ""),
+  );
+  const last: MeasurementDeltas = {};
+  return sorted.map((m) => {
+    const delta: MeasurementDeltas = {};
+    for (const metric of MEASUREMENT_METRICS) {
+      const value = m[metric];
+      if (typeof value !== "number") continue;
+      const prev = last[metric];
+      if (prev !== undefined) delta[metric] = roundMacro(value - prev);
+      last[metric] = value;
+    }
+    return { ...m, delta };
+  });
+}
+
+/** İlk ve son ölçüm arasındaki toplam değişim (alan her iki uçta da varsa). */
+export function measurementTotalChange<T extends MeasurementLike>(
+  measurements: readonly T[],
+): MeasurementDeltas {
+  const out: MeasurementDeltas = {};
+  for (const metric of MEASUREMENT_METRICS) {
+    const values = [...measurements]
+      .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))
+      .map((m) => m[metric])
+      .filter((v): v is number => typeof v === "number");
+    if (values.length >= 2) out[metric] = roundMacro(values[values.length - 1]! - values[0]!);
+  }
+  return out;
+}

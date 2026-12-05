@@ -19,6 +19,52 @@ import type {
   UpsertMealLogInput,
 } from "../schemas/meal-log.js";
 import type { AddWaterInput, UpsertSleepInput } from "../schemas/wellness.js";
+import type { BodyMeasurement, CreateSelfMeasurementInput, CreateTanitaInput } from "../schemas/tanita.js";
+import type {
+  CreateLabResultInput,
+  LabResult,
+  LabUploadInput,
+  ReviewLabResultInput,
+} from "../schemas/lab-result.js";
+import type {
+  AppNotification,
+  AvatarUploadInput,
+  DietitianCard,
+  UpdateDietitianProfileInput,
+} from "../schemas/profile.js";
+import type {
+  AdminCreateFoodInput,
+  AdminOverview,
+  AdminUpdateFoodInput,
+  CreateDietitianInput,
+  DietitianSummary,
+  UpdateDietitianInput,
+} from "../schemas/admin.js";
+import type { NotificationPrefs, UpdateNotificationPrefsInput } from "../schemas/client.js";
+import type { RegisterPushTokenInput } from "../schemas/media.js";
+import type { MeasurementDeltas } from "../engine/tanita.js";
+import type { ReviewStatus } from "../domain/enums.js";
+
+export type MeasurementView = BodyMeasurement & { delta: MeasurementDeltas };
+
+export interface MeasurementsResponse {
+  items: MeasurementView[];
+  totalChange: MeasurementDeltas;
+}
+
+export type LabResultView = LabResult & { fileUrl: string | null };
+export type LabQueueItem = LabResultView & { clientName: string; clientAvatarUrl: string | null };
+
+export interface UploadTicket {
+  key: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
+  expiresIn: number;
+}
+
+export interface DaySummaryRow extends DaySnapshot {
+  date: string;
+}
 
 export type MealLogView = MealLog & { photoUrl: string | null };
 
@@ -40,6 +86,7 @@ export interface MealPhotoUpload {
 
 export interface PendingReviewItem extends MealLogView {
   clientName: string;
+  clientAvatarUrl?: string | null;
   day: {
     consumedKcal: number;
     targetKcal: number;
@@ -76,6 +123,10 @@ export interface MeResponse {
   clientId: string | null;
   profile: Record<string, unknown> | ClientProfile | null;
   kvkkConsentRequired?: boolean;
+  /** Oturumdaki kullanıcının profil fotoğrafı (kısa ömürlü URL). */
+  avatarUrl?: string | null;
+  /** Yalnızca CLIENT: bağlı diyetisyenin kartı. */
+  dietitian?: DietitianCard | null;
 }
 
 export interface DashboardOverview {
@@ -84,12 +135,18 @@ export interface DashboardOverview {
   pendingMealsCount: number;
   pendingMealsCapped: boolean;
   avgDailyAdherencePct: number | null;
-  clients: { clientId: string; fullName: string; status: string; day: DaySnapshot | null }[];
+  clients: {
+    clientId: string;
+    fullName: string;
+    status: string;
+    avatarUrl: string | null;
+    day: DaySnapshot | null;
+  }[];
 }
 
 export interface ClientListResponse {
   date: string;
-  items: (ClientProfile & { day: DaySnapshot | null })[];
+  items: (ClientProfile & { day: DaySnapshot | null; avatarUrl: string | null })[];
   nextCursor: string | null;
 }
 
@@ -173,7 +230,10 @@ export class ApiClient {
   listClients = (params: { date?: string; cursor?: string } = {}) =>
     this.request<ClientListResponse>("GET", "api/clients", { query: params });
   getClient = (clientId: string) =>
-    this.request<ClientProfile>("GET", `api/clients/${encodeURIComponent(clientId)}`);
+    this.request<ClientProfile & { avatarUrl?: string | null }>(
+      "GET",
+      `api/clients/${encodeURIComponent(clientId)}`,
+    );
   createClient = (input: CreateClientInput) =>
     this.request<ClientProfile>("POST", "api/clients", { body: input });
   updateTargets = (clientId: string, input: UpdateClientTargetsInput) =>
@@ -242,4 +302,88 @@ export class ApiClient {
 
   activeDietPlan = (clientId: string) =>
     this.request<DietPlan>("GET", `api/clients/${encodeURIComponent(clientId)}/diet-plans/active`);
+
+  daySummaries = (clientId: string, days = 7) =>
+    this.request<{ items: DaySummaryRow[] }>("GET", `api/clients/${encodeURIComponent(clientId)}/summaries`, {
+      query: { days: String(days) },
+    });
+
+  // --- Ölçümler & Tanita ---
+  measurements = (clientId: string) =>
+    this.request<MeasurementsResponse>("GET", `api/clients/${encodeURIComponent(clientId)}/measurements`);
+  addSelfMeasurement = (clientId: string, input: CreateSelfMeasurementInput) =>
+    this.request<BodyMeasurement>("POST", `api/clients/${encodeURIComponent(clientId)}/measurements`, {
+      body: input,
+    });
+  addTanita = (clientId: string, input: CreateTanitaInput) =>
+    this.request<BodyMeasurement>("POST", `api/clients/${encodeURIComponent(clientId)}/tanita`, {
+      body: input,
+    });
+  deleteMeasurement = (clientId: string, measurementId: string, measuredAt: string) =>
+    this.request<void>(
+      "DELETE",
+      `api/clients/${encodeURIComponent(clientId)}/measurements/${encodeURIComponent(measurementId)}`,
+      { query: { measuredAt } },
+    );
+
+  // --- Tahliller ---
+  labUploadUrl = (clientId: string, input: LabUploadInput) =>
+    this.request<UploadTicket & { labId: string }>(
+      "POST",
+      `api/clients/${encodeURIComponent(clientId)}/lab-results/upload-url`,
+      { body: input },
+    );
+  createLabResult = (clientId: string, input: CreateLabResultInput) =>
+    this.request<LabResultView>("POST", `api/clients/${encodeURIComponent(clientId)}/lab-results`, {
+      body: input,
+    });
+  labResults = (clientId: string) =>
+    this.request<{ items: LabResultView[] }>(
+      "GET",
+      `api/clients/${encodeURIComponent(clientId)}/lab-results`,
+    );
+  labQueue = (status: ReviewStatus = "PENDING_REVIEW", cursor?: string) =>
+    this.request<{ items: LabQueueItem[]; nextCursor: string | null }>("GET", "api/lab-results", {
+      query: { status, cursor },
+    });
+  reviewLabResult = (clientId: string, labId: string, input: ReviewLabResultInput) =>
+    this.request<LabResultView>(
+      "POST",
+      `api/clients/${encodeURIComponent(clientId)}/lab-results/${encodeURIComponent(labId)}/review`,
+      { body: input },
+    );
+
+  // --- Profil fotoğrafı & profil ---
+  avatarUploadUrl = (input: AvatarUploadInput) =>
+    this.request<UploadTicket>("POST", "api/me/avatar/upload-url", { body: input });
+  setAvatar = (key: string | null) =>
+    this.request<{ avatarUrl: string | null }>("PUT", "api/me/avatar", { body: { key } });
+  updateMyProfile = (input: UpdateDietitianProfileInput) =>
+    this.request<Record<string, unknown>>("PATCH", "api/me/profile", { body: input });
+
+  // --- Bildirimler ---
+  notifications = () =>
+    this.request<{ items: AppNotification[]; unreadCount: number }>("GET", "api/me/notifications");
+  markNotificationsRead = () =>
+    this.request<{ updated: number }>("POST", "api/me/notifications/read", { body: {} });
+  registerPushToken = (input: RegisterPushTokenInput) =>
+    this.request<{ ok: true }>("POST", "api/me/push-token", { body: input });
+  updateNotificationPrefs = (input: UpdateNotificationPrefsInput) =>
+    this.request<NotificationPrefs>("PATCH", "api/me/notification-prefs", { body: input });
+
+  // --- Super Admin ---
+  adminOverview = () => this.request<AdminOverview>("GET", "api/admin/overview");
+  adminDietitians = () => this.request<{ items: DietitianSummary[] }>("GET", "api/admin/dietitians");
+  adminCreateDietitian = (input: CreateDietitianInput) =>
+    this.request<DietitianSummary>("POST", "api/admin/dietitians", { body: input });
+  adminUpdateDietitian = (tenantId: string, input: UpdateDietitianInput) =>
+    this.request<DietitianSummary>("PATCH", `api/admin/dietitians/${encodeURIComponent(tenantId)}`, {
+      body: input,
+    });
+  adminFoods = (params: { q?: string; cursor?: string } = {}) =>
+    this.request<PageResponse<Food>>("GET", "api/admin/foods", { query: params });
+  adminCreateFood = (input: AdminCreateFoodInput) =>
+    this.request<Food>("POST", "api/admin/foods", { body: input });
+  adminUpdateFood = (foodId: string, input: AdminUpdateFoodInput) =>
+    this.request<Food>("PATCH", `api/admin/foods/${encodeURIComponent(foodId)}`, { body: input });
 }

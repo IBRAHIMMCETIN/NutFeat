@@ -192,7 +192,11 @@ export class MemoryDynamo {
 
   private update(input: Item) {
     if (!this.checkUpdate(input)) throw new AwsLikeError("ConditionalCheckFailedException");
+    const key = input.Key as Item;
+    const before = this.items.get(keyOf(key.PK, key.SK));
+    const old = before ? clone(before) : undefined;
     const updated = this.doUpdate(input);
+    if (input.ReturnValues === "UPDATED_OLD") return { Attributes: old };
     return { Attributes: input.ReturnValues === "ALL_NEW" ? updated : undefined };
   }
 

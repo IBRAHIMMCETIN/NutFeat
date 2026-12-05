@@ -50,9 +50,19 @@ export const GENDERS = ["FEMALE", "MALE", "OTHER"] as const;
 export const GenderSchema = z.enum(GENDERS);
 export type Gender = z.infer<typeof GenderSchema>;
 
-export const UPLOAD_KINDS = ["MEAL_PHOTO", "PROGRESS_PHOTO", "LAB_RESULT"] as const;
+export const UPLOAD_KINDS = ["MEAL_PHOTO", "PROGRESS_PHOTO", "LAB_RESULT", "AVATAR"] as const;
 export const UploadKindSchema = z.enum(UPLOAD_KINDS);
 export type UploadKind = z.infer<typeof UploadKindSchema>;
+
+/** Uygulama içi bildirim türleri (danışan bildirim merkezi). */
+export const NOTIFICATION_TYPES = [
+  "MEAL_REVIEWED",
+  "LAB_REVIEWED",
+  "PLAN_PUBLISHED",
+  "MEASUREMENT_ADDED",
+  "SYSTEM",
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export const PUSH_PLATFORMS = ["ios", "android"] as const;
 export const PushPlatformSchema = z.enum(PUSH_PLATFORMS);

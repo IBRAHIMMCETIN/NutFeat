@@ -7,6 +7,7 @@ import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf } from "../../shared/http/types.js";
 import { assertFoodsResolved, enrichPlannedMeals } from "../foods/food-macros.js";
 import { FoodsRepository } from "../foods/foods.repository.js";
+import { notifyClient } from "../notifications/notifications.service.js";
 import { DietPlansRepository, newDietPlan } from "./diet-plans.repository.js";
 
 export const dietPlansRoutes: Route[] = [
@@ -36,6 +37,13 @@ export const dietPlansRoutes: Route[] = [
       try {
         const { archivedPlanId } = await new DietPlansRepository(deps.db).publish(plan, auth.sub, now);
         log.info("diet_plan_published", { clientId: scope.clientId, planId: plan.planId, archivedPlanId });
+        await notifyClient(deps, log, {
+          ...scope,
+          type: "PLAN_PUBLISHED",
+          title: archivedPlanId ? "Diyet planınız güncellendi" : "Yeni diyet planınız hazır",
+          body: `${plan.title} · ${plan.dailyTargets.kcal} kcal / gün`,
+          link: "/meals",
+        });
         return json(201, { plan, archivedPlanId });
       } catch (err) {
         const appErr = toAppError(err);

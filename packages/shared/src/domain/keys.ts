@@ -33,6 +33,10 @@ export const keys = {
   labSk: (date: string, labId: string) => `LAB#${date}#${labId}`,
   supplementSk: (supplementId: string) => `SUPP#${supplementId}`,
   supplementLogSk: (supplementId: string) => `SUPP_LOG#${supplementId}`,
+  /** Danışan bildirimleri (PK = CLIENT#<cId>); ters sorguyla en yeniden okunur. */
+  notificationSk: (ts: string, notificationId: string) => `NOTIF#${ts}#${notificationId}`,
+  /** Expo push token kaydı (PK = CLIENT#<cId>), cihaz başına bir kayıt. */
+  pushTokenSk: (deviceId: string) => `PUSH#${deviceId}`,
 
   gsi1: {
     allTenants: () => "ALL_TENANTS",
@@ -44,6 +48,8 @@ export const keys = {
     tenantDate: (tenantId: string, date: string) => `TENANT#${tenantId}#DATE#${date}`,
     tenantTanita: (tenantId: string) => `TENANT#${tenantId}#TANITA`,
     labReview: (tenantId: string, status: ReviewStatus) => `TENANT#${tenantId}#LAB#${status}`,
+    /** Tahlil kuyruğu sıralama anahtarı: yükleme anı → danışan → tahlil. */
+    labReviewSk: (createdAt: string, clientId: string, labId: string) => `${createdAt}#${clientId}#${labId}`,
     tenantSupplements: (tenantId: string, status: SupplementStatus) => `TENANT#${tenantId}#SUPP#${status}`,
   },
 } as const;
@@ -58,4 +64,6 @@ export const SK_PREFIX = {
   lab: "LAB#",
   supplement: "SUPP#",
   supplementLog: "SUPP_LOG#",
+  notification: "NOTIF#",
+  pushToken: "PUSH#",
 } as const;

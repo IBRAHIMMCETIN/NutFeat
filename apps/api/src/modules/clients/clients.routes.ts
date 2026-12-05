@@ -2,15 +2,40 @@ import {
   CreateClientInputSchema,
   ListClientsQuerySchema,
   UpdateClientTargetsInputSchema,
+  SK_PREFIX,
   isoDateInTimeZone,
+  keys,
 } from "@nutfeat/shared";
 import { requireTenantScope, resolveClientScope } from "../../shared/auth/guards.js";
 import { createClientDirectory } from "../../shared/db/client-directory.js";
-import { notFound } from "../../shared/errors.js";
+import { AppError, notFound } from "../../shared/errors.js";
 import { parseWith, readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
-import { json, newIdOf, nowOf } from "../../shared/http/types.js";
+import { json, newIdOf, nowOf, type AppDeps } from "../../shared/http/types.js";
+import { avatarUrlOf } from "../profile/avatar.js";
 import { ClientsRepository, newClientProfile } from "./clients.repository.js";
+
+/**
+ * Super Admin'in tanımladığı danışan kotası (`clientQuota`) doluysa yeni danışan eklenemez.
+ * Kota tanımlı değilse sınırsızdır. Pasif (DISABLED) kiracı danışan ekleyemez.
+ */
+async function assertClientQuota(deps: AppDeps, tenantId: string): Promise<void> {
+  const tenant = await deps.db.get(keys.tenantProfile(tenantId));
+  if (tenant?.status === "DISABLED") throw new AppError(403, "TENANT_DISABLED", "Hesabınız pasif durumda");
+  const quota = typeof tenant?.clientQuota === "number" ? tenant.clientQuota : null;
+  if (quota === null) return;
+  const { count } = await deps.db.count({
+    partition: keys.tenantProfile(tenantId).PK,
+    sortKey: { beginsWith: SK_PREFIX.client },
+  });
+  if (count >= quota) {
+    throw new AppError(
+      409,
+      "CLIENT_QUOTA_EXCEEDED",
+      `Danışan kotanız dolu (${quota}). Kota artışı için yöneticinize başvurun.`,
+    );
+  }
+}
 
 export const clientsRoutes: Route[] = [
   /**
@@ -20,6 +45,7 @@ export const clientsRoutes: Route[] = [
   protectedRoute("POST", "/api/clients", ["DIETITIAN"], async ({ req, auth, deps, log }) => {
     const tenantId = requireTenantScope(auth);
     const input = readJsonBody(req, CreateClientInputSchema);
+    await assertClientQuota(deps, tenantId);
     const clientId = newIdOf(deps);
     const profile = newClientProfile(input, { tenantId, clientId }, nowOf(deps).toISOString());
 
@@ -55,7 +81,13 @@ export const clientsRoutes: Route[] = [
     ]);
     return json(200, {
       date,
-      items: page.items.map((client) => ({ ...client, day: summaries.get(client.clientId) ?? null })),
+      items: await Promise.all(
+        page.items.map(async (client) => ({
+          ...client,
+          avatarUrl: await avatarUrlOf(deps, client.avatarKey),
+          day: summaries.get(client.clientId) ?? null,
+        })),
+      ),
       nextCursor: page.nextCursor,
     });
   }),
@@ -65,7 +97,7 @@ export const clientsRoutes: Route[] = [
     const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
     const profile = await new ClientsRepository(deps.db).get(scope.tenantId, scope.clientId);
     if (!profile) throw notFound("Danışan bulunamadı");
-    return json(200, profile);
+    return json(200, { ...profile, avatarUrl: await avatarUrlOf(deps, profile.avatarKey) });
   }),
 
   /** `PATCH /api/clients/:clientId/targets` — günlük kalori/makro/su/uyku hedefleri. */

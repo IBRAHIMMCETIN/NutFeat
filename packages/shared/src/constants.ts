@@ -14,6 +14,7 @@ export const PRESIGN_TTL_SECONDS = {
   mealPhotoGet: 15 * 60,
   progressPhotoGet: 5 * 60,
   labResultGet: 5 * 60,
+  avatarGet: 15 * 60,
 } as const;
 
 export const ALLOWED_UPLOAD_MIME_TYPES = [
@@ -31,6 +32,7 @@ export const MAX_UPLOAD_BYTES = {
   MEAL_PHOTO: 10 * MB,
   PROGRESS_PHOTO: 10 * MB,
   LAB_RESULT: 15 * MB,
+  AVATAR: 5 * MB,
 } as const;
 
 /** Yükleme türüne göre izin verilen MIME tipleri. */
@@ -38,4 +40,5 @@ export const UPLOAD_MIME_TYPES_BY_KIND = {
   MEAL_PHOTO: ["image/jpeg", "image/png", "image/webp"],
   PROGRESS_PHOTO: ["image/jpeg", "image/png", "image/webp"],
   LAB_RESULT: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
+  AVATAR: ["image/jpeg", "image/png", "image/webp"],
 } as const satisfies Record<keyof typeof MAX_UPLOAD_BYTES, readonly AllowedUploadMimeType[]>;

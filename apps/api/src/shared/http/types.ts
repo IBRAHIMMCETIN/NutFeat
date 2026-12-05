@@ -6,6 +6,7 @@ import type { Db } from "../db/dynamo.js";
 import type { Logger } from "../logger.js";
 import type { MediaStorage } from "../s3/media.js";
 import type { TokenVerifier } from "../auth/jwt.js";
+import type { PushSender } from "../push/expo.js";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
 
@@ -35,6 +36,8 @@ export interface AppDeps {
   db: Db;
   media: MediaStorage;
   identity: IdentityProvider;
+  /** Expo push gönderici (yoksa yalnızca uygulama içi bildirim yazılır). */
+  push?: PushSender;
   now?: () => Date;
   /** Yeni kayıt kimlikleri (varsayılan: crypto.randomUUID). */
   newId?: () => string;

@@ -35,6 +35,8 @@ export const ClientProfileSchema = z.object({
   notificationPrefs: NotificationPrefsSchema,
   status: AccountStatusSchema,
   kvkkAcceptedAt: IsoDateTimeSchema.optional(),
+  /** Profil fotoğrafının S3 anahtarı (görüntüleme için kısa ömürlü presigned URL üretilir). */
+  avatarKey: z.string().max(512).nullable().optional(),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
 });

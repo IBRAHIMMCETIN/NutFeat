@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
   MAX_UPLOAD_BYTES,
@@ -36,7 +36,18 @@ export const mediaKeys = {
     `${clientPrefix(t, c)}progress-photos/${month}/${angle}_${photoId}/original.${ext}`,
   labDocument: (t: string, c: string, month: string, labId: string, ext: string) =>
     `${clientPrefix(t, c)}lab-results/${month}/${labId}/document.${ext}`,
+  /** Danışan profil fotoğrafı (danışan klasörü altında; KVKK silme talebinde birlikte silinir). */
+  clientAvatar: (t: string, c: string, id: string, ext: string) => `${clientPrefix(t, c)}avatar/${id}.${ext}`,
+  /** Diyetisyen (kiracı) profil fotoğrafı. */
+  dietitianAvatar: (t: string, id: string, ext: string) => `tenants/${t}/profile/avatar/${id}.${ext}`,
 };
+
+/** Profil fotoğrafı anahtarı oturumdaki kullanıcıya mı ait? (başka kullanıcının dosyası bağlanamaz) */
+export function assertAvatarKeyOwned(key: string, prefix: string): void {
+  if (key.includes("..") || key.includes("//") || !key.startsWith(prefix)) {
+    throw forbidden("Dosya bu kullanıcıya ait değil");
+  }
+}
 
 /**
  * İstemcinin gönderdiği bir S3 anahtarının (imageKey/fileKey) gerçekten bu kiracı/danışana ait
@@ -53,6 +64,7 @@ export const DOWNLOAD_TTL_BY_KIND: Record<UploadKind, number> = {
   MEAL_PHOTO: PRESIGN_TTL_SECONDS.mealPhotoGet,
   PROGRESS_PHOTO: PRESIGN_TTL_SECONDS.progressPhotoGet,
   LAB_RESULT: PRESIGN_TTL_SECONDS.labResultGet,
+  AVATAR: PRESIGN_TTL_SECONDS.avatarGet,
 };
 
 export interface PresignedUpload {
@@ -109,6 +121,11 @@ export class MediaStorage {
       { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) },
     );
     return { url, key: input.key, expiresIn, headers: { "Content-Type": input.contentType } };
+  }
+
+  /** Eski profil fotoğrafı gibi artık bağlı olmayan nesneyi siler. */
+  async deleteObject(key: string): Promise<void> {
+    await this.s3.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
   /** Türüne göre en fazla 15 dk (öğün) veya 5 dk (form fotoğrafı/tahlil) geçerli GET URL. */

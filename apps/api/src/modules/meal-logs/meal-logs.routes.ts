@@ -1,6 +1,7 @@
 import {
   AddWaterInputSchema,
   IsoDateSchema,
+  MEAL_TYPE_LABELS_TR,
   MealLogSchema,
   MealPhotoUploadInputSchema,
   ReviewMealActionInputSchema,
@@ -20,6 +21,8 @@ import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf, type AppDeps } from "../../shared/http/types.js";
 import { extensionForMime, mediaKeys } from "../../shared/s3/media.js";
 import { DayRepository } from "../days/day.repository.js";
+import { notifyClient } from "../notifications/notifications.service.js";
+import { avatarUrlOf } from "../profile/avatar.js";
 import { toMealItem, upsertMealLog, withPhotoUrl } from "./meal-logs.service.js";
 
 /** CLIENT için kapsam her zaman JWT'deki kendi clientId'sidir. */
@@ -232,6 +235,11 @@ export const mealLogsRoutes: Route[] = [
       deps.db.batchGet(meals.map((m) => ({ PK: keys.clientDay(m.clientId, m.date), SK: keys.summarySk() }))),
     ]);
     const names = new Map(profiles.map((p) => [String(p.clientId), String(p.fullName ?? "")]));
+    const avatars = new Map(
+      await Promise.all(
+        profiles.map(async (p) => [String(p.clientId), await avatarUrlOf(deps, p.avatarKey)] as const),
+      ),
+    );
     const daySummary = new Map(summaries.map((s) => [`${String(s.clientId)}#${String(s.date)}`, s]));
 
     const items = await Promise.all(
@@ -240,6 +248,7 @@ export const mealLogsRoutes: Route[] = [
         return {
           ...(await withPhotoUrl(deps, m)),
           clientName: names.get(m.clientId) ?? "",
+          clientAvatarUrl: avatars.get(m.clientId) ?? null,
           day: s
             ? {
                 consumedKcal: s.consumedKcal,
@@ -308,6 +317,16 @@ export const mealLogsRoutes: Route[] = [
         status: reviewed.reviewStatus,
         withComment: !!input.comment,
         edit: meal.reviewStatus !== "PENDING_REVIEW",
+      });
+      await notifyClient(deps, log, {
+        ...scope,
+        type: "MEAL_REVIEWED",
+        title:
+          reviewed.reviewStatus === "NEEDS_REVISION"
+            ? `${MEAL_TYPE_LABELS_TR[meal.mealType]} öğününüz için dikkat notu`
+            : `${MEAL_TYPE_LABELS_TR[meal.mealType]} öğününüz onaylandı`,
+        body: input.comment ?? "Diyetisyeniniz öğününüzü inceledi.",
+        link: "/gallery",
       });
       return json(200, await withPhotoUrl(deps, reviewed));
     },

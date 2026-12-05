@@ -72,8 +72,16 @@ export function foodFromInput(input: CreateFoodInput, foodId: string): Food {
 }
 
 /** Global katalog önbelleği (Lambda konteyneri başına; Db örneğine bağlı, testler birbirini etkilemez). */
-const GLOBAL_CATALOG_TTL_MS = 10 * 60 * 1000;
+const GLOBAL_CATALOG_TTL_MS = 3 * 60 * 1000;
 const catalogCache = new WeakMap<Db, { at: number; foods: Food[] }>();
+
+/** Super Admin katalog değişikliğinden sonra bu konteynerdeki önbelleği boşaltır (diğerleri ≤3 dk'da yenilenir). */
+export function invalidateGlobalCatalog(db: Db): void {
+  catalogCache.delete(db);
+}
+
+/** Aramada ve yeni planlarda yalnızca aktif besinler görünür. */
+export const isActiveFood = (f: Food): boolean => f.active !== false;
 /** Tam liste sorgusunun sayfa sınırı (100 × 30 = 3.000 besin). */
 const MAX_CATALOG_PAGES = 30;
 

@@ -5,6 +5,7 @@ import { parseWith } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, nowOf } from "../../shared/http/types.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
+import { avatarUrlOf } from "../profile/avatar.js";
 
 const OverviewQuerySchema = z.object({ date: IsoDateSchema.optional() });
 
@@ -40,14 +41,17 @@ export const dashboardRoutes: Route[] = [
     ]);
 
     const active = clients.filter((c) => c.status !== "DISABLED");
-    const rows = active
-      .map((c) => ({
-        clientId: c.clientId,
-        fullName: c.fullName,
-        status: c.status,
-        day: summaries.get(c.clientId) ?? null,
-      }))
-      .sort((a, b) => (b.day?.adherencePct ?? -1) - (a.day?.adherencePct ?? -1));
+    const rows = (
+      await Promise.all(
+        active.map(async (c) => ({
+          clientId: c.clientId,
+          fullName: c.fullName,
+          status: c.status,
+          avatarUrl: await avatarUrlOf(deps, c.avatarKey),
+          day: summaries.get(c.clientId) ?? null,
+        })),
+      )
+    ).sort((a, b) => (b.day?.adherencePct ?? -1) - (a.day?.adherencePct ?? -1));
 
     return json(200, {
       date,
