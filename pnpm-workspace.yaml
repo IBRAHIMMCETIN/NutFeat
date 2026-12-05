@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Kurulum betiği çalıştırmasına izin verilen bağımlılıklar (esbuild yerel ikili dosyası)
+allowBuilds:
+  esbuild: true

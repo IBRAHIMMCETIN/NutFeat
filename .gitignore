@@ -9,3 +9,6 @@ dist/
 build/
 .expo/
 .DS_Store
+coverage/
+*.tsbuildinfo
+!.env.example
