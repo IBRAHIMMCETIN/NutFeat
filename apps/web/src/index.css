@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+
+/* NutFeat "Soft & Luxury" tokenları — packages/shared/src/tokens/colors.ts ile birebir aynı (testle doğrulanır). */
+@theme {
+  --color-bg-canvas: #fdfbf7;
+  --color-bg-surface: #faf6f0;
+  --color-bg-elevated: #f4ede2;
+  --color-accent-gold: #c5a87c;
+  --color-accent-gold-dark: #9c7a47;
+  --color-text-primary: #2b241e;
+  --color-text-secondary: #6b6056;
+  --color-border-soft: #eae0d2;
+  --color-status-success: #7a9178;
+  --color-status-warning: #c99a5b;
+  --color-status-danger: #b86b63;
+
+  --font-serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(43 36 30 / 0.04), 0 8px 24px -12px rgb(156 122 71 / 0.18);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgb(244 237 226 / 0.8), transparent 60%),
+      var(--color-bg-canvas);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border-soft bg-bg-surface shadow-soft;
+  }
+  .input {
+    @apply w-full rounded-xl border border-border-soft bg-white/70 px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 transition focus:border-accent-gold focus:bg-white focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-text-secondary;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}

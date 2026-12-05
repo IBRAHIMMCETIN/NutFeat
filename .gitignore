@@ -12,3 +12,4 @@ build/
 coverage/
 *.tsbuildinfo
 !.env.example
+!.env.mock
