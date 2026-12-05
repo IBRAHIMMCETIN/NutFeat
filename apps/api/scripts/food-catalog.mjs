@@ -21,6 +21,9 @@ const CATEGORY_LABELS = {
   BREAD_BAKERY: "Ekmek & Unlu Mamuller",
   FAT_OIL: "Yağlar",
   SWEETENER_SPREAD: "Tatlandırıcı & Sürülebilir",
+  CONDIMENT: "Sos & Çeşni",
+  BEVERAGE: "İçecekler",
+  SUPPLEMENT: "Takviye Bazlı",
   OTHER: "Diğer",
 };
 

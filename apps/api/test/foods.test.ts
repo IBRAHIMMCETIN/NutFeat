@@ -19,7 +19,10 @@ const READY_TO_EAT_EXCEPTIONS = new Set([
 ]);
 
 /** USDA'da lifin/kullanılabilir enerjinin Atwater tahmininden belirgin saptığı besinler. */
-const ENERGY_CHECK_EXCEPTIONS = new Set(["yulaf-kepegi-cig", "kakao-tozu-sekersiz"]);
+const ENERGY_CHECK_EXCEPTIONS = new Set(["yulaf-kepegi-cig", "kakao-tozu-sekersiz", "elma-sirkesi"]);
+
+/** Hazır kategoride olup çiğ tartılan bilinçli istisnalar (ör. pişirilecek yufka hamuru). */
+const RAW_DOUGH_EXCEPTIONS = new Set(["yufka-cig"]);
 
 describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
   it("en az 180 besin içerir ve foodId'ler benzersizdir", () => {
@@ -49,6 +52,10 @@ describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
 
   it("meyve, süt ürünleri, peynir ve kuruyemişler (Çiğ) ibaresi taşımaz", () => {
     for (const e of entries.filter((x) => !COOK_REQUIRED_CATEGORIES.has(x.category))) {
+      if (RAW_DOUGH_EXCEPTIONS.has(e.foodId)) {
+        expect(e.displayLabel).toBe(`${e.name} (Çiğ)`);
+        continue;
+      }
       expect(e.requiresCooking, e.foodId).toBe(false);
       expect(e.displayLabel, e.foodId).toBe(e.name);
     }

@@ -10,7 +10,7 @@ değerleri **çiğ (pişmemiş) 100 g** içindir ve adlarında `(Çiğ)` ibaresi
 Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenmiş referans değerlerdir; pilot
 öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein (P), Karbonhidrat (K), Yağ (Y), Lif.
 
-**Toplam:** 208 besin
+**Toplam:** 229 besin
 
 ## Kırmızı Et & Şarküteri (11)
 
@@ -87,7 +87,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Maş Fasulyesi (Çiğ) | Çiğ | 347 | 23,9 | 62,6 | 1,2 | 16,3 | 60 | USDA SR Legacy |
 | Soya Fasulyesi (Çiğ) | Çiğ | 446 | 36,5 | 30,2 | 19,9 | 9,3 | 60 | USDA SR Legacy |
 
-## Tahıllar & Makarna (20)
+## Tahıllar & Makarna (22)
 
 | Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -111,6 +111,8 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Buğday Unu (Beyaz) (Çiğ) | Çiğ | 364 | 10,3 | 76,3 | 1 | 2,7 | 30 | USDA SR Legacy |
 | Tam Buğday Unu (Çiğ) | Çiğ | 340 | 13,2 | 72 | 2,5 | 10,7 | 30 | USDA SR Legacy |
 | Mısır Unu (Çiğ) | Çiğ | 361 | 6,9 | 76,9 | 3,9 | 7,3 | 30 | USDA SR Legacy |
+| Pirinç Unu (Çiğ) | Çiğ | 366 | 6 | 80,1 | 1,4 | 2,4 | 30 | USDA SR Legacy |
+| Karabuğday Unu (Çiğ) | Çiğ | 335 | 12,6 | 70,6 | 3,1 | 10 | 30 | USDA SR Legacy |
 
 ## Sebzeler (41)
 
@@ -213,7 +215,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Ayran | Hazır | 36 | 1,7 | 2,6 | 1,8 | 0 | 200 | TürKomp/TR ürün ort. |
 | Kefir (Az Yağlı) | Hazır | 41 | 3,8 | 4,5 | 0,9 | 0 | 200 | USDA SR Legacy |
 
-## Peynirler (10)
+## Peynirler (16)
 
 | Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -227,8 +229,14 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Mozzarella (Yarım Yağlı) | Hazır | 254 | 24,3 | 2,8 | 15,9 | 0 | 30 | USDA SR Legacy |
 | Hellim Peyniri | Hazır | 321 | 22 | 2,2 | 25 | 0 | 30 | TürKomp/TR ürün ort. |
 | Krem Peynir | Hazır | 342 | 5,9 | 5,5 | 34,2 | 0 | 20 | USDA SR Legacy |
+| Süzme Peynir (Tam Yağlı) | Hazır | 250 | 16 | 2 | 20 | 0 | 30 | TürKomp/TR ürün ort. |
+| Süzme Peynir (Light) | Hazır | 160 | 18 | 2,5 | 9 | 0 | 30 | TürKomp/TR ürün ort. |
+| Çökelek | Hazır | 95 | 16 | 3,5 | 2 | 0 | 50 | TürKomp/TR ürün ort. |
+| Dil Peyniri | Hazır | 280 | 22 | 1,5 | 21 | 0 | 30 | TürKomp/TR ürün ort. |
+| Örgü Peyniri | Hazır | 300 | 22 | 1,5 | 23 | 0 | 30 | TürKomp/TR ürün ort. |
+| Quark (Az Yağlı) | Hazır | 67 | 12 | 4 | 0,2 | 0 | 100 | TürKomp/TR ürün ort. |
 
-## Kuruyemiş & Tohumlar (14)
+## Kuruyemiş & Tohumlar (16)
 
 | Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -246,8 +254,10 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Leblebi | Hazır | 365 | 22 | 58 | 5,5 | 16 | 30 | TürKomp/TR ürün ort. |
 | Hindistan Cevizi (Kurutulmuş) | Hazır | 660 | 6,9 | 23,7 | 64,5 | 16,3 | 10 | USDA SR Legacy |
 | Fıstık Ezmesi (Şekersiz) | Hazır | 588 | 25,1 | 20 | 50,4 | 6 | 15 | USDA SR Legacy |
+| Badem Ezmesi (Şekersiz) | Hazır | 614 | 21 | 18,8 | 55,5 | 10,3 | 15 | USDA SR Legacy |
+| Badem Unu | Hazır | 590 | 22 | 19 | 53 | 10 | 30 | USDA SR Legacy |
 
-## Ekmek & Unlu Mamuller (9)
+## Ekmek & Unlu Mamuller (13)
 
 | Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -260,6 +270,10 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Simit | Hazır | 330 | 10 | 58 | 6,5 | 2,5 | 100 | TürKomp/TR ürün ort. |
 | Galeta | Hazır | 390 | 12,1 | 76,6 | 3,2 | 6,3 | 20 | USDA SR Legacy |
 | Pirinç Patlağı | Hazır | 387 | 8,2 | 81,5 | 2,8 | 4,2 | 10 | USDA SR Legacy |
+| Ekşi Mayalı Ekmek | Hazır | 272 | 10,8 | 51,9 | 2,4 | 2,2 | 50 | USDA SR Legacy |
+| Yufka (Çiğ) | Çiğ | 300 | 9,5 | 62 | 1,5 | 2,5 | 50 | TürKomp/TR ürün ort. |
+| Karabuğday Patlağı | Hazır | 380 | 13 | 75 | 3 | 6 | 10 | TürKomp/TR ürün ort. |
+| Tam Buğday Galeta | Hazır | 390 | 13 | 70 | 5 | 10 | 20 | TürKomp/TR ürün ort. |
 
 ## Yağlar (6)
 
@@ -272,7 +286,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Yeşil Zeytin | Hazır | 145 | 1 | 3,8 | 15,3 | 3,3 | 30 | USDA SR Legacy |
 | Siyah Zeytin | Hazır | 115 | 0,8 | 6,3 | 10,7 | 3,2 | 30 | USDA SR Legacy |
 
-## Tatlandırıcı & Sürülebilir (8)
+## Tatlandırıcı & Sürülebilir (9)
 
 | Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -284,6 +298,28 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Toz Şeker | Hazır | 387 | 0 | 100 | 0 | 0 | 5 | USDA SR Legacy |
 | Kakao Tozu (Şekersiz) | Hazır | 228 | 19,6 | 57,9 | 13,7 | 37 | 5 | USDA SR Legacy |
 | Bitter Çikolata (%70) | Hazır | 598 | 7,8 | 45,9 | 42,6 | 10,9 | 10 | USDA SR Legacy |
+| Bitter Çikolata (%80) | Hazır | 600 | 9,5 | 35 | 47 | 12 | 10 | TürKomp/TR ürün ort. |
+
+## Sos & Çeşni (2)
+
+| Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Nar Ekşisi | Hazır | 280 | 0,5 | 70 | 0 | 0,5 | 10 | TürKomp/TR ürün ort. |
+| Elma Sirkesi | Hazır | 21 | 0 | 0,9 | 0 | 0 | 15 | USDA SR Legacy |
+
+## İçecekler (3)
+
+| Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Filtre Kahve (Sade) | Hazır | 1 | 0,1 | 0 | 0 | 0 | 200 | USDA SR Legacy |
+| Türk Kahvesi (Sade) | Hazır | 2 | 0,1 | 0,3 | 0 | 0 | 70 | TürKomp/TR ürün ort. |
+| Maden Suyu (Şekersiz) | Hazır | 0 | 0 | 0 | 0 | 0 | 200 | USDA SR Legacy |
+
+## Takviye Bazlı (1)
+
+| Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Whey Protein Tozu (Sade) | Hazır | 380 | 78 | 7 | 5 | 0 | 30 | TürKomp/TR ürün ort. |
 
 ## Diğer (5)
 

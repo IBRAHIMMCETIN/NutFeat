@@ -64,6 +64,9 @@ export const FOOD_CATEGORIES = [
   "BREAD_BAKERY",
   "FAT_OIL",
   "SWEETENER_SPREAD",
+  "CONDIMENT",
+  "BEVERAGE",
+  "SUPPLEMENT",
   "OTHER",
 ] as const;
 export const FoodCategorySchema = z.enum(FOOD_CATEGORIES);
@@ -84,6 +87,9 @@ export const FOOD_CATEGORY_LABELS_TR: Record<FoodCategory, string> = {
   BREAD_BAKERY: "Ekmek & Unlu Mamuller",
   FAT_OIL: "Yağlar",
   SWEETENER_SPREAD: "Tatlandırıcı & Sürülebilir",
+  CONDIMENT: "Sos & Çeşni",
+  BEVERAGE: "İçecekler",
+  SUPPLEMENT: "Takviye Bazlı",
   OTHER: "Diğer",
 };
 
