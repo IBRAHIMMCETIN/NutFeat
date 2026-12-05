@@ -28,12 +28,17 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Web paneline giriş yapabilen roller: diyetisyen paneli ve Super Admin paneli. */
+export const PANEL_ROLES = ["DIETITIAN", "PLATFORM_ADMIN"] as const;
+
 function userFromTokens(tokens: AuthTokens): SessionUser {
   const claims = decodeJwtPayload(tokens.idToken);
+  const groups = claims["cognito:groups"];
+  const superAdmin = Array.isArray(groups) && groups.includes("SUPER_ADMIN");
   return {
     email: String(claims.email ?? ""),
     name: String(claims.name ?? claims.email ?? ""),
-    role: String(claims["custom:role"] ?? ""),
+    role: superAdmin ? "PLATFORM_ADMIN" : String(claims["custom:role"] ?? ""),
     tenantId: typeof claims["custom:tenantId"] === "string" ? claims["custom:tenantId"] : null,
   };
 }
@@ -60,6 +65,8 @@ function saveTokens(tokens: AuthTokens | null) {
   }
 }
 
+const isPanelRole = (role: string) => (PANEL_ROLES as readonly string[]).includes(role);
+
 const MOCK_USER: SessionUser = {
   email: "demo@nutfeat.app",
   name: "Dyt. Elif Aksoy",
@@ -80,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const tokens = tokensRef.current;
     if (!tokens) return { status: "signedOut" };
     const user = userFromTokens(tokens);
-    return user.role === "DIETITIAN" ? { status: "signedIn", user } : { status: "signedOut" };
+    return isPanelRole(user.role) ? { status: "signedIn", user } : { status: "signedOut" };
   });
 
   const signOut = useCallback(() => {
@@ -114,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const accept = useCallback((tokens: AuthTokens): SignInOutcome => {
     const user = userFromTokens(tokens);
-    if (user.role !== "DIETITIAN") return { kind: "notDietitian" };
+    if (!isPanelRole(user.role)) return { kind: "notDietitian" };
     tokensRef.current = tokens;
     saveTokens(tokens);
     setState({ status: "signedIn", user });

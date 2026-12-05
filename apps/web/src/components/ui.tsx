@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
 
@@ -142,8 +142,33 @@ export function ErrorNote({ error }: { error: unknown }) {
   );
 }
 
-export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
-  const sizes = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-14 w-14 text-lg" };
+/** Profil fotoğrafı varsa görsel, yoksa (veya yüklenemezse) baş harf rozeti. */
+export function Avatar({
+  name,
+  size = "md",
+  src,
+}: {
+  name: string;
+  size?: "sm" | "md" | "lg" | "xl";
+  src?: string | null;
+}) {
+  const sizes = {
+    sm: "h-8 w-8 text-xs",
+    md: "h-10 w-10 text-sm",
+    lg: "h-14 w-14 text-lg",
+    xl: "h-24 w-24 text-3xl",
+  };
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        onError={() => setFailed(true)}
+        className={`inline-block shrink-0 rounded-full object-cover ring-1 ring-border-soft ${sizes[size]}`}
+      />
+    );
+  }
   const letters = name
     .split(/\s+/)
     .filter(Boolean)

@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router";
+import { AdminLayout } from "./components/AdminLayout";
 import { AppLayout } from "./components/AppLayout";
 import { useAuth } from "./lib/auth";
 import { LoginPage } from "./pages/LoginPage";
@@ -16,6 +17,10 @@ const DietPlanEditorPage = page(() => import("./pages/DietPlanEditorPage"), "Die
 const DietPlansPage = page(() => import("./pages/DietPlansPage"), "DietPlansPage");
 const ReviewsPage = page(() => import("./pages/ReviewsPage"), "ReviewsPage");
 const LabsPage = page(() => import("./pages/LabsPage"), "LabsPage");
+const SettingsPage = page(() => import("./pages/SettingsPage"), "SettingsPage");
+const AdminOverviewPage = page(() => import("./pages/admin/AdminOverviewPage"), "AdminOverviewPage");
+const AdminDietitiansPage = page(() => import("./pages/admin/AdminDietitiansPage"), "AdminDietitiansPage");
+const AdminFoodsPage = page(() => import("./pages/admin/AdminFoodsPage"), "AdminFoodsPage");
 
 export function App() {
   const { state } = useAuth();
@@ -28,8 +33,23 @@ export function App() {
     );
   }
 
+  // Super Admin yalnızca /admin rotalarını görür; diyetisyen /admin'e giremez (backend de 403 döner).
+  if (state.user.role === "PLATFORM_ADMIN") {
+    return (
+      <Routes>
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="dietitians" element={<AdminDietitiansPage />} />
+          <Route path="foods" element={<AdminFoodsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
+      <Route path="admin/*" element={<Navigate to="/" replace />} />
       <Route element={<AppLayout />}>
         <Route index element={<OverviewPage />} />
         <Route path="clients" element={<ClientsPage />} />
@@ -43,6 +63,7 @@ export function App() {
         <Route path="diet-plans" element={<DietPlansPage />} />
         <Route path="reviews" element={<ReviewsPage />} />
         <Route path="labs" element={<LabsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

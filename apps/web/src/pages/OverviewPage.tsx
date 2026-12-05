@@ -175,7 +175,7 @@ export function OverviewPage() {
                       to={`/clients/${c.clientId}`}
                       className="flex items-center gap-3 hover:text-accent-gold-dark"
                     >
-                      <Avatar name={c.fullName} size="sm" />
+                      <Avatar name={c.fullName} size="sm" src={c.avatarUrl} />
                       <span className="font-medium">{c.fullName}</span>
                     </Link>
                   </td>

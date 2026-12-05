@@ -1,10 +1,13 @@
 import type { DailyTargets } from "@nutfeat/shared";
 import { ApiError } from "@nutfeat/shared/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, FlaskConical, PenLine, Scale } from "lucide-react";
+import { CalendarDays, PenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { ClientLabs } from "../components/ClientLabs";
 import { MealHistory } from "../components/MealHistory";
+import { MeasurementsPanel } from "../components/MeasurementsPanel";
+import { WeeklyWellness } from "../components/WeeklyWellness";
 import { PlanView } from "../components/PlanView";
 import { TargetsFields } from "../components/TargetsFields";
 import { Avatar, Button, Card, EmptyState, ErrorNote, PageHeader, SectionTitle } from "../components/ui";
@@ -45,7 +48,7 @@ export function ClientDetailPage() {
         title={
           c ? (
             <span className="flex items-center gap-4">
-              <Avatar name={c.fullName} size="lg" /> {c.fullName}
+              <Avatar name={c.fullName} size="lg" src={c.avatarUrl} /> {c.fullName}
               <span className="font-sans text-xl text-text-secondary">— Danışan Takibi</span>
             </span>
           ) : (
@@ -97,18 +100,7 @@ export function ClientDetailPage() {
               </dl>
             </Card>
           )}
-          <div className="grid grid-cols-2 gap-4">
-            <Card className="p-5">
-              <Scale className="mb-2 h-5 w-5 text-accent-gold" />
-              <p className="font-serif text-lg">Tanita Ölçümleri</p>
-              <p className="mt-1 text-xs text-text-secondary">Faz 3'te ölçüm girişi ve grafikler.</p>
-            </Card>
-            <Card className="p-5">
-              <FlaskConical className="mb-2 h-5 w-5 text-accent-gold" />
-              <p className="font-serif text-lg">Tahlil & Takviye</p>
-              <p className="mt-1 text-xs text-text-secondary">Faz 3'te tahlil arşivi ve takviye takibi.</p>
-            </Card>
-          </div>
+          <WeeklyWellness clientId={clientId} />
         </div>
 
         <Card className="p-6">
@@ -146,6 +138,13 @@ export function ClientDetailPage() {
           )}
           {!noPlan && <ErrorNote error={plan.error} />}
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <MeasurementsPanel clientId={clientId} />
+      </div>
+      <div className="mt-6">
+        <ClientLabs clientId={clientId} />
       </div>
 
       <MealHistory clientId={clientId} />

@@ -139,14 +139,14 @@ export interface DashboardOverview {
     clientId: string;
     fullName: string;
     status: string;
-    avatarUrl: string | null;
+    avatarUrl?: string | null;
     day: DaySnapshot | null;
   }[];
 }
 
 export interface ClientListResponse {
   date: string;
-  items: (ClientProfile & { day: DaySnapshot | null; avatarUrl: string | null })[];
+  items: (ClientProfile & { day: DaySnapshot | null; avatarUrl?: string | null })[];
   nextCursor: string | null;
 }
 

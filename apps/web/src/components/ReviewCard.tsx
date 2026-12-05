@@ -129,7 +129,7 @@ export function ReviewCard({
   return (
     <article className="grid gap-5 rounded-2xl border border-hairline bg-ivory/70 p-5 md:grid-cols-[150px_minmax(0,1fr)_250px]">
       <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
-        <Avatar name={item.clientName || "?"} size="lg" />
+        <Avatar name={item.clientName || "?"} size="lg" src={item.clientAvatarUrl} />
         <p className="font-serif text-lg leading-tight text-text-primary">{item.clientName}</p>
         <p className="text-xs text-text-secondary">{time}</p>
         <span className="rounded-full bg-champagne px-2.5 py-0.5 text-xs text-champagne-gold ring-1 ring-hairline">

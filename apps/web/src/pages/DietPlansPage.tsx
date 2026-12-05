@@ -18,7 +18,7 @@ export function DietPlansPage() {
       <Card className="divide-y divide-border-soft">
         {(data?.items ?? []).map((c) => (
           <div key={c.clientId} className="flex items-center gap-4 px-6 py-4">
-            <Avatar name={c.fullName} />
+            <Avatar name={c.fullName} src={c.avatarUrl} />
             <div className="min-w-0 flex-1">
               <Link
                 to={`/clients/${c.clientId}`}

@@ -1,6 +1,7 @@
-import { CalendarDays, ClipboardCheck, FlaskConical, Home, LogOut, Users } from "lucide-react";
+import { CalendarDays, ClipboardCheck, FlaskConical, Home, LogOut, UserRound, Users } from "lucide-react";
 import { Suspense } from "react";
-import { NavLink, Outlet } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link, NavLink, Outlet } from "react-router";
 import { config } from "../lib/config";
 import { useAuth } from "../lib/auth";
 import { NotificationsMenu } from "./NotificationsMenu";
@@ -13,12 +14,14 @@ const NAV = [
   { to: "/reviews", label: "Öğün İncelemeleri", icon: ClipboardCheck },
   { to: "/diet-plans", label: "Diyet Planları", icon: CalendarDays },
   { to: "/labs", label: "Tahliller", icon: FlaskConical },
+  { to: "/settings", label: "Profilim", icon: UserRound },
 ];
 
 /** Sol sabit yan menü + üst bar (tasarım referansı: Diyetisyen Yönetim Paneli). */
 export function AppLayout() {
-  const { state, signOut } = useAuth();
+  const { state, signOut, api } = useAuth();
   const user = state.status === "signedIn" ? state.user : null;
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.me(), staleTime: 5 * 60_000 });
 
   return (
     <div className="min-h-screen">
@@ -80,7 +83,9 @@ export function AppLayout() {
                 <p className="text-sm font-medium text-text-primary">{user.name}</p>
                 <p className="text-xs text-text-secondary">{user.email}</p>
               </div>
-              <Avatar name={user.name} size="sm" />
+              <Link to="/settings" aria-label="Profilim" className="rounded-full transition hover:opacity-80">
+                <Avatar name={user.name} size="sm" src={me.data?.avatarUrl} />
+              </Link>
               {!config.useMock && (
                 <button
                   type="button"

@@ -56,7 +56,7 @@ export function ClientsPage() {
             className="card group p-5 transition hover:-translate-y-0.5 hover:border-accent-gold/60"
           >
             <div className="flex items-center gap-4">
-              <Avatar name={c.fullName} size="lg" />
+              <Avatar name={c.fullName} size="lg" src={c.avatarUrl} />
               <div className="min-w-0">
                 <p className="truncate font-serif text-lg text-text-primary group-hover:text-accent-gold-dark">
                   {c.fullName}

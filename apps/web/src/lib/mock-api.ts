@@ -32,7 +32,28 @@ export type ApiLike = Pick<
   | "reviewHistory"
   | "foodsByIds"
   | "mealLogs"
+  | "daySummaries"
+  | "measurements"
+  | "addTanita"
+  | "deleteMeasurement"
+  | "labResults"
+  | "labQueue"
+  | "reviewLabResult"
+  | "avatarUploadUrl"
+  | "setAvatar"
+  | "updateMyProfile"
+  | "adminOverview"
+  | "adminDietitians"
+  | "adminCreateDietitian"
+  | "adminUpdateDietitian"
+  | "adminFoods"
+  | "adminCreateFood"
+  | "adminUpdateFood"
 >;
+
+const notInDemo = async (): Promise<never> => {
+  throw new ApiError(501, "DEMO_MODE", "Bu işlem demo modunda kullanılamıyor");
+};
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const now = () => new Date().toISOString();
@@ -337,5 +358,22 @@ export function createMockApi(): ApiLike {
       if (!plan) throw new ApiError(404, "NO_ACTIVE_PLAN", "Aktif diyet planı bulunamadı");
       return delay(plan);
     },
+    daySummaries: async () => delay({ items: [] }),
+    measurements: async () => delay({ items: [], totalChange: {} }),
+    addTanita: notInDemo,
+    deleteMeasurement: notInDemo,
+    labResults: async () => delay({ items: [] }),
+    labQueue: async () => delay({ items: [], nextCursor: null }),
+    reviewLabResult: notInDemo,
+    avatarUploadUrl: notInDemo,
+    setAvatar: notInDemo,
+    updateMyProfile: notInDemo,
+    adminOverview: notInDemo,
+    adminDietitians: async () => delay({ items: [] }),
+    adminCreateDietitian: notInDemo,
+    adminUpdateDietitian: notInDemo,
+    adminFoods: async () => delay({ items: [], nextCursor: null }),
+    adminCreateFood: notInDemo,
+    adminUpdateFood: notInDemo,
   };
 }
