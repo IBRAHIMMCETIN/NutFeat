@@ -155,7 +155,7 @@
   {
     "foodId": "sucuk-cig",
     "name": "Sucuk",
-    "category": "RED_MEAT",
+    "category": "PROCESSED_MEAT",
     "weightState": "RAW",
     "requiresCooking": true,
     "displayLabel": "Sucuk (Çiğ)",
@@ -163,16 +163,25 @@
       "kcal": 400,
       "protein": 18,
       "carbs": 2,
-      "fat": 35,
+      "fat": 35.5,
       "fiber": 0
     },
     "defaultServingG": 30,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 Dilim (≈ 6 g)",
+        "short": "",
+        "grams": 6
+      }
+    ]
   },
   {
     "foodId": "pastirma",
     "name": "Pastırma",
-    "category": "RED_MEAT",
+    "category": "PROCESSED_MEAT",
     "weightState": "RAW",
     "requiresCooking": false,
     "displayLabel": "Pastırma",
@@ -184,7 +193,16 @@
       "fiber": 0
     },
     "defaultServingG": 30,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 İnce Dilim (≈ 8 g)",
+        "short": "",
+        "grams": 8
+      }
+    ]
   },
   {
     "foodId": "tavuk-gogsu-derisiz-cig",
@@ -354,7 +372,16 @@
       "fiber": 0
     },
     "defaultServingG": 30,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 Dilim (≈ 10 g)",
+        "short": "",
+        "grams": 10
+      }
+    ]
   },
   {
     "foodId": "somon-atlantik-cig",
@@ -642,27 +669,27 @@
       "fat": 9.5,
       "fiber": 0
     },
-    "defaultServingG": 50,
+    "defaultServingG": 60,
     "source": "USDA SR Legacy",
     "unit": "Adet",
     "portions": [
       {
         "key": "M",
-        "label": "M (≈ 44 g)",
+        "label": "M (≈ 50 g, kabuksuz)",
         "short": "M",
-        "grams": 44
-      },
-      {
-        "key": "L",
-        "label": "L (≈ 50 g)",
-        "short": "L",
         "grams": 50
       },
       {
+        "key": "L",
+        "label": "L (≈ 60 g, kabuksuz)",
+        "short": "L",
+        "grams": 60
+      },
+      {
         "key": "XL",
-        "label": "XL (≈ 56 g)",
+        "label": "XL (≈ 70 g, kabuksuz)",
         "short": "XL",
-        "grams": 56
+        "grams": 70
       }
     ]
   },
@@ -686,9 +713,9 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 33 g)",
+        "label": "1 Yumurta Akı (≈ 36 g)",
         "short": "",
-        "grams": 33
+        "grams": 36
       }
     ]
   },
@@ -712,9 +739,9 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 17 g)",
+        "label": "1 Yumurta Sarısı (≈ 18 g)",
         "short": "",
-        "grams": 17
+        "grams": 18
       }
     ]
   },
@@ -2021,21 +2048,21 @@
     "portions": [
       {
         "key": "Küçük",
-        "label": "Küçük (≈ 100 g)",
+        "label": "Küçük (≈ 80 g)",
         "short": "Küçük",
-        "grams": 100
+        "grams": 80
       },
       {
         "key": "Orta",
-        "label": "Orta (≈ 120 g)",
+        "label": "Orta (≈ 105 g)",
         "short": "Orta",
-        "grams": 120
+        "grams": 105
       },
       {
         "key": "Büyük",
-        "label": "Büyük (≈ 150 g)",
+        "label": "Büyük (≈ 130 g)",
         "short": "Büyük",
-        "grams": 150
+        "grams": 130
       }
     ]
   },
@@ -2059,21 +2086,21 @@
     "portions": [
       {
         "key": "Küçük",
-        "label": "Küçük (≈ 120 g)",
+        "label": "Küçük (≈ 100 g)",
         "short": "Küçük",
-        "grams": 120
+        "grams": 100
       },
       {
         "key": "Orta",
-        "label": "Orta (≈ 150 g)",
+        "label": "Orta (≈ 130 g)",
         "short": "Orta",
-        "grams": 150
+        "grams": 130
       },
       {
         "key": "Büyük",
-        "label": "Büyük (≈ 190 g)",
+        "label": "Büyük (≈ 170 g)",
         "short": "Büyük",
-        "grams": 190
+        "grams": 170
       }
     ]
   },
@@ -2097,21 +2124,21 @@
     "portions": [
       {
         "key": "Küçük",
-        "label": "Küçük (≈ 60 g)",
+        "label": "Küçük (≈ 55 g)",
         "short": "Küçük",
-        "grams": 60
+        "grams": 55
       },
       {
         "key": "Orta",
-        "label": "Orta (≈ 80 g)",
+        "label": "Orta (≈ 75 g)",
         "short": "Orta",
-        "grams": 80
+        "grams": 75
       },
       {
         "key": "Büyük",
-        "label": "Büyük (≈ 100 g)",
+        "label": "Büyük (≈ 95 g)",
         "short": "Büyük",
-        "grams": 100
+        "grams": 95
       }
     ]
   },
@@ -2477,7 +2504,28 @@
       "fiber": 4
     },
     "defaultServingG": 100,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 130 g)",
+        "short": "Küçük",
+        "grams": 130
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 175 g)",
+        "short": "Orta",
+        "grams": 175
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 230 g)",
+        "short": "Büyük",
+        "grams": 230
+      }
+    ]
   },
   {
     "foodId": "kivi",
@@ -2499,21 +2547,21 @@
     "portions": [
       {
         "key": "Küçük",
-        "label": "Küçük (≈ 60 g)",
+        "label": "Küçük (≈ 55 g)",
         "short": "Küçük",
-        "grams": 60
+        "grams": 55
       },
       {
         "key": "Orta",
-        "label": "Orta (≈ 75 g)",
+        "label": "Orta (≈ 70 g)",
         "short": "Orta",
-        "grams": 75
+        "grams": 70
       },
       {
         "key": "Büyük",
-        "label": "Büyük (≈ 90 g)",
+        "label": "Büyük (≈ 85 g)",
         "short": "Büyük",
-        "grams": 90
+        "grams": 85
       }
     ]
   },
@@ -2571,9 +2619,9 @@
     "portions": [
       {
         "key": "Küçük",
-        "label": "Küçük (≈ 100 g)",
+        "label": "Küçük (≈ 110 g)",
         "short": "Küçük",
-        "grams": 100
+        "grams": 110
       },
       {
         "key": "Orta",
@@ -2770,9 +2818,9 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 24 g)",
+        "label": "1 Adet (çekirdeksiz net) (≈ 21 g)",
         "short": "",
-        "grams": 24
+        "grams": 21
       }
     ]
   },
@@ -3022,7 +3070,22 @@
       "fiber": 0
     },
     "defaultServingG": 200,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Bardak",
+    "portions": [
+      {
+        "key": "Bardak",
+        "label": "1 Bardak (≈ 200 ml)",
+        "short": "",
+        "grams": 200
+      },
+      {
+        "key": "Kutu",
+        "label": "1 Kutu (≈ 300 ml)",
+        "short": "Kutu",
+        "grams": 300
+      }
+    ]
   },
   {
     "foodId": "kefir-az-yagli",
@@ -3231,9 +3294,9 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 4 g)",
+        "label": "1 Bütün Ceviz İçi (≈ 5 g)",
         "short": "",
-        "grams": 4
+        "grams": 5
       }
     ]
   },
@@ -3474,7 +3537,22 @@
       "fiber": 6
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 8 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 8
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 16 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 16
+      }
+    ]
   },
   {
     "foodId": "beyaz-ekmek",
@@ -3743,7 +3821,22 @@
       "fiber": 0
     },
     "defaultServingG": 10,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 4.5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 4.5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 13.5 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 13.5
+      }
+    ]
   },
   {
     "foodId": "aycicek-yagi",
@@ -3794,7 +3887,22 @@
       "fiber": 0
     },
     "defaultServingG": 10,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 14 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 14
+      }
+    ]
   },
   {
     "foodId": "yesil-zeytin",
@@ -3816,7 +3924,7 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 4 g)",
+        "label": "1 Adet (çekirdeksiz net) (≈ 4 g)",
         "short": "",
         "grams": 4
       }
@@ -3842,9 +3950,9 @@
     "portions": [
       {
         "key": "Adet",
-        "label": "1 Adet (≈ 4 g)",
+        "label": "1 Adet (çekirdeksiz net) (≈ 3.5 g)",
         "short": "",
-        "grams": 4
+        "grams": 3.5
       }
     ]
   },
@@ -3863,7 +3971,22 @@
       "fiber": 0.2
     },
     "defaultServingG": 10,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 7 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 7
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 21 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 21
+      }
+    ]
   },
   {
     "foodId": "uzum-pekmezi",
@@ -3880,7 +4003,22 @@
       "fiber": 0
     },
     "defaultServingG": 15,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 7 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 7
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 20 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 20
+      }
+    ]
   },
   {
     "foodId": "harnup-pekmezi",
@@ -3914,7 +4052,22 @@
       "fiber": 9.3
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 15 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 15
+      }
+    ]
   },
   {
     "foodId": "cilek-receli",
@@ -3931,7 +4084,22 @@
       "fiber": 1.1
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 10 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 10
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 20 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 20
+      }
+    ]
   },
   {
     "foodId": "toz-seker",
@@ -4287,7 +4455,22 @@
       "fiber": 10.3
     },
     "defaultServingG": 15,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 8 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 8
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 16 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 16
+      }
+    ]
   },
   {
     "foodId": "bitter-cikolata-80",
@@ -4423,7 +4606,28 @@
       "fiber": 0
     },
     "defaultServingG": 200,
-    "source": "USDA SR Legacy"
+    "source": "USDA SR Legacy",
+    "unit": "Bardak",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 200 ml)",
+        "short": "Küçük",
+        "grams": 200
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 300 ml)",
+        "short": "Orta",
+        "grams": 300
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 400 ml)",
+        "short": "Büyük",
+        "grams": 400
+      }
+    ]
   },
   {
     "foodId": "turk-kahvesi-sade",
@@ -4440,7 +4644,16 @@
       "fiber": 0
     },
     "defaultServingG": 70,
-    "source": "TürKomp/TR ürün ort."
+    "source": "TürKomp/TR ürün ort.",
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Fincan (≈ 70 g)",
+        "short": "",
+        "grams": 70
+      }
+    ]
   },
   {
     "foodId": "maden-suyu-sekersiz",
@@ -4458,5 +4671,1501 @@
     },
     "defaultServingG": 200,
     "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "patates-kizartmasi",
+    "name": "Patates Kızartması",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Patates Kızartması",
+    "per100g": {
+      "fiber": 3.8,
+      "kcal": 312,
+      "protein": 3.4,
+      "carbs": 41.4,
+      "fat": 15
+    },
+    "defaultServingG": 115,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 80 g)",
+        "short": "Küçük",
+        "grams": 80
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 115 g)",
+        "short": "Orta",
+        "grams": 115
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 155 g)",
+        "short": "Büyük",
+        "grams": 155
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "hamburger",
+    "name": "Hamburger",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hamburger",
+    "per100g": {
+      "fiber": 1.4,
+      "kcal": 254,
+      "protein": 12.3,
+      "carbs": 30,
+      "fat": 9.2
+    },
+    "defaultServingG": 110,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 110 g)",
+        "short": "",
+        "grams": 110
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "cheeseburger",
+    "name": "Cheeseburger",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Cheeseburger",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 263,
+      "protein": 13,
+      "carbs": 28,
+      "fat": 11.5
+    },
+    "defaultServingG": 120,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 120 g)",
+        "short": "",
+        "grams": 120
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "pizza-karisik",
+    "name": "Pizza (Karışık)",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Pizza (Karışık)",
+    "per100g": {
+      "fiber": 2.3,
+      "kcal": 266,
+      "protein": 11.4,
+      "carbs": 33,
+      "fat": 9.7
+    },
+    "defaultServingG": 100,
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "İnce",
+        "label": "İnce Hamur Dilim (≈ 80 g)",
+        "short": "İnce Hamur",
+        "grams": 80
+      },
+      {
+        "key": "Kalın",
+        "label": "Kalın Hamur Dilim (≈ 125 g)",
+        "short": "Kalın Hamur",
+        "grams": 125
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "tavuk-nugget",
+    "name": "Tavuk Nugget",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tavuk Nugget",
+    "per100g": {
+      "fiber": 0.9,
+      "kcal": 296,
+      "protein": 15.3,
+      "carbs": 16.2,
+      "fat": 18.8
+    },
+    "defaultServingG": 100,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 17 g)",
+        "short": "",
+        "grams": 17
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "kizarmis-tavuk-kanat",
+    "name": "Kızarmış Tavuk Kanat",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kızarmış Tavuk Kanat",
+    "per100g": {
+      "fiber": 0.3,
+      "kcal": 290,
+      "protein": 24,
+      "carbs": 9,
+      "fat": 17.5
+    },
+    "defaultServingG": 100,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Kanat (kemiksiz net) (≈ 32 g)",
+        "short": "",
+        "grams": 32
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "kizarmis-tavuk-but",
+    "name": "Kızarmış Tavuk But",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kızarmış Tavuk But",
+    "per100g": {
+      "fiber": 0.3,
+      "kcal": 265,
+      "protein": 21,
+      "carbs": 8,
+      "fat": 16.5
+    },
+    "defaultServingG": 100,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 But (kemiksiz net) (≈ 85 g)",
+        "short": "",
+        "grams": 85
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "tavuk-doner-durum",
+    "name": "Tavuk Döner Dürüm",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tavuk Döner Dürüm",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 215,
+      "protein": 12.5,
+      "carbs": 22,
+      "fat": 8.5
+    },
+    "defaultServingG": 280,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 280 g)",
+        "short": "",
+        "grams": 280
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "et-doner-durum",
+    "name": "Et Döner Dürüm",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Et Döner Dürüm",
+    "per100g": {
+      "fiber": 1.4,
+      "kcal": 245,
+      "protein": 13,
+      "carbs": 21,
+      "fat": 12
+    },
+    "defaultServingG": 280,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 280 g)",
+        "short": "",
+        "grams": 280
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "lahmacun",
+    "name": "Lahmacun",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Lahmacun",
+    "per100g": {
+      "fiber": 2.5,
+      "kcal": 260,
+      "protein": 11,
+      "carbs": 36,
+      "fat": 8
+    },
+    "defaultServingG": 120,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 120 g)",
+        "short": "",
+        "grams": 120
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "cig-kofte-durum",
+    "name": "Çiğ Köfte Dürüm",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çiğ Köfte Dürüm",
+    "per100g": {
+      "fiber": 5,
+      "kcal": 190,
+      "protein": 5,
+      "carbs": 35,
+      "fat": 3.5
+    },
+    "defaultServingG": 250,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 250 g)",
+        "short": "",
+        "grams": 250
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kokorec",
+    "name": "Kokoreç (Ekmek Arası)",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kokoreç (Ekmek Arası)",
+    "per100g": {
+      "fiber": 1,
+      "kcal": 280,
+      "protein": 15,
+      "carbs": 18,
+      "fat": 17
+    },
+    "defaultServingG": 200,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Çeyrek",
+        "label": "Çeyrek Ekmek (≈ 150 g)",
+        "short": "Çeyrek",
+        "grams": 150
+      },
+      {
+        "key": "Yarım",
+        "label": "Yarım Ekmek (≈ 250 g)",
+        "short": "Yarım",
+        "grams": 250
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tantuni-durum",
+    "name": "Tantuni Dürüm",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tantuni Dürüm",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 230,
+      "protein": 14,
+      "carbs": 22,
+      "fat": 10
+    },
+    "defaultServingG": 250,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 250 g)",
+        "short": "",
+        "grams": 250
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kumpir",
+    "name": "Kumpir (Karışık)",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kumpir (Karışık)",
+    "per100g": {
+      "fiber": 2,
+      "kcal": 165,
+      "protein": 5,
+      "carbs": 20,
+      "fat": 7.5
+    },
+    "defaultServingG": 450,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 450 g)",
+        "short": "",
+        "grams": 450
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "islak-hamburger",
+    "name": "Islak Hamburger",
+    "category": "FAST_FOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Islak Hamburger",
+    "per100g": {
+      "fiber": 1.3,
+      "kcal": 260,
+      "protein": 10,
+      "carbs": 30,
+      "fat": 11
+    },
+    "defaultServingG": 100,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 100 g)",
+        "short": "",
+        "grams": 100
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "salam",
+    "name": "Salam (Dana)",
+    "category": "PROCESSED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Salam (Dana)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 250,
+      "protein": 13,
+      "carbs": 3,
+      "fat": 21
+    },
+    "defaultServingG": 30,
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 Dilim (≈ 10 g)",
+        "short": "",
+        "grams": 10
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "sosis",
+    "name": "Sosis (Piliç/Dana)",
+    "category": "PROCESSED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Sosis (Piliç/Dana)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 240,
+      "protein": 11,
+      "carbs": 4,
+      "fat": 20
+    },
+    "defaultServingG": 40,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 40 g)",
+        "short": "",
+        "grams": 40
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "raki",
+    "name": "Rakı (%45)",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Rakı (%45)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 248,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    "defaultServingG": 45,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Tek",
+        "label": "Tek (45 ml)",
+        "short": "Tek",
+        "grams": 45
+      },
+      {
+        "key": "Duble",
+        "label": "Duble (90 ml)",
+        "short": "Duble",
+        "grams": 90
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bira",
+    "name": "Bira (%5)",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Bira (%5)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 43,
+      "protein": 0.5,
+      "carbs": 3.6,
+      "fat": 0
+    },
+    "defaultServingG": 330,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "33cl",
+        "label": "33 cl Kutu",
+        "short": "33 cl",
+        "grams": 330
+      },
+      {
+        "key": "50cl",
+        "label": "50 cl Şişe/Fıçı",
+        "short": "50 cl",
+        "grams": 500
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kirmizi-sarap",
+    "name": "Kırmızı Şarap",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kırmızı Şarap",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 85,
+      "protein": 0,
+      "carbs": 2.6,
+      "fat": 0
+    },
+    "defaultServingG": 150,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Kadeh",
+        "label": "1 Kadeh (150 ml)",
+        "short": "",
+        "grams": 150
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "beyaz-sarap",
+    "name": "Beyaz Şarap",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Beyaz Şarap",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 82,
+      "protein": 0,
+      "carbs": 2.6,
+      "fat": 0
+    },
+    "defaultServingG": 150,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Kadeh",
+        "label": "1 Kadeh (150 ml)",
+        "short": "",
+        "grams": 150
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "viski",
+    "name": "Viski (%40)",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Viski (%40)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 222,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    "defaultServingG": 45,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Tek",
+        "label": "Tek (45 ml)",
+        "short": "Tek",
+        "grams": 45
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "votka",
+    "name": "Votka (%40)",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Votka (%40)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 222,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    "defaultServingG": 45,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Tek",
+        "label": "Tek (45 ml)",
+        "short": "Tek",
+        "grams": 45
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "cin",
+    "name": "Cin (%40)",
+    "category": "ALCOHOL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Cin (%40)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 222,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    "defaultServingG": 45,
+    "unit": "Kadeh",
+    "portions": [
+      {
+        "key": "Tek",
+        "label": "Tek (45 ml)",
+        "short": "Tek",
+        "grams": 45
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "patates-cipsi",
+    "name": "Patates Cipsi",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Patates Cipsi",
+    "per100g": {
+      "fiber": 4.4,
+      "kcal": 536,
+      "protein": 7,
+      "carbs": 53,
+      "fat": 34
+    },
+    "defaultServingG": 40,
+    "unit": "Paket",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük Paket (≈ 40 g)",
+        "short": "Küçük Paket",
+        "grams": 40
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük Paket (≈ 110 g)",
+        "short": "Büyük Paket",
+        "grams": 110
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "gofret-cikolatali",
+    "name": "Gofret (Çikolatalı)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Gofret (Çikolatalı)",
+    "per100g": {
+      "fiber": 2,
+      "kcal": 520,
+      "protein": 6,
+      "carbs": 62,
+      "fat": 28
+    },
+    "defaultServingG": 36,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 36 g)",
+        "short": "",
+        "grams": 36
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "cikolatali-biskuvi",
+    "name": "Çikolatalı Bisküvi",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çikolatalı Bisküvi",
+    "per100g": {
+      "fiber": 2.5,
+      "kcal": 480,
+      "protein": 6,
+      "carbs": 66,
+      "fat": 21
+    },
+    "defaultServingG": 30,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 12 g)",
+        "short": "",
+        "grams": 12
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kek-paketli",
+    "name": "Kek (Paketli)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kek (Paketli)",
+    "per100g": {
+      "fiber": 1.2,
+      "kcal": 400,
+      "protein": 5,
+      "carbs": 55,
+      "fat": 18
+    },
+    "defaultServingG": 40,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 40 g)",
+        "short": "",
+        "grams": 40
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "jelibon",
+    "name": "Jelibon",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Jelibon",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 343,
+      "protein": 6.9,
+      "carbs": 77,
+      "fat": 0.2
+    },
+    "defaultServingG": 40,
+    "unit": "Paket",
+    "portions": [
+      {
+        "key": "Paket",
+        "label": "Küçük Paket (≈ 40 g)",
+        "short": "",
+        "grams": 40
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "baklava",
+    "name": "Baklava (Fıstıklı)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Baklava (Fıstıklı)",
+    "per100g": {
+      "fiber": 2,
+      "kcal": 428,
+      "protein": 6.5,
+      "carbs": 50,
+      "fat": 23
+    },
+    "defaultServingG": 40,
+    "unit": "Dilim",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 Dilim (≈ 40 g)",
+        "short": "",
+        "grams": 40
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "sutlac",
+    "name": "Sütlaç",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Sütlaç",
+    "per100g": {
+      "fiber": 0.1,
+      "kcal": 130,
+      "protein": 3.5,
+      "carbs": 22,
+      "fat": 3
+    },
+    "defaultServingG": 180,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Kase",
+        "label": "1 Kase (≈ 180 g)",
+        "short": "",
+        "grams": 180
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kola",
+    "name": "Kola",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kola",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 42,
+      "protein": 0,
+      "carbs": 10.6,
+      "fat": 0
+    },
+    "defaultServingG": 330,
+    "unit": "Kutu",
+    "portions": [
+      {
+        "key": "Kutu",
+        "label": "1 Kutu (330 ml)",
+        "short": "",
+        "grams": 330
+      },
+      {
+        "key": "Bardak",
+        "label": "1 Bardak (200 ml)",
+        "short": "Bardak",
+        "grams": 200
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "gazoz",
+    "name": "Gazoz",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Gazoz",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 40,
+      "protein": 0,
+      "carbs": 10,
+      "fat": 0
+    },
+    "defaultServingG": 250,
+    "unit": "Şişe",
+    "portions": [
+      {
+        "key": "Şişe",
+        "label": "1 Şişe (250 ml)",
+        "short": "",
+        "grams": 250
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "soguk-cay",
+    "name": "Soğuk Çay (Şekerli)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Soğuk Çay (Şekerli)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 30,
+      "protein": 0,
+      "carbs": 7.5,
+      "fat": 0
+    },
+    "defaultServingG": 330,
+    "unit": "Kutu",
+    "portions": [
+      {
+        "key": "Kutu",
+        "label": "1 Kutu (330 ml)",
+        "short": "",
+        "grams": 330
+      },
+      {
+        "key": "Sise",
+        "label": "1 Şişe (500 ml)",
+        "short": "Şişe",
+        "grams": 500
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "enerji-icecegi",
+    "name": "Enerji İçeceği",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Enerji İçeceği",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 45,
+      "protein": 0,
+      "carbs": 11,
+      "fat": 0
+    },
+    "defaultServingG": 250,
+    "unit": "Kutu",
+    "portions": [
+      {
+        "key": "Kutu",
+        "label": "1 Kutu (250 ml)",
+        "short": "",
+        "grams": 250
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pogaca",
+    "name": "Poğaça (Peynirli)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Poğaça (Peynirli)",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 380,
+      "protein": 8,
+      "carbs": 45,
+      "fat": 18
+    },
+    "defaultServingG": 70,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 70 g)",
+        "short": "",
+        "grams": 70
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "acma",
+    "name": "Açma",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Açma",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 360,
+      "protein": 7.5,
+      "carbs": 45,
+      "fat": 16
+    },
+    "defaultServingG": 80,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 80 g)",
+        "short": "",
+        "grams": 80
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "borek-peynirli",
+    "name": "Börek (Peynirli)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Börek (Peynirli)",
+    "per100g": {
+      "fiber": 1,
+      "kcal": 280,
+      "protein": 9,
+      "carbs": 25,
+      "fat": 16
+    },
+    "defaultServingG": 150,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Dilim",
+        "label": "1 Dilim (≈ 150 g)",
+        "short": "",
+        "grams": 150
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kruvasan",
+    "name": "Kruvasan (Sade)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kruvasan (Sade)",
+    "per100g": {
+      "fiber": 2.6,
+      "kcal": 406,
+      "protein": 8.2,
+      "carbs": 45.8,
+      "fat": 21
+    },
+    "defaultServingG": 60,
+    "unit": "Adet",
+    "portions": [
+      {
+        "key": "Adet",
+        "label": "1 Adet (≈ 60 g)",
+        "short": "",
+        "grams": 60
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "waffle-soslu",
+    "name": "Waffle (Soslu, Meyveli)",
+    "category": "PACKAGED_SWEET",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Waffle (Soslu, Meyveli)",
+    "per100g": {
+      "fiber": 1.5,
+      "kcal": 320,
+      "protein": 6,
+      "carbs": 40,
+      "fat": 15
+    },
+    "defaultServingG": 250,
+    "unit": "Porsiyon",
+    "portions": [
+      {
+        "key": "Porsiyon",
+        "label": "1 Porsiyon (≈ 250 g)",
+        "short": "",
+        "grams": 250
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kakaolu-findik-kremasi",
+    "name": "Kakaolu Fındık Kreması",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kakaolu Fındık Kreması",
+    "per100g": {
+      "fiber": 3.4,
+      "kcal": 539,
+      "protein": 6.3,
+      "carbs": 57.5,
+      "fat": 30.9
+    },
+    "defaultServingG": 15,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 7 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 7
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 15 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 15
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tahin-pekmez",
+    "name": "Tahin-Pekmez (1:1)",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tahin-Pekmez (1:1)",
+    "per100g": {
+      "fiber": 4.6,
+      "kcal": 443,
+      "protein": 8.7,
+      "carbs": 47.6,
+      "fat": 27
+    },
+    "defaultServingG": 20,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 10 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 10
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 20 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 20
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "margarin",
+    "name": "Margarin",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Margarin",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 717,
+      "protein": 0.2,
+      "carbs": 0.7,
+      "fat": 80.5
+    },
+    "defaultServingG": 10,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 14 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 14
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mayonez",
+    "name": "Mayonez",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Mayonez",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 680,
+      "protein": 1,
+      "carbs": 0.6,
+      "fat": 75
+    },
+    "defaultServingG": 14,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 14 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 14
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "krema-sivi",
+    "name": "Krema (Sıvı, %35)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Krema (Sıvı, %35)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 340,
+      "protein": 2,
+      "carbs": 2.8,
+      "fat": 36
+    },
+    "defaultServingG": 15,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 15 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 15
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ketcap",
+    "name": "Ketçap",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ketçap",
+    "per100g": {
+      "fiber": 0.3,
+      "kcal": 101,
+      "protein": 1,
+      "carbs": 27,
+      "fat": 0.1
+    },
+    "defaultServingG": 17,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 6 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 6
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 17 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 17
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "barbeku-sos",
+    "name": "Barbekü Sos",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Barbekü Sos",
+    "per100g": {
+      "fiber": 0.9,
+      "kcal": 172,
+      "protein": 0.8,
+      "carbs": 41,
+      "fat": 0.6
+    },
+    "defaultServingG": 17,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 6 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 6
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 17 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 17
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ranch-sos",
+    "name": "Ranch Sos",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ranch Sos",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 430,
+      "protein": 1.3,
+      "carbs": 6,
+      "fat": 44
+    },
+    "defaultServingG": 15,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 15 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 15
+      }
+    ],
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "nar-eksisi-sosu-glikozlu",
+    "name": "Nar Ekşisi Sosu (Glikozlu)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Nar Ekşisi Sosu (Glikozlu)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 250,
+      "protein": 0.2,
+      "carbs": 62,
+      "fat": 0
+    },
+    "defaultServingG": 15,
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Tatlı",
+        "label": "Tatlı Kaşığı (≈ 5 g)",
+        "short": "Tatlı Kaşığı",
+        "grams": 5
+      },
+      {
+        "key": "Yemek",
+        "label": "Yemek Kaşığı (≈ 15 g)",
+        "short": "Yemek Kaşığı",
+        "grams": 15
+      }
+    ],
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "mocha-sutlu-suruplu",
+    "name": "Mocha (Sütlü, Şuruplu)",
+    "category": "BEVERAGE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Mocha (Sütlü, Şuruplu)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 75,
+      "protein": 2.8,
+      "carbs": 10,
+      "fat": 2.6
+    },
+    "defaultServingG": 350,
+    "unit": "Bardak",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 250 ml)",
+        "short": "Küçük",
+        "grams": 250
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 350 ml)",
+        "short": "Orta",
+        "grams": 350
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 470 ml)",
+        "short": "Büyük",
+        "grams": 470
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "frappuccino-kremali",
+    "name": "Frappuccino (Kremalı)",
+    "category": "BEVERAGE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Frappuccino (Kremalı)",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 95,
+      "protein": 1.8,
+      "carbs": 15,
+      "fat": 3.2
+    },
+    "defaultServingG": 350,
+    "unit": "Bardak",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 250 ml)",
+        "short": "Küçük",
+        "grams": 250
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 350 ml)",
+        "short": "Orta",
+        "grams": 350
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 470 ml)",
+        "short": "Büyük",
+        "grams": 470
+      }
+    ],
+    "source": "USDA FNDDS"
+  },
+  {
+    "foodId": "latte-suruplu",
+    "name": "Şuruplu Latte",
+    "category": "BEVERAGE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Şuruplu Latte",
+    "per100g": {
+      "fiber": 0,
+      "kcal": 65,
+      "protein": 2.9,
+      "carbs": 8.5,
+      "fat": 2.1
+    },
+    "defaultServingG": 350,
+    "unit": "Bardak",
+    "portions": [
+      {
+        "key": "Küçük",
+        "label": "Küçük (≈ 250 ml)",
+        "short": "Küçük",
+        "grams": 250
+      },
+      {
+        "key": "Orta",
+        "label": "Orta (≈ 350 ml)",
+        "short": "Orta",
+        "grams": 350
+      },
+      {
+        "key": "Büyük",
+        "label": "Büyük (≈ 470 ml)",
+        "short": "Büyük",
+        "grams": 470
+      }
+    ],
+    "source": "USDA FNDDS"
   }
 ]

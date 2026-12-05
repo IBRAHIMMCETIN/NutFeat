@@ -1,4 +1,4 @@
-import type { DraftItem } from "../lib/plan-math";
+import { effectiveGrams, type DraftItem } from "../lib/plan-math";
 
 /**
  * Gram veya Adet + Boyut girişi. Porsiyonu tanımlı besinlerde (yumurta, meyve, ekmek, zeytin…)
@@ -15,7 +15,7 @@ export function AmountInput({
   const mode = item.portion ? item.portion.key : "g";
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       {item.portion ? (
         <input
           className="input num w-16 py-1.5 text-right"
@@ -48,11 +48,13 @@ export function AmountInput({
           value={mode}
           onChange={(e) => {
             const key = e.target.value;
-            onChange(
-              key === "g"
-                ? { grams: item.grams, portion: null }
-                : { grams: item.grams, portion: { key, count: item.portion?.count ?? 1 } },
-            );
+            if (key === "g") {
+              // Adet → g: mevcut porsiyonun gram karşılığı korunur.
+              onChange({ grams: Math.round(effectiveGrams(item)) || item.grams, portion: null });
+            } else {
+              // g → Adet/Boyut: miktar otomatik 1; boyutlar arası geçişte adet korunur.
+              onChange({ grams: item.grams, portion: { key, count: item.portion ? item.portion.count : 1 } });
+            }
           }}
         >
           <option value="g">g</option>

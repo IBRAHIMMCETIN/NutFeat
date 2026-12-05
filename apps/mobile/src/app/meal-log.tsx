@@ -85,6 +85,10 @@ export default function MealLogScreen() {
   const keyboardHeight = useKeyboardHeight();
 
   /** Arama kutusuna odaklanınca "Ne yediniz?" bölümünü ekranın üstüne kaydır; sonuçlar klavyenin üstünde kalır. */
+  /** Not alanı ve Kaydet butonu klavye açıldığında klavyenin üstünde kalsın (iOS + Android). */
+  const scrollToNote = () =>
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), Platform.OS === "ios" ? 280 : 160);
+
   const scrollToFoodSearch = () =>
     setTimeout(
       () => scrollRef.current?.scrollTo({ y: Math.max(0, foodSectionY.current - 12), animated: true }),
@@ -344,12 +348,15 @@ export default function MealLogScreen() {
             )}
 
             <TextInput
-              className="rounded-2xl border border-hairline bg-offwhite px-4 py-3 font-sans text-sm text-text-primary"
+              className="min-h-20 rounded-2xl border border-hairline bg-offwhite px-4 py-3 font-sans text-sm text-text-primary"
               placeholder="Diyetisyeninize not (isteğe bağlı) — emoji kullanabilirsiniz 😊"
               placeholderTextColor="#6B605680"
               value={note}
               onChangeText={setNote}
+              onFocus={scrollToNote}
               multiline
+              textAlignVertical="top"
+              accessibilityLabel="Diyetisyene not"
             />
             <ErrorText error={save.error} />
             <PrimaryButton

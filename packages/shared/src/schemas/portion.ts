@@ -1,7 +1,17 @@
 import { z } from "zod";
 
 /** Adetli tüketilen besinlerin sayım birimi. */
-export const FoodUnitSchema = z.enum(["Adet", "Dilim"]);
+export const FoodUnitSchema = z.enum([
+  "Adet",
+  "Dilim",
+  "Porsiyon",
+  "Kadeh",
+  "Kutu",
+  "Şişe",
+  "Bardak",
+  "Kaşık",
+  "Paket",
+]);
 export type FoodUnit = z.infer<typeof FoodUnitSchema>;
 
 /**

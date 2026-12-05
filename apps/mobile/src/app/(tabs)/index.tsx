@@ -89,52 +89,54 @@ export default function HomeScreen() {
           {plan.data?.meals.map((meal) => {
             const logged = loggedTypes.get(meal.type);
             const isNext = !logged && upcoming?.type === meal.type;
+            const comments = (today.data?.meals ?? []).filter(
+              (m) => m.mealType === meal.type && m.dietitianComment,
+            );
             return (
-              <SwipeMealRow
-                key={meal.type}
-                enabled={!logged && catalogItems(meal).length > 0}
-                onConfirm={() => quickLog.mutate(meal)}
-              >
-                <Pressable
-                  onPress={() => router.push({ pathname: "/meal-log", params: { mealType: meal.type } })}
-                  className={`flex-row items-center gap-3 rounded-2xl border px-4 py-3 active:opacity-80 ${isNext ? "border-champagne-gold bg-champagne" : "border-hairline bg-ivory"}`}
+              <View key={meal.type} className="gap-2">
+                <SwipeMealRow
+                  enabled={!logged && catalogItems(meal).length > 0}
+                  onConfirm={() => quickLog.mutate(meal)}
                 >
-                  <Text className="w-12 font-sans-semibold text-sm tabular-nums text-champagne-gold">
-                    {meal.scheduledTime}
-                  </Text>
-                  <View className="flex-1">
-                    <Text className="font-serif text-base text-text-primary">{mealLabel(meal)}</Text>
+                  <Pressable
+                    onPress={() => router.push({ pathname: "/meal-log", params: { mealType: meal.type } })}
+                    className={`flex-row items-center gap-3 rounded-2xl border px-4 py-3 active:opacity-80 ${isNext ? "border-champagne-gold bg-champagne" : "border-hairline bg-ivory"}`}
+                  >
+                    <Text className="w-12 font-sans-semibold text-sm tabular-nums text-champagne-gold">
+                      {meal.scheduledTime}
+                    </Text>
+                    <View className="flex-1">
+                      <Text className="font-serif text-base text-text-primary">{mealLabel(meal)}</Text>
+                      {logged ? (
+                        <Body className="text-xs tabular-nums">
+                          {logged.totals.kcal} kcal ·{" "}
+                          {logged.reviewStatus === "REVIEWED"
+                            ? "Diyetisyen onayladı"
+                            : logged.reviewStatus === "NEEDS_REVISION"
+                              ? "Diyetisyen uyarısı"
+                              : "İnceleme bekliyor"}
+                        </Body>
+                      ) : (
+                        <Body className="text-xs tabular-nums">Hedef {meal.targetKcal} kcal</Body>
+                      )}
+                    </View>
                     {logged ? (
-                      <Body className="text-xs tabular-nums">
-                        {logged.totals.kcal} kcal ·{" "}
-                        {logged.reviewStatus === "REVIEWED"
-                          ? "Diyetisyen onayladı"
-                          : logged.reviewStatus === "NEEDS_REVISION"
-                            ? "Diyetisyen uyarısı"
-                            : "İnceleme bekliyor"}
-                      </Body>
+                      <Feather name="check-circle" size={20} color="#7A9178" />
                     ) : (
-                      <Body className="text-xs tabular-nums">Hedef {meal.targetKcal} kcal</Body>
+                      <Feather name="plus-circle" size={20} color="#B89356" />
                     )}
+                  </Pressable>
+                </SwipeMealRow>
+                {/* Diyetisyen onay/uyarı yorumu ilgili öğün satırının hemen altında (sonraki öğünden önce). */}
+                {comments.map((m) => (
+                  <View key={`c-${m.mealId}`} className="ml-3 gap-2 border-l border-hairline pl-3">
+                    <ReviewBadge status={m.reviewStatus} compact />
+                    <DietitianComment comment={m.dietitianComment!} status={m.reviewStatus} />
                   </View>
-                  {logged ? (
-                    <Feather name="check-circle" size={20} color="#7A9178" />
-                  ) : (
-                    <Feather name="plus-circle" size={20} color="#B89356" />
-                  )}
-                </Pressable>
-              </SwipeMealRow>
+                ))}
+              </View>
             );
           })}
-          {(today.data?.meals ?? [])
-            .filter((m) => m.dietitianComment)
-            .slice(-2)
-            .map((m) => (
-              <View key={`c-${m.mealId}`} className="gap-2">
-                <ReviewBadge status={m.reviewStatus} />
-                <DietitianComment comment={m.dietitianComment!} status={m.reviewStatus} />
-              </View>
-            ))}
         </Card>
       )}
 

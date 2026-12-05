@@ -15,16 +15,20 @@ export interface PickedPhoto {
  * Böylece S3 boyutu ve yükleme süresi en aza iner. Kullanıcı iptal ederse null döner.
  */
 export async function pickMealPhoto(source: "camera" | "library"): Promise<PickedPhoto | null> {
-  const permission =
-    source === "camera"
-      ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
-    throw new Error(
+  // Android 13+ sistem fotoğraf seçicisi (Photo Picker) izin gerektirmez; galeri izni yalnızca iOS'ta istenir.
+  const needsPermission = source === "camera" || Platform.OS === "ios";
+  if (needsPermission) {
+    const permission =
       source === "camera"
-        ? "Kamera izni verilmedi. Ayarlardan NutFeat için kamera iznini açabilirsiniz."
-        : "Fotoğraf erişim izni verilmedi.",
-    );
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      throw new Error(
+        source === "camera"
+          ? "Kamera izni verilmedi. Ayarlardan NutFeat için kamera iznini açabilirsiniz."
+          : "Fotoğraf erişim izni verilmedi.",
+      );
+    }
   }
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ["images"],

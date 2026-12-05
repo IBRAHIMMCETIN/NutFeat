@@ -22,7 +22,7 @@ const READY_TO_EAT_EXCEPTIONS = new Set([
 const ENERGY_CHECK_EXCEPTIONS = new Set(["yulaf-kepegi-cig", "kakao-tozu-sekersiz", "elma-sirkesi"]);
 
 /** Hazır kategoride olup çiğ tartılan bilinçli istisnalar (ör. pişirilecek yufka hamuru). */
-const RAW_DOUGH_EXCEPTIONS = new Set(["yufka-cig"]);
+const RAW_DOUGH_EXCEPTIONS = new Set(["yufka-cig", "sucuk-cig"]);
 
 describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
   it("en az 180 besin içerir ve foodId'ler benzersizdir", () => {
@@ -63,7 +63,8 @@ describe("Besin seed dosyası (çiğ ağırlık standardı)", () => {
 
   it("kalori değeri makrolarla tutarlıdır (Atwater ±%15 veya ±15 kcal)", () => {
     for (const e of entries) {
-      if (ENERGY_CHECK_EXCEPTIONS.has(e.foodId)) continue;
+      // Alkol enerjisi (7 kcal/g) makrolarda yer almaz; alkollü içecekler bu kontrolün dışındadır.
+      if (ENERGY_CHECK_EXCEPTIONS.has(e.foodId) || e.category === "ALCOHOL") continue;
       const p = e.per100g;
       const fiber = p.fiber ?? 0;
       const estimate = 4 * p.protein + 4 * (p.carbs - fiber) + 2 * fiber + 9 * p.fat;

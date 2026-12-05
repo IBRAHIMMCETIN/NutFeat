@@ -359,33 +359,37 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                     return (
                       <div
                         key={item.key}
-                        className="flex flex-wrap items-center gap-3 rounded-xl border border-border-soft bg-bg-canvas/70 px-3.5 py-2.5"
+                        className="rounded-xl border border-hairline bg-ivory/70 px-3.5 py-2.5"
                       >
-                        <span className="min-w-[13rem] flex-1 truncate text-sm font-medium">
-                          {draftItemName(item)}
-                        </span>
-                        <FoodStateBadge food={item.food} />
-                        <AmountInput
-                          item={item}
-                          onChange={(patch) =>
-                            updateMeal(meal.key, {
-                              items: meal.items.map((i) => (i.key === item.key ? { ...i, ...patch } : i)),
-                            })
-                          }
-                        />
-                        <span className="num w-full text-right text-xs text-text-secondary md:w-auto">
-                          {formatMacroLine(it)}
-                        </span>
-                        <button
-                          type="button"
-                          className="rounded-full p-1 text-text-secondary hover:text-status-danger"
-                          aria-label="Besini kaldır"
-                          onClick={() =>
-                            updateMeal(meal.key, { items: meal.items.filter((i) => i.key !== item.key) })
-                          }
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
+                        {/* Tek satır: ad · rozet · miktar/birim · sil (×); makro satırı altta. */}
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="min-w-0 flex-1 truncate text-sm font-medium"
+                            title={draftItemName(item)}
+                          >
+                            {draftItemName(item)}
+                          </span>
+                          <FoodStateBadge food={item.food} />
+                          <AmountInput
+                            item={item}
+                            onChange={(patch) =>
+                              updateMeal(meal.key, {
+                                items: meal.items.map((i) => (i.key === item.key ? { ...i, ...patch } : i)),
+                              })
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="shrink-0 rounded-full p-1 text-text-secondary hover:text-status-danger"
+                            aria-label="Besini kaldır"
+                            onClick={() =>
+                              updateMeal(meal.key, { items: meal.items.filter((i) => i.key !== item.key) })
+                            }
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <p className="num mt-1 text-xs text-text-secondary">{formatMacroLine(it)}</p>
                       </div>
                     );
                   })}

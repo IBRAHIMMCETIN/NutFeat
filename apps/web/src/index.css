@@ -120,6 +120,14 @@
     border-color: var(--color-hairline);
   }
 
+  /* Kaydırılabilir alanlarda tarayıcı kaydırma çubuğunu gizle (içerik yine kaydırılabilir). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Şampanya-krem shimmer iskelet (#EFE8DC → #F8F4ED). */
   .skeleton {
     border-radius: 0.6rem;

@@ -186,36 +186,44 @@ export function ReviewCard({
             <DayBar label="Yağ" value={item.day.consumedFat} target={item.day.targetFat} />
           </div>
         )}
+      </div>
 
+      {/* Alt satır: geniş yatay yorum alanı (≈ %68) + aksiyon butonları (sağda). */}
+      <div className="md:col-span-3">
         {mode === "reviewed" && !editing ? (
-          <>
+          <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
             <div
-              className={`rounded-xl border px-3.5 py-3 text-sm ${flagged ? "border-status-danger/30 bg-status-danger/5" : "border-hairline bg-offwhite"}`}
+              className={`flex-1 rounded-xl border px-4 py-3 text-sm md:basis-[68%] ${flagged ? "border-status-danger/30 bg-status-danger/5" : "border-hairline bg-offwhite"}`}
             >
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                 Diyetisyen yorumu{reviewedAt ? ` · ${reviewedAt}` : ""}
               </p>
               <p className="text-text-primary">{item.dietitianComment ?? "Yorumsuz onaylandı."}</p>
             </div>
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              <MessageSquareText className="h-4 w-4" /> Yorumu Düzenle
-            </Button>
-          </>
+            <div className="flex md:basis-[32%] md:items-center">
+              <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
+                <MessageSquareText className="h-4 w-4" /> Yorumu Düzenle
+              </Button>
+            </div>
+          </div>
         ) : (
-          <>
-            <div className="flex items-start gap-2">
+          <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
+            <div className="relative md:basis-[68%]">
               <textarea
                 ref={textRef}
-                className="input min-h-20 flex-1 text-sm"
+                rows={3}
+                className="input no-scrollbar h-full min-h-24 resize-none pr-14 text-sm"
                 placeholder="Kısa ve motive edici bir yorum yazın… (Plana Uygun Değil için yönlendirici bir not önerilir)"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 aria-label={`${item.clientName} için yorum`}
               />
-              <EmojiPicker targetRef={textRef} value={comment} onChange={setComment} />
+              <div className="absolute bottom-2.5 right-2.5">
+                <EmojiPicker targetRef={textRef} value={comment} onChange={setComment} />
+              </div>
             </div>
             {mode === "pending" ? (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 md:basis-[32%] md:grid-cols-1">
                 <Button
                   variant="secondary"
                   loading={review.isPending && review.variables === "approve"}
@@ -245,13 +253,13 @@ export function ReviewCard({
                     }
                     review.mutate("flag");
                   }}
-                  className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 px-4 py-2.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 disabled:opacity-50"
+                  className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 px-4 py-2.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 disabled:opacity-50 md:col-span-1"
                 >
                   <AlertTriangle className="h-4 w-4" /> Plana Uygun Değil
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 md:basis-[32%] md:grid-cols-1">
                 <Button
                   loading={review.isPending && review.variables !== "flag"}
                   disabled={review.isPending}
@@ -265,16 +273,22 @@ export function ReviewCard({
                   onClick={() => review.mutate("flag")}
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-status-danger/40 bg-status-danger/5 px-3 py-2.5 text-sm font-medium text-status-danger transition hover:bg-status-danger/10 disabled:opacity-50"
                 >
-                  <AlertTriangle className="h-4 w-4" /> Uygun Değil
+                  <AlertTriangle className="h-4 w-4" /> Plana Uygun Değil
                 </button>
-                <Button variant="ghost" className="col-span-2" onClick={() => setEditing(false)}>
+                <Button
+                  variant="ghost"
+                  className="col-span-2 md:col-span-1"
+                  onClick={() => setEditing(false)}
+                >
                   Vazgeç
                 </Button>
               </div>
             )}
-          </>
+          </div>
         )}
-        <ErrorNote error={review.error} />
+        <div className="mt-2">
+          <ErrorNote error={review.error} />
+        </div>
       </div>
     </article>
   );

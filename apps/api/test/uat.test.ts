@@ -71,13 +71,13 @@ describe("Adet + boyut porsiyonları", () => {
       res.body as { meal: { items: { name: string; grams: number; kcal: number; portion?: unknown }[] } }
     ).meal.items;
     expect(items.map((i) => [i.name, i.grams])).toEqual([
-      ["2 Adet Yumurta (L · Çiğ)", 100],
+      ["2 Adet Yumurta (L · Çiğ)", 120],
       ["2 Dilim Tam Buğday Ekmeği (İnce)", 40],
       ["5 Adet Yeşil Zeytin", 20],
     ]);
     expect(items[0]).toMatchObject({
-      kcal: 143,
-      portion: { key: "L", count: 2, unit: "Adet", gramsPerUnit: 50 },
+      kcal: 172,
+      portion: { key: "L", count: 2, unit: "Adet", gramsPerUnit: 60 },
     });
   });
 
@@ -88,7 +88,7 @@ describe("Adet + boyut porsiyonları", () => {
       mealType: "BREAKFAST",
       items: [{ ...eggs, grams: 999 }],
     });
-    expect((res.body as { meal: { items: { grams: number }[] } }).meal.items[0]!.grams).toBe(100);
+    expect((res.body as { meal: { items: { grams: number }[] } }).meal.items[0]!.grams).toBe(120);
   });
 
   it("tanımsız porsiyon 400, ne gram ne porsiyon 400", async () => {
@@ -135,8 +135,8 @@ describe("Adet + boyut porsiyonları", () => {
     ).plan;
     expect(plan.meals[0]!.items[0]).toMatchObject({
       name: "2 Adet Yumurta (M · Çiğ)",
-      grams: 88,
-      macros: { kcal: 126 },
+      grams: 100,
+      macros: { kcal: 143 },
     });
     expect(plan.notes).toBe("Bol su için 💧, şekerli içeceklere dikkat ⚠️");
     expect(plan.meals[0]!.note).toBe("Yumurtayı haşlayın 🍳");
@@ -186,9 +186,9 @@ describe("Plana Uygun Değil (NEEDS_REVISION)", () => {
     });
     const summary = mem.getItem(`CLIENT#clientX#${DATE}`, "SUMMARY");
     expect(before).toBeUndefined();
-    expect(summary).toMatchObject({ consumedKcal: 143, consumedProtein: 12.6, version: 1 });
+    expect(summary).toMatchObject({ consumedKcal: 172, consumedProtein: 15.1, version: 1 });
     const day = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
-    expect(day.body).toMatchObject({ summary: { consumedKcal: 143 } });
+    expect(day.body).toMatchObject({ summary: { consumedKcal: 172 } });
   });
 
   it("İncelenenler arşivi onaylanan ve uyarılan öğünleri en yeni önce listeler", async () => {
