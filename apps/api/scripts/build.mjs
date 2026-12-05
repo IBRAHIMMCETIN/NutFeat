@@ -4,6 +4,7 @@ import { build } from "esbuild";
 const entryPoints = {
   api: "src/handlers/api.ts",
   "seed-foods": "src/scripts/seed-foods.ts",
+  "dev-server": "src/scripts/dev-server.ts",
 };
 
 await build({

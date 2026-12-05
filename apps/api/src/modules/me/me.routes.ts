@@ -1,6 +1,7 @@
-import { USER_ROLES, keys } from "@nutfeat/shared";
+import { KvkkConsentInputSchema, USER_ROLES, keys } from "@nutfeat/shared";
+import { readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
-import { json } from "../../shared/http/types.js";
+import { json, nowOf } from "../../shared/http/types.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
 
 const TENANT_PROFILE_FIELDS = [
@@ -43,5 +44,33 @@ export const meRoutes: Route[] = [
     }
 
     return json(200, { ...identity, profile: null });
+  }),
+
+  /**
+   * `POST /api/me/kvkk-consent` — danışanın Aydınlatma Metni ve sağlık verisi açık rıza onayı (sürüm numaralı).
+   * İlk onayda davetli (INVITED) danışan ACTIVE olur. Kayıt daima JWT'deki tenantId/clientId ile güncellenir.
+   */
+  protectedRoute("POST", "/api/me/kvkk-consent", ["CLIENT"], async ({ req, auth, deps, log }) => {
+    if (auth.role !== "CLIENT") throw new Error("unreachable");
+    const input = readJsonBody(req, KvkkConsentInputSchema);
+    const now = nowOf(deps).toISOString();
+    await deps.db.update({
+      Key: keys.clientProfile(auth.tenantId, auth.clientId),
+      UpdateExpression:
+        "SET kvkkAcceptedAt = :now, kvkkDisclosureVersion = :dv, kvkkExplicitConsentVersion = :ev, #status = :active, updatedAt = :now",
+      ConditionExpression: "attribute_exists(PK)",
+      ExpressionAttributeNames: { "#status": "status" },
+      ExpressionAttributeValues: {
+        ":now": now,
+        ":dv": input.disclosureVersion,
+        ":ev": input.explicitConsentVersion,
+        ":active": "ACTIVE",
+      },
+    });
+    log.info("kvkk_consent_recorded", {
+      clientId: auth.clientId,
+      disclosureVersion: input.disclosureVersion,
+    });
+    return json(200, { kvkkAcceptedAt: now });
   }),
 ];

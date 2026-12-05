@@ -225,6 +225,7 @@ export class MemoryDynamo {
         ? { GSI1PK: last.GSI1PK, GSI1SK: last.GSI1SK, PK: last.PK, SK: last.SK }
         : { PK: last.PK, SK: last.SK }
       : undefined;
+    if (input.Select === "COUNT") return { Count: page.length, LastEvaluatedKey: lastKey };
     return { Items: page.map(clone), LastEvaluatedKey: lastKey };
   }
 

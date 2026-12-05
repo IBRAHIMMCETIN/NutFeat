@@ -105,15 +105,42 @@ export class Db {
     await this.client.send(new TransactWriteCommand({ TransactItems }));
   }
 
-  async query<T = Item>(options: QueryOptions): Promise<Page<T>> {
-    if (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_PAGE_SIZE) {
-      throw new RangeError(`Sorgu limiti 1–${MAX_PAGE_SIZE} arasında olmalı`);
+  /**
+   * Bir bölümdeki kayıt sayısı (`Select: COUNT`, öğe verisi okunmaz). Sayfa sayfa ilerler ve
+   * `maxPages` ile sınırlıdır; sınır aşılırsa `capped: true` döner (KPI sayaçları için).
+   */
+  async count(
+    options: Omit<QueryOptions, "limit" | "cursor" | "scanForward">,
+    maxPages = 20,
+  ): Promise<{ count: number; capped: boolean }> {
+    const { condition, names, values } = this.keyCondition(options);
+    let total = 0;
+    let startKey: Record<string, unknown> | undefined;
+    for (let page = 0; page < maxPages; page++) {
+      const res = await this.client.send(
+        new QueryCommand({
+          TableName: this.tableName,
+          IndexName: options.index,
+          KeyConditionExpression: condition,
+          ExpressionAttributeNames: names,
+          ExpressionAttributeValues: values,
+          Select: "COUNT",
+          Limit: 1000,
+          ExclusiveStartKey: startKey,
+        }),
+      );
+      total += res.Count ?? 0;
+      startKey = res.LastEvaluatedKey;
+      if (!startKey) return { count: total, capped: false };
     }
+    return { count: total, capped: true };
+  }
+
+  private keyCondition(options: Pick<QueryOptions, "index" | "partition" | "sortKey">) {
     const attrs = options.index ? KEY_ATTRS[options.index] : KEY_ATTRS.table;
     const names: Record<string, string> = { "#pk": attrs.pk };
     const values: Record<string, unknown> = { ":pk": options.partition };
     let condition = "#pk = :pk";
-
     if (options.sortKey) {
       names["#sk"] = attrs.sk;
       if ("beginsWith" in options.sortKey) {
@@ -128,7 +155,14 @@ export class Db {
         values[":sk"] = options.sortKey.equals;
       }
     }
+    return { attrs, condition, names, values };
+  }
 
+  async query<T = Item>(options: QueryOptions): Promise<Page<T>> {
+    if (!Number.isInteger(options.limit) || options.limit < 1 || options.limit > MAX_PAGE_SIZE) {
+      throw new RangeError(`Sorgu limiti 1–${MAX_PAGE_SIZE} arasında olmalı`);
+    }
+    const { attrs, condition, names, values } = this.keyCondition(options);
     const exclusiveStartKey: DynamoKey | undefined = options.cursor
       ? decodeCursor(options.cursor, { attr: attrs.pk, value: options.partition })
       : undefined;

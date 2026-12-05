@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "seed:foods": "node scripts/build.mjs && node dist/seed-foods/index.mjs",
-    "catalog:foods": "node scripts/food-catalog.mjs"
+    "catalog:foods": "node scripts/food-catalog.mjs",
+    "dev": "node scripts/build.mjs && node dist/dev-server/index.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1184.0",
