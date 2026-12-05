@@ -1,0 +1,3538 @@
+[
+  {
+    "foodId": "dana-kiyma-20-yagli-cig",
+    "name": "Dana Kıyma (%20 Yağlı)",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Kıyma (%20 Yağlı) (Çiğ)",
+    "per100g": {
+      "kcal": 254,
+      "protein": 17.2,
+      "carbs": 0,
+      "fat": 20,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dana-kiyma-10-yagli-cig",
+    "name": "Dana Kıyma (%10 Yağlı)",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Kıyma (%10 Yağlı) (Çiğ)",
+    "per100g": {
+      "kcal": 176,
+      "protein": 20,
+      "carbs": 0,
+      "fat": 10,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dana-kusbasi-yagsiz-cig",
+    "name": "Dana Kuşbaşı (Yağsız)",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Kuşbaşı (Yağsız) (Çiğ)",
+    "per100g": {
+      "kcal": 136,
+      "protein": 21.9,
+      "carbs": 0,
+      "fat": 4.8,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dana-bonfile-cig",
+    "name": "Dana Bonfile",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Bonfile (Çiğ)",
+    "per100g": {
+      "kcal": 143,
+      "protein": 21.6,
+      "carbs": 0,
+      "fat": 5.7,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dana-antrikot-cig",
+    "name": "Dana Antrikot",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Antrikot (Çiğ)",
+    "per100g": {
+      "kcal": 199,
+      "protein": 19.6,
+      "carbs": 0,
+      "fat": 13,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dana-ciger-cig",
+    "name": "Dana Ciğer",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dana Ciğer (Çiğ)",
+    "per100g": {
+      "kcal": 135,
+      "protein": 20.4,
+      "carbs": 3.9,
+      "fat": 3.6,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuzu-but-cig",
+    "name": "Kuzu But",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuzu But (Çiğ)",
+    "per100g": {
+      "kcal": 162,
+      "protein": 20.6,
+      "carbs": 0,
+      "fat": 8.4,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuzu-pirzola-cig",
+    "name": "Kuzu Pirzola",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuzu Pirzola (Çiğ)",
+    "per100g": {
+      "kcal": 282,
+      "protein": 16.4,
+      "carbs": 0,
+      "fat": 23.4,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuzu-kiyma-cig",
+    "name": "Kuzu Kıyma",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuzu Kıyma (Çiğ)",
+    "per100g": {
+      "kcal": 282,
+      "protein": 16.6,
+      "carbs": 0,
+      "fat": 23.4,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "sucuk-cig",
+    "name": "Sucuk",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Sucuk (Çiğ)",
+    "per100g": {
+      "kcal": 400,
+      "protein": 18,
+      "carbs": 2,
+      "fat": 35,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "pastirma",
+    "name": "Pastırma",
+    "category": "RED_MEAT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Pastırma",
+    "per100g": {
+      "kcal": 250,
+      "protein": 30,
+      "carbs": 1,
+      "fat": 14,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tavuk-gogsu-derisiz-cig",
+    "name": "Tavuk Göğsü (Derisiz)",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Göğsü (Derisiz) (Çiğ)",
+    "per100g": {
+      "kcal": 120,
+      "protein": 22.5,
+      "carbs": 0,
+      "fat": 2.6,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-bonfile-cig",
+    "name": "Tavuk Bonfile",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Bonfile (Çiğ)",
+    "per100g": {
+      "kcal": 114,
+      "protein": 23,
+      "carbs": 0,
+      "fat": 1.5,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-but-derisiz-cig",
+    "name": "Tavuk But (Derisiz)",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk But (Derisiz) (Çiğ)",
+    "per100g": {
+      "kcal": 121,
+      "protein": 19.7,
+      "carbs": 0,
+      "fat": 4.1,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-baget-derili-cig",
+    "name": "Tavuk Baget (Derili)",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Baget (Derili) (Çiğ)",
+    "per100g": {
+      "kcal": 161,
+      "protein": 18.1,
+      "carbs": 0,
+      "fat": 9.2,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-kanat-derili-cig",
+    "name": "Tavuk Kanat (Derili)",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Kanat (Derili) (Çiğ)",
+    "per100g": {
+      "kcal": 191,
+      "protein": 17.5,
+      "carbs": 0,
+      "fat": 12.9,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-kiyma-cig",
+    "name": "Tavuk Kıyma",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Kıyma (Çiğ)",
+    "per100g": {
+      "kcal": 143,
+      "protein": 17.4,
+      "carbs": 0,
+      "fat": 8.1,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tavuk-cigeri-cig",
+    "name": "Tavuk Ciğeri",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tavuk Ciğeri (Çiğ)",
+    "per100g": {
+      "kcal": 119,
+      "protein": 16.9,
+      "carbs": 0.7,
+      "fat": 4.8,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hindi-gogsu-derisiz-cig",
+    "name": "Hindi Göğsü (Derisiz)",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Hindi Göğsü (Derisiz) (Çiğ)",
+    "per100g": {
+      "kcal": 114,
+      "protein": 23.7,
+      "carbs": 0,
+      "fat": 1.5,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hindi-kiyma-cig",
+    "name": "Hindi Kıyma",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Hindi Kıyma (Çiğ)",
+    "per100g": {
+      "kcal": 148,
+      "protein": 19.7,
+      "carbs": 0,
+      "fat": 8.3,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hindi-fume",
+    "name": "Hindi Füme",
+    "category": "POULTRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hindi Füme",
+    "per100g": {
+      "kcal": 104,
+      "protein": 17,
+      "carbs": 3,
+      "fat": 2.5,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "somon-atlantik-cig",
+    "name": "Somon (Atlantik)",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Somon (Atlantik) (Çiğ)",
+    "per100g": {
+      "kcal": 208,
+      "protein": 20.4,
+      "carbs": 0,
+      "fat": 13.4,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "levrek-cig",
+    "name": "Levrek",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Levrek (Çiğ)",
+    "per100g": {
+      "kcal": 97,
+      "protein": 18.4,
+      "carbs": 0,
+      "fat": 2,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "cupra-cig",
+    "name": "Çupra",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Çupra (Çiğ)",
+    "per100g": {
+      "kcal": 96,
+      "protein": 19.8,
+      "carbs": 0,
+      "fat": 1.9,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "hamsi-cig",
+    "name": "Hamsi",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Hamsi (Çiğ)",
+    "per100g": {
+      "kcal": 131,
+      "protein": 20.4,
+      "carbs": 0,
+      "fat": 4.8,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "uskumru-cig",
+    "name": "Uskumru",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Uskumru (Çiğ)",
+    "per100g": {
+      "kcal": 205,
+      "protein": 18.6,
+      "carbs": 0,
+      "fat": 13.9,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "alabalik-cig",
+    "name": "Alabalık",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Alabalık (Çiğ)",
+    "per100g": {
+      "kcal": 141,
+      "protein": 19.9,
+      "carbs": 0,
+      "fat": 6.2,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ton-baligi-taze-cig",
+    "name": "Ton Balığı (Taze)",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Ton Balığı (Taze) (Çiğ)",
+    "per100g": {
+      "kcal": 144,
+      "protein": 23.3,
+      "carbs": 0,
+      "fat": 4.9,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mezgit-cig",
+    "name": "Mezgit",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Mezgit (Çiğ)",
+    "per100g": {
+      "kcal": 90,
+      "protein": 18.3,
+      "carbs": 0,
+      "fat": 1.3,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "lufer-cig",
+    "name": "Lüfer",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Lüfer (Çiğ)",
+    "per100g": {
+      "kcal": 124,
+      "protein": 20,
+      "carbs": 0,
+      "fat": 4.2,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "sardalya-taze-cig",
+    "name": "Sardalya (Taze)",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Sardalya (Taze) (Çiğ)",
+    "per100g": {
+      "kcal": 135,
+      "protein": 20,
+      "carbs": 0,
+      "fat": 5.5,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "dil-baligi-cig",
+    "name": "Dil Balığı",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dil Balığı (Çiğ)",
+    "per100g": {
+      "kcal": 70,
+      "protein": 12.4,
+      "carbs": 0,
+      "fat": 1.9,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "karides-cig",
+    "name": "Karides",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Karides (Çiğ)",
+    "per100g": {
+      "kcal": 85,
+      "protein": 20.1,
+      "carbs": 0,
+      "fat": 0.5,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kalamar-cig",
+    "name": "Kalamar",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kalamar (Çiğ)",
+    "per100g": {
+      "kcal": 92,
+      "protein": 15.6,
+      "carbs": 3.1,
+      "fat": 1.4,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "midye-cig",
+    "name": "Midye",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Midye (Çiğ)",
+    "per100g": {
+      "kcal": 86,
+      "protein": 11.9,
+      "carbs": 3.7,
+      "fat": 2.2,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ton-baligi-konservesi-suda-suzulmus",
+    "name": "Ton Balığı Konservesi (Suda, Süzülmüş)",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ton Balığı Konservesi (Suda, Süzülmüş)",
+    "per100g": {
+      "kcal": 116,
+      "protein": 25.5,
+      "carbs": 0,
+      "fat": 0.8,
+      "fiber": 0
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ton-baligi-konservesi-yagli-suzulmus",
+    "name": "Ton Balığı Konservesi (Yağlı, Süzülmüş)",
+    "category": "FISH_SEAFOOD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ton Balığı Konservesi (Yağlı, Süzülmüş)",
+    "per100g": {
+      "kcal": 198,
+      "protein": 29.1,
+      "carbs": 0,
+      "fat": 8.2,
+      "fiber": 0
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yumurta-butun-cig",
+    "name": "Yumurta (Bütün)",
+    "category": "EGG",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yumurta (Bütün) (Çiğ)",
+    "per100g": {
+      "kcal": 143,
+      "protein": 12.6,
+      "carbs": 0.7,
+      "fat": 9.5,
+      "fiber": 0
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yumurta-aki-cig",
+    "name": "Yumurta Akı",
+    "category": "EGG",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yumurta Akı (Çiğ)",
+    "per100g": {
+      "kcal": 52,
+      "protein": 10.9,
+      "carbs": 0.7,
+      "fat": 0.2,
+      "fiber": 0
+    },
+    "defaultServingG": 33,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yumurta-sarisi-cig",
+    "name": "Yumurta Sarısı",
+    "category": "EGG",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yumurta Sarısı (Çiğ)",
+    "per100g": {
+      "kcal": 322,
+      "protein": 15.9,
+      "carbs": 3.6,
+      "fat": 26.5,
+      "fiber": 0
+    },
+    "defaultServingG": 17,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kirmizi-mercimek-cig",
+    "name": "Kırmızı Mercimek",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kırmızı Mercimek (Çiğ)",
+    "per100g": {
+      "kcal": 358,
+      "protein": 24,
+      "carbs": 63,
+      "fat": 2.2,
+      "fiber": 10.8
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yesil-mercimek-cig",
+    "name": "Yeşil Mercimek",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yeşil Mercimek (Çiğ)",
+    "per100g": {
+      "kcal": 352,
+      "protein": 24.6,
+      "carbs": 63.4,
+      "fat": 1.1,
+      "fiber": 10.7
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "nohut-cig",
+    "name": "Nohut",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Nohut (Çiğ)",
+    "per100g": {
+      "kcal": 378,
+      "protein": 20.5,
+      "carbs": 62.9,
+      "fat": 6,
+      "fiber": 12.2
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-fasulye-cig",
+    "name": "Kuru Fasulye",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuru Fasulye (Çiğ)",
+    "per100g": {
+      "kcal": 333,
+      "protein": 23.6,
+      "carbs": 60.3,
+      "fat": 0.8,
+      "fiber": 15.2
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "barbunya-kuru-cig",
+    "name": "Barbunya (Kuru)",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Barbunya (Kuru) (Çiğ)",
+    "per100g": {
+      "kcal": 335,
+      "protein": 23,
+      "carbs": 60,
+      "fat": 1.2,
+      "fiber": 24.7
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "borulce-kuru-cig",
+    "name": "Börülce (Kuru)",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Börülce (Kuru) (Çiğ)",
+    "per100g": {
+      "kcal": 336,
+      "protein": 23.5,
+      "carbs": 60,
+      "fat": 1.3,
+      "fiber": 10.6
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bakla-kuru-cig",
+    "name": "Bakla (Kuru)",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Bakla (Kuru) (Çiğ)",
+    "per100g": {
+      "kcal": 341,
+      "protein": 26.1,
+      "carbs": 58.3,
+      "fat": 1.5,
+      "fiber": 25
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-bezelye-cig",
+    "name": "Kuru Bezelye",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuru Bezelye (Çiğ)",
+    "per100g": {
+      "kcal": 341,
+      "protein": 24.6,
+      "carbs": 60.4,
+      "fat": 1.2,
+      "fiber": 25.5
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mas-fasulyesi-cig",
+    "name": "Maş Fasulyesi",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Maş Fasulyesi (Çiğ)",
+    "per100g": {
+      "kcal": 347,
+      "protein": 23.9,
+      "carbs": 62.6,
+      "fat": 1.2,
+      "fiber": 16.3
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "soya-fasulyesi-cig",
+    "name": "Soya Fasulyesi",
+    "category": "LEGUME",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Soya Fasulyesi (Çiğ)",
+    "per100g": {
+      "kcal": 446,
+      "protein": 36.5,
+      "carbs": 30.2,
+      "fat": 19.9,
+      "fiber": 9.3
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pirinc-baldo-cig",
+    "name": "Pirinç (Baldo)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Pirinç (Baldo) (Çiğ)",
+    "per100g": {
+      "kcal": 360,
+      "protein": 6.6,
+      "carbs": 79.3,
+      "fat": 0.6,
+      "fiber": 1
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "basmati-pirinc-cig",
+    "name": "Basmati Pirinç",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Basmati Pirinç (Çiğ)",
+    "per100g": {
+      "kcal": 349,
+      "protein": 8.1,
+      "carbs": 77.1,
+      "fat": 0.6,
+      "fiber": 1.3
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "esmer-pirinc-cig",
+    "name": "Esmer Pirinç",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Esmer Pirinç (Çiğ)",
+    "per100g": {
+      "kcal": 367,
+      "protein": 7.5,
+      "carbs": 76.2,
+      "fat": 3.2,
+      "fiber": 3.4
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bulgur-pilavlik-cig",
+    "name": "Bulgur (Pilavlık)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Bulgur (Pilavlık) (Çiğ)",
+    "per100g": {
+      "kcal": 342,
+      "protein": 12.3,
+      "carbs": 75.9,
+      "fat": 1.3,
+      "fiber": 12.5
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bulgur-koftelik-cig",
+    "name": "Bulgur (Köftelik)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Bulgur (Köftelik) (Çiğ)",
+    "per100g": {
+      "kcal": 342,
+      "protein": 12.3,
+      "carbs": 75.9,
+      "fat": 1.3,
+      "fiber": 12.5
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yulaf-ezmesi-cig",
+    "name": "Yulaf Ezmesi",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yulaf Ezmesi (Çiğ)",
+    "per100g": {
+      "kcal": 389,
+      "protein": 16.9,
+      "carbs": 66.3,
+      "fat": 6.9,
+      "fiber": 10.6
+    },
+    "defaultServingG": 40,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yulaf-kepegi-cig",
+    "name": "Yulaf Kepeği",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yulaf Kepeği (Çiğ)",
+    "per100g": {
+      "kcal": 246,
+      "protein": 17.3,
+      "carbs": 66.2,
+      "fat": 7,
+      "fiber": 15.4
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "makarna-durum-bugdayi-cig",
+    "name": "Makarna (Durum Buğdayı)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Makarna (Durum Buğdayı) (Çiğ)",
+    "per100g": {
+      "kcal": 371,
+      "protein": 13,
+      "carbs": 74.7,
+      "fat": 1.5,
+      "fiber": 3.2
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tam-bugday-makarna-cig",
+    "name": "Tam Buğday Makarna",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tam Buğday Makarna (Çiğ)",
+    "per100g": {
+      "kcal": 352,
+      "protein": 13.9,
+      "carbs": 75,
+      "fat": 2.5,
+      "fiber": 9.2
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "eriste-cig",
+    "name": "Erişte",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Erişte (Çiğ)",
+    "per100g": {
+      "kcal": 384,
+      "protein": 14.2,
+      "carbs": 71.3,
+      "fat": 4.4,
+      "fiber": 3.3
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "sehriye-arpa-tel-cig",
+    "name": "Şehriye (Arpa/Tel)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Şehriye (Arpa/Tel) (Çiğ)",
+    "per100g": {
+      "kcal": 371,
+      "protein": 13,
+      "carbs": 74.7,
+      "fat": 1.5,
+      "fiber": 3.2
+    },
+    "defaultServingG": 40,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kinoa-cig",
+    "name": "Kinoa",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kinoa (Çiğ)",
+    "per100g": {
+      "kcal": 368,
+      "protein": 14.1,
+      "carbs": 64.2,
+      "fat": 6.1,
+      "fiber": 7
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "karabugday-cig",
+    "name": "Karabuğday",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Karabuğday (Çiğ)",
+    "per100g": {
+      "kcal": 343,
+      "protein": 13.3,
+      "carbs": 71.5,
+      "fat": 3.4,
+      "fiber": 10
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuskus-cig",
+    "name": "Kuskus",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuskus (Çiğ)",
+    "per100g": {
+      "kcal": 376,
+      "protein": 12.8,
+      "carbs": 77.4,
+      "fat": 0.6,
+      "fiber": 5
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "firik-cig",
+    "name": "Firik",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Firik (Çiğ)",
+    "per100g": {
+      "kcal": 352,
+      "protein": 12.5,
+      "carbs": 72,
+      "fat": 2.7,
+      "fiber": 12
+    },
+    "defaultServingG": 60,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "arpa-kabuklu-cig",
+    "name": "Arpa (Kabuklu)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Arpa (Kabuklu) (Çiğ)",
+    "per100g": {
+      "kcal": 354,
+      "protein": 12.5,
+      "carbs": 73.5,
+      "fat": 2.3,
+      "fiber": 17.3
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "irmik-cig",
+    "name": "İrmik",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "İrmik (Çiğ)",
+    "per100g": {
+      "kcal": 360,
+      "protein": 12.7,
+      "carbs": 72.8,
+      "fat": 1.1,
+      "fiber": 3.9
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bugday-unu-beyaz-cig",
+    "name": "Buğday Unu (Beyaz)",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Buğday Unu (Beyaz) (Çiğ)",
+    "per100g": {
+      "kcal": 364,
+      "protein": 10.3,
+      "carbs": 76.3,
+      "fat": 1,
+      "fiber": 2.7
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tam-bugday-unu-cig",
+    "name": "Tam Buğday Unu",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tam Buğday Unu (Çiğ)",
+    "per100g": {
+      "kcal": 340,
+      "protein": 13.2,
+      "carbs": 72,
+      "fat": 2.5,
+      "fiber": 10.7
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "misir-unu-cig",
+    "name": "Mısır Unu",
+    "category": "GRAIN",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Mısır Unu (Çiğ)",
+    "per100g": {
+      "kcal": 361,
+      "protein": 6.9,
+      "carbs": 76.9,
+      "fat": 3.9,
+      "fiber": 7.3
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "domates-cig",
+    "name": "Domates",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Domates (Çiğ)",
+    "per100g": {
+      "kcal": 18,
+      "protein": 0.9,
+      "carbs": 3.9,
+      "fat": 0.2,
+      "fiber": 1.2
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "salatalik-cig",
+    "name": "Salatalık",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Salatalık (Çiğ)",
+    "per100g": {
+      "kcal": 15,
+      "protein": 0.7,
+      "carbs": 3.6,
+      "fat": 0.1,
+      "fiber": 0.5
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yesil-biber-sivri-cig",
+    "name": "Yeşil Biber (Sivri)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Yeşil Biber (Sivri) (Çiğ)",
+    "per100g": {
+      "kcal": 20,
+      "protein": 0.9,
+      "carbs": 4.6,
+      "fat": 0.2,
+      "fiber": 1.7
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kirmizi-biber-kapya-cig",
+    "name": "Kırmızı Biber (Kapya)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kırmızı Biber (Kapya) (Çiğ)",
+    "per100g": {
+      "kcal": 31,
+      "protein": 1,
+      "carbs": 6,
+      "fat": 0.3,
+      "fiber": 2.1
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "patlican-cig",
+    "name": "Patlıcan",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Patlıcan (Çiğ)",
+    "per100g": {
+      "kcal": 25,
+      "protein": 1,
+      "carbs": 5.9,
+      "fat": 0.2,
+      "fiber": 3
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kabak-cig",
+    "name": "Kabak",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kabak (Çiğ)",
+    "per100g": {
+      "kcal": 17,
+      "protein": 1.2,
+      "carbs": 3.1,
+      "fat": 0.3,
+      "fiber": 1
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "havuc-cig",
+    "name": "Havuç",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Havuç (Çiğ)",
+    "per100g": {
+      "kcal": 41,
+      "protein": 0.9,
+      "carbs": 9.6,
+      "fat": 0.2,
+      "fiber": 2.8
+    },
+    "defaultServingG": 80,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "patates-cig",
+    "name": "Patates",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Patates (Çiğ)",
+    "per100g": {
+      "kcal": 77,
+      "protein": 2,
+      "carbs": 17.5,
+      "fat": 0.1,
+      "fiber": 2.2
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tatli-patates-cig",
+    "name": "Tatlı Patates",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Tatlı Patates (Çiğ)",
+    "per100g": {
+      "kcal": 86,
+      "protein": 1.6,
+      "carbs": 20.1,
+      "fat": 0.1,
+      "fiber": 3
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-sogan-cig",
+    "name": "Kuru Soğan",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuru Soğan (Çiğ)",
+    "per100g": {
+      "kcal": 40,
+      "protein": 1.1,
+      "carbs": 9.3,
+      "fat": 0.1,
+      "fiber": 1.7
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-sogan-cig",
+    "name": "Taze Soğan",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Soğan (Çiğ)",
+    "per100g": {
+      "kcal": 32,
+      "protein": 1.8,
+      "carbs": 7.3,
+      "fat": 0.2,
+      "fiber": 2.6
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "sarimsak-cig",
+    "name": "Sarımsak",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Sarımsak (Çiğ)",
+    "per100g": {
+      "kcal": 149,
+      "protein": 6.4,
+      "carbs": 33.1,
+      "fat": 0.5,
+      "fiber": 2.1
+    },
+    "defaultServingG": 5,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ispanak-cig",
+    "name": "Ispanak",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Ispanak (Çiğ)",
+    "per100g": {
+      "kcal": 23,
+      "protein": 2.9,
+      "carbs": 3.6,
+      "fat": 0.4,
+      "fiber": 2.2
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pazi-cig",
+    "name": "Pazı",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Pazı (Çiğ)",
+    "per100g": {
+      "kcal": 19,
+      "protein": 1.8,
+      "carbs": 3.7,
+      "fat": 0.2,
+      "fiber": 1.6
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kara-lahana-cig",
+    "name": "Kara Lahana",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kara Lahana (Çiğ)",
+    "per100g": {
+      "kcal": 49,
+      "protein": 4.3,
+      "carbs": 8.8,
+      "fat": 0.9,
+      "fiber": 3.6
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "marul-cig",
+    "name": "Marul",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Marul (Çiğ)",
+    "per100g": {
+      "kcal": 15,
+      "protein": 1.4,
+      "carbs": 2.9,
+      "fat": 0.2,
+      "fiber": 1.3
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "gobek-marul-aysberg-cig",
+    "name": "Göbek Marul (Aysberg)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Göbek Marul (Aysberg) (Çiğ)",
+    "per100g": {
+      "kcal": 14,
+      "protein": 0.9,
+      "carbs": 3,
+      "fat": 0.1,
+      "fiber": 1.2
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "roka-cig",
+    "name": "Roka",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Roka (Çiğ)",
+    "per100g": {
+      "kcal": 25,
+      "protein": 2.6,
+      "carbs": 3.7,
+      "fat": 0.7,
+      "fiber": 1.6
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "maydanoz-cig",
+    "name": "Maydanoz",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Maydanoz (Çiğ)",
+    "per100g": {
+      "kcal": 36,
+      "protein": 3,
+      "carbs": 6.3,
+      "fat": 0.8,
+      "fiber": 3.3
+    },
+    "defaultServingG": 20,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dereotu-cig",
+    "name": "Dereotu",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Dereotu (Çiğ)",
+    "per100g": {
+      "kcal": 43,
+      "protein": 3.5,
+      "carbs": 7,
+      "fat": 1.1,
+      "fiber": 2.1
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-nane-cig",
+    "name": "Taze Nane",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Nane (Çiğ)",
+    "per100g": {
+      "kcal": 70,
+      "protein": 3.8,
+      "carbs": 14.9,
+      "fat": 0.9,
+      "fiber": 8
+    },
+    "defaultServingG": 5,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "semizotu-cig",
+    "name": "Semizotu",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Semizotu (Çiğ)",
+    "per100g": {
+      "kcal": 20,
+      "protein": 2,
+      "carbs": 3.4,
+      "fat": 0.4,
+      "fiber": 0
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "brokoli-cig",
+    "name": "Brokoli",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Brokoli (Çiğ)",
+    "per100g": {
+      "kcal": 34,
+      "protein": 2.8,
+      "carbs": 6.6,
+      "fat": 0.4,
+      "fiber": 2.6
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "karnabahar-cig",
+    "name": "Karnabahar",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Karnabahar (Çiğ)",
+    "per100g": {
+      "kcal": 25,
+      "protein": 1.9,
+      "carbs": 5,
+      "fat": 0.3,
+      "fiber": 2
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "beyaz-lahana-cig",
+    "name": "Beyaz Lahana",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Beyaz Lahana (Çiğ)",
+    "per100g": {
+      "kcal": 25,
+      "protein": 1.3,
+      "carbs": 5.8,
+      "fat": 0.1,
+      "fiber": 2.5
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kirmizi-lahana-cig",
+    "name": "Kırmızı Lahana",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kırmızı Lahana (Çiğ)",
+    "per100g": {
+      "kcal": 31,
+      "protein": 1.4,
+      "carbs": 7.4,
+      "fat": 0.2,
+      "fiber": 2.1
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bruksel-lahanasi-cig",
+    "name": "Brüksel Lahanası",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Brüksel Lahanası (Çiğ)",
+    "per100g": {
+      "kcal": 43,
+      "protein": 3.4,
+      "carbs": 9,
+      "fat": 0.3,
+      "fiber": 3.8
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-fasulye-cig",
+    "name": "Taze Fasulye",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Fasulye (Çiğ)",
+    "per100g": {
+      "kcal": 31,
+      "protein": 1.8,
+      "carbs": 7,
+      "fat": 0.2,
+      "fiber": 2.7
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bamya-cig",
+    "name": "Bamya",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Bamya (Çiğ)",
+    "per100g": {
+      "kcal": 33,
+      "protein": 1.9,
+      "carbs": 7.5,
+      "fat": 0.2,
+      "fiber": 3.2
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pirasa-cig",
+    "name": "Pırasa",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Pırasa (Çiğ)",
+    "per100g": {
+      "kcal": 61,
+      "protein": 1.5,
+      "carbs": 14.2,
+      "fat": 0.3,
+      "fiber": 1.8
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kereviz-kok-cig",
+    "name": "Kereviz (Kök)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kereviz (Kök) (Çiğ)",
+    "per100g": {
+      "kcal": 42,
+      "protein": 1.5,
+      "carbs": 9.2,
+      "fat": 0.3,
+      "fiber": 1.8
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kereviz-sapi-cig",
+    "name": "Kereviz Sapı",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kereviz Sapı (Çiğ)",
+    "per100g": {
+      "kcal": 16,
+      "protein": 0.7,
+      "carbs": 3,
+      "fat": 0.2,
+      "fiber": 1.6
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "enginar-cig",
+    "name": "Enginar",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Enginar (Çiğ)",
+    "per100g": {
+      "kcal": 47,
+      "protein": 3.3,
+      "carbs": 10.5,
+      "fat": 0.2,
+      "fiber": 5.4
+    },
+    "defaultServingG": 120,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mantar-kultur-cig",
+    "name": "Mantar (Kültür)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Mantar (Kültür) (Çiğ)",
+    "per100g": {
+      "kcal": 22,
+      "protein": 3.1,
+      "carbs": 3.3,
+      "fat": 0.3,
+      "fiber": 1
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pancar-cig",
+    "name": "Pancar",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Pancar (Çiğ)",
+    "per100g": {
+      "kcal": 43,
+      "protein": 1.6,
+      "carbs": 9.6,
+      "fat": 0.2,
+      "fiber": 2.8
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kirmizi-turp-cig",
+    "name": "Kırmızı Turp",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kırmızı Turp (Çiğ)",
+    "per100g": {
+      "kcal": 16,
+      "protein": 0.7,
+      "carbs": 3.4,
+      "fat": 0.1,
+      "fiber": 1.6
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "salgam-cig",
+    "name": "Şalgam",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Şalgam (Çiğ)",
+    "per100g": {
+      "kcal": 28,
+      "protein": 0.9,
+      "carbs": 6.4,
+      "fat": 0.1,
+      "fiber": 1.8
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuskonmaz-cig",
+    "name": "Kuşkonmaz",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Kuşkonmaz (Çiğ)",
+    "per100g": {
+      "kcal": 20,
+      "protein": 2.2,
+      "carbs": 3.9,
+      "fat": 0.1,
+      "fiber": 2.1
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-bezelye-cig",
+    "name": "Taze Bezelye",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Bezelye (Çiğ)",
+    "per100g": {
+      "kcal": 81,
+      "protein": 5.4,
+      "carbs": 14.5,
+      "fat": 0.4,
+      "fiber": 5.7
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-bakla-cig",
+    "name": "Taze Bakla",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Bakla (Çiğ)",
+    "per100g": {
+      "kcal": 88,
+      "protein": 7.9,
+      "carbs": 17.6,
+      "fat": 0.7,
+      "fiber": 7.5
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "misir-taze-kocan-cig",
+    "name": "Mısır (Taze Koçan)",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Mısır (Taze Koçan) (Çiğ)",
+    "per100g": {
+      "kcal": 86,
+      "protein": 3.3,
+      "carbs": 18.7,
+      "fat": 1.4,
+      "fiber": 2
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "elma",
+    "name": "Elma",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Elma",
+    "per100g": {
+      "kcal": 52,
+      "protein": 0.3,
+      "carbs": 13.8,
+      "fat": 0.2,
+      "fiber": 2.4
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "armut",
+    "name": "Armut",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Armut",
+    "per100g": {
+      "kcal": 57,
+      "protein": 0.4,
+      "carbs": 15.2,
+      "fat": 0.1,
+      "fiber": 3.1
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "muz",
+    "name": "Muz",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Muz",
+    "per100g": {
+      "kcal": 89,
+      "protein": 1.1,
+      "carbs": 22.8,
+      "fat": 0.3,
+      "fiber": 2.6
+    },
+    "defaultServingG": 120,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "portakal",
+    "name": "Portakal",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Portakal",
+    "per100g": {
+      "kcal": 47,
+      "protein": 0.9,
+      "carbs": 11.8,
+      "fat": 0.1,
+      "fiber": 2.4
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mandalina",
+    "name": "Mandalina",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Mandalina",
+    "per100g": {
+      "kcal": 53,
+      "protein": 0.8,
+      "carbs": 13.3,
+      "fat": 0.3,
+      "fiber": 1.8
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "greyfurt",
+    "name": "Greyfurt",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Greyfurt",
+    "per100g": {
+      "kcal": 42,
+      "protein": 0.8,
+      "carbs": 10.7,
+      "fat": 0.1,
+      "fiber": 1.6
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "limon",
+    "name": "Limon",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Limon",
+    "per100g": {
+      "kcal": 29,
+      "protein": 1.1,
+      "carbs": 9.3,
+      "fat": 0.3,
+      "fiber": 2.8
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "cilek",
+    "name": "Çilek",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çilek",
+    "per100g": {
+      "kcal": 32,
+      "protein": 0.7,
+      "carbs": 7.7,
+      "fat": 0.3,
+      "fiber": 2
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kiraz",
+    "name": "Kiraz",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kiraz",
+    "per100g": {
+      "kcal": 63,
+      "protein": 1.1,
+      "carbs": 16,
+      "fat": 0.2,
+      "fiber": 2.1
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "visne",
+    "name": "Vişne",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Vişne",
+    "per100g": {
+      "kcal": 50,
+      "protein": 1,
+      "carbs": 12.2,
+      "fat": 0.3,
+      "fiber": 1.6
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "uzum",
+    "name": "Üzüm",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Üzüm",
+    "per100g": {
+      "kcal": 69,
+      "protein": 0.7,
+      "carbs": 18.1,
+      "fat": 0.2,
+      "fiber": 0.9
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "karpuz",
+    "name": "Karpuz",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Karpuz",
+    "per100g": {
+      "kcal": 30,
+      "protein": 0.6,
+      "carbs": 7.6,
+      "fat": 0.2,
+      "fiber": 0.4
+    },
+    "defaultServingG": 250,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kavun",
+    "name": "Kavun",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kavun",
+    "per100g": {
+      "kcal": 34,
+      "protein": 0.8,
+      "carbs": 8.2,
+      "fat": 0.2,
+      "fiber": 0.9
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "seftali",
+    "name": "Şeftali",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Şeftali",
+    "per100g": {
+      "kcal": 39,
+      "protein": 0.9,
+      "carbs": 9.5,
+      "fat": 0.3,
+      "fiber": 1.5
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "nektarin",
+    "name": "Nektarin",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Nektarin",
+    "per100g": {
+      "kcal": 44,
+      "protein": 1.1,
+      "carbs": 10.6,
+      "fat": 0.3,
+      "fiber": 1.7
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kayisi",
+    "name": "Kayısı",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kayısı",
+    "per100g": {
+      "kcal": 48,
+      "protein": 1.4,
+      "carbs": 11.1,
+      "fat": 0.4,
+      "fiber": 2
+    },
+    "defaultServingG": 120,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "erik",
+    "name": "Erik",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Erik",
+    "per100g": {
+      "kcal": 46,
+      "protein": 0.7,
+      "carbs": 11.4,
+      "fat": 0.3,
+      "fiber": 1.4
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "taze-incir",
+    "name": "Taze İncir",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Taze İncir",
+    "per100g": {
+      "kcal": 74,
+      "protein": 0.8,
+      "carbs": 19.2,
+      "fat": 0.3,
+      "fiber": 2.9
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "nar",
+    "name": "Nar",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Nar",
+    "per100g": {
+      "kcal": 83,
+      "protein": 1.7,
+      "carbs": 18.7,
+      "fat": 1.2,
+      "fiber": 4
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kivi",
+    "name": "Kivi",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kivi",
+    "per100g": {
+      "kcal": 61,
+      "protein": 1.1,
+      "carbs": 14.7,
+      "fat": 0.5,
+      "fiber": 3
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ananas",
+    "name": "Ananas",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ananas",
+    "per100g": {
+      "kcal": 50,
+      "protein": 0.5,
+      "carbs": 13.1,
+      "fat": 0.1,
+      "fiber": 1.4
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "mango",
+    "name": "Mango",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Mango",
+    "per100g": {
+      "kcal": 60,
+      "protein": 0.8,
+      "carbs": 15,
+      "fat": 0.4,
+      "fiber": 1.6
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "avokado",
+    "name": "Avokado",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Avokado",
+    "per100g": {
+      "kcal": 160,
+      "protein": 2,
+      "carbs": 8.5,
+      "fat": 14.7,
+      "fiber": 6.7
+    },
+    "defaultServingG": 60,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yaban-mersini",
+    "name": "Yaban Mersini",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yaban Mersini",
+    "per100g": {
+      "kcal": 57,
+      "protein": 0.7,
+      "carbs": 14.5,
+      "fat": 0.3,
+      "fiber": 2.4
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ahududu",
+    "name": "Ahududu",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ahududu",
+    "per100g": {
+      "kcal": 52,
+      "protein": 1.2,
+      "carbs": 11.9,
+      "fat": 0.7,
+      "fiber": 6.5
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bogurtlen",
+    "name": "Böğürtlen",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Böğürtlen",
+    "per100g": {
+      "kcal": 43,
+      "protein": 1.4,
+      "carbs": 9.6,
+      "fat": 0.5,
+      "fiber": 5.3
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "dut",
+    "name": "Dut",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Dut",
+    "per100g": {
+      "kcal": 43,
+      "protein": 1.4,
+      "carbs": 9.8,
+      "fat": 0.4,
+      "fiber": 1.7
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ayva",
+    "name": "Ayva",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ayva",
+    "per100g": {
+      "kcal": 57,
+      "protein": 0.4,
+      "carbs": 15.3,
+      "fat": 0.1,
+      "fiber": 1.9
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "trabzon-hurmasi",
+    "name": "Trabzon Hurması",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Trabzon Hurması",
+    "per100g": {
+      "kcal": 70,
+      "protein": 0.6,
+      "carbs": 18.6,
+      "fat": 0.2,
+      "fiber": 3.6
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yenidunya",
+    "name": "Yenidünya",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yenidünya",
+    "per100g": {
+      "kcal": 47,
+      "protein": 0.4,
+      "carbs": 12.1,
+      "fat": 0.2,
+      "fiber": 1.7
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hurma-medjool",
+    "name": "Hurma (Medjool)",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hurma (Medjool)",
+    "per100g": {
+      "kcal": 277,
+      "protein": 1.8,
+      "carbs": 75,
+      "fat": 0.2,
+      "fiber": 6.7
+    },
+    "defaultServingG": 24,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-kayisi",
+    "name": "Kuru Kayısı",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kuru Kayısı",
+    "per100g": {
+      "kcal": 241,
+      "protein": 3.4,
+      "carbs": 62.6,
+      "fat": 0.5,
+      "fiber": 7.3
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-incir",
+    "name": "Kuru İncir",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kuru İncir",
+    "per100g": {
+      "kcal": 249,
+      "protein": 3.3,
+      "carbs": 63.9,
+      "fat": 0.9,
+      "fiber": 9.8
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-uzum",
+    "name": "Kuru Üzüm",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kuru Üzüm",
+    "per100g": {
+      "kcal": 299,
+      "protein": 3.1,
+      "carbs": 79.2,
+      "fat": 0.5,
+      "fiber": 3.7
+    },
+    "defaultServingG": 20,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kuru-erik",
+    "name": "Kuru Erik",
+    "category": "FRUIT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kuru Erik",
+    "per100g": {
+      "kcal": 240,
+      "protein": 2.2,
+      "carbs": 63.9,
+      "fat": 0.4,
+      "fiber": 7.1
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "inek-sutu-tam-yagli-3",
+    "name": "İnek Sütü (Tam Yağlı %3)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "İnek Sütü (Tam Yağlı %3)",
+    "per100g": {
+      "kcal": 61,
+      "protein": 3.2,
+      "carbs": 4.8,
+      "fat": 3.3,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "inek-sutu-yarim-yagli-1-5",
+    "name": "İnek Sütü (Yarım Yağlı %1.5)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "İnek Sütü (Yarım Yağlı %1.5)",
+    "per100g": {
+      "kcal": 46,
+      "protein": 3.3,
+      "carbs": 4.8,
+      "fat": 1.5,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "inek-sutu-yagsiz",
+    "name": "İnek Sütü (Yağsız)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "İnek Sütü (Yağsız)",
+    "per100g": {
+      "kcal": 34,
+      "protein": 3.4,
+      "carbs": 5,
+      "fat": 0.1,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "keci-sutu",
+    "name": "Keçi Sütü",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Keçi Sütü",
+    "per100g": {
+      "kcal": 69,
+      "protein": 3.6,
+      "carbs": 4.5,
+      "fat": 4.1,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yogurt-tam-yagli",
+    "name": "Yoğurt (Tam Yağlı)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yoğurt (Tam Yağlı)",
+    "per100g": {
+      "kcal": 61,
+      "protein": 3.5,
+      "carbs": 4.7,
+      "fat": 3.3,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yogurt-yarim-yagli",
+    "name": "Yoğurt (Yarım Yağlı)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yoğurt (Yarım Yağlı)",
+    "per100g": {
+      "kcal": 52,
+      "protein": 3.8,
+      "carbs": 4.9,
+      "fat": 1.8,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "suzme-yogurt-tam-yagli",
+    "name": "Süzme Yoğurt (Tam Yağlı)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Süzme Yoğurt (Tam Yağlı)",
+    "per100g": {
+      "kcal": 97,
+      "protein": 9,
+      "carbs": 4,
+      "fat": 5,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "suzme-yogurt-yagsiz",
+    "name": "Süzme Yoğurt (Yağsız)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Süzme Yoğurt (Yağsız)",
+    "per100g": {
+      "kcal": 59,
+      "protein": 10.2,
+      "carbs": 3.6,
+      "fat": 0.4,
+      "fiber": 0
+    },
+    "defaultServingG": 150,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ayran",
+    "name": "Ayran",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ayran",
+    "per100g": {
+      "kcal": 36,
+      "protein": 1.7,
+      "carbs": 2.6,
+      "fat": 1.8,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kefir-az-yagli",
+    "name": "Kefir (Az Yağlı)",
+    "category": "DAIRY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kefir (Az Yağlı)",
+    "per100g": {
+      "kcal": 41,
+      "protein": 3.8,
+      "carbs": 4.5,
+      "fat": 0.9,
+      "fiber": 0
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "beyaz-peynir-tam-yagli",
+    "name": "Beyaz Peynir (Tam Yağlı)",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Beyaz Peynir (Tam Yağlı)",
+    "per100g": {
+      "kcal": 264,
+      "protein": 14.2,
+      "carbs": 4.1,
+      "fat": 21.3,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "beyaz-peynir-light",
+    "name": "Beyaz Peynir (Light)",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Beyaz Peynir (Light)",
+    "per100g": {
+      "kcal": 180,
+      "protein": 18,
+      "carbs": 2,
+      "fat": 11,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kasar-peyniri",
+    "name": "Kaşar Peyniri",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kaşar Peyniri",
+    "per100g": {
+      "kcal": 375,
+      "protein": 26,
+      "carbs": 1.5,
+      "fat": 29.5,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "kasar-peyniri-light",
+    "name": "Kaşar Peyniri (Light)",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kaşar Peyniri (Light)",
+    "per100g": {
+      "kcal": 290,
+      "protein": 28,
+      "carbs": 2,
+      "fat": 19,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "lor-peyniri",
+    "name": "Lor Peyniri",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Lor Peyniri",
+    "per100g": {
+      "kcal": 98,
+      "protein": 11.1,
+      "carbs": 3.4,
+      "fat": 4.3,
+      "fiber": 0
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "labne",
+    "name": "Labne",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Labne",
+    "per100g": {
+      "kcal": 190,
+      "protein": 6,
+      "carbs": 4,
+      "fat": 17,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tulum-peyniri",
+    "name": "Tulum Peyniri",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tulum Peyniri",
+    "per100g": {
+      "kcal": 370,
+      "protein": 22,
+      "carbs": 2,
+      "fat": 30,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "mozzarella-yarim-yagli",
+    "name": "Mozzarella (Yarım Yağlı)",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Mozzarella (Yarım Yağlı)",
+    "per100g": {
+      "kcal": 254,
+      "protein": 24.3,
+      "carbs": 2.8,
+      "fat": 15.9,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hellim-peyniri",
+    "name": "Hellim Peyniri",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hellim Peyniri",
+    "per100g": {
+      "kcal": 321,
+      "protein": 22,
+      "carbs": 2.2,
+      "fat": 25,
+      "fiber": 0
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "krem-peynir",
+    "name": "Krem Peynir",
+    "category": "CHEESE",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Krem Peynir",
+    "per100g": {
+      "kcal": 342,
+      "protein": 5.9,
+      "carbs": 5.5,
+      "fat": 34.2,
+      "fiber": 0
+    },
+    "defaultServingG": 20,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ceviz-ici",
+    "name": "Ceviz İçi",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ceviz İçi",
+    "per100g": {
+      "kcal": 654,
+      "protein": 15.2,
+      "carbs": 13.7,
+      "fat": 65.2,
+      "fiber": 6.7
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "badem",
+    "name": "Badem",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Badem",
+    "per100g": {
+      "kcal": 579,
+      "protein": 21.2,
+      "carbs": 21.6,
+      "fat": 49.9,
+      "fiber": 12.5
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "findik",
+    "name": "Fındık",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Fındık",
+    "per100g": {
+      "kcal": 628,
+      "protein": 15,
+      "carbs": 16.7,
+      "fat": 60.8,
+      "fiber": 9.7
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "antep-fistigi",
+    "name": "Antep Fıstığı",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Antep Fıstığı",
+    "per100g": {
+      "kcal": 560,
+      "protein": 20.2,
+      "carbs": 27.2,
+      "fat": 45.3,
+      "fiber": 10.6
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kaju",
+    "name": "Kaju",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kaju",
+    "per100g": {
+      "kcal": 553,
+      "protein": 18.2,
+      "carbs": 30.2,
+      "fat": 43.9,
+      "fiber": 3.3
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yer-fistigi",
+    "name": "Yer Fıstığı",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yer Fıstığı",
+    "per100g": {
+      "kcal": 567,
+      "protein": 25.8,
+      "carbs": 16.1,
+      "fat": 49.2,
+      "fiber": 8.5
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kabak-cekirdegi-ici",
+    "name": "Kabak Çekirdeği İçi",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kabak Çekirdeği İçi",
+    "per100g": {
+      "kcal": 559,
+      "protein": 30.2,
+      "carbs": 10.7,
+      "fat": 49.1,
+      "fiber": 6
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "ay-cekirdegi-ici",
+    "name": "Ay Çekirdeği İçi",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ay Çekirdeği İçi",
+    "per100g": {
+      "kcal": 584,
+      "protein": 20.8,
+      "carbs": 20,
+      "fat": 51.5,
+      "fiber": 8.6
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "chia-tohumu",
+    "name": "Chia Tohumu",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Chia Tohumu",
+    "per100g": {
+      "kcal": 486,
+      "protein": 16.5,
+      "carbs": 42.1,
+      "fat": 30.7,
+      "fiber": 34.4
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "keten-tohumu",
+    "name": "Keten Tohumu",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Keten Tohumu",
+    "per100g": {
+      "kcal": 534,
+      "protein": 18.3,
+      "carbs": 28.9,
+      "fat": 42.2,
+      "fiber": 27.3
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "susam",
+    "name": "Susam",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Susam",
+    "per100g": {
+      "kcal": 573,
+      "protein": 17.7,
+      "carbs": 23.4,
+      "fat": 49.7,
+      "fiber": 11.8
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "leblebi",
+    "name": "Leblebi",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Leblebi",
+    "per100g": {
+      "kcal": 365,
+      "protein": 22,
+      "carbs": 58,
+      "fat": 5.5,
+      "fiber": 16
+    },
+    "defaultServingG": 30,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "hindistan-cevizi-kurutulmus",
+    "name": "Hindistan Cevizi (Kurutulmuş)",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hindistan Cevizi (Kurutulmuş)",
+    "per100g": {
+      "kcal": 660,
+      "protein": 6.9,
+      "carbs": 23.7,
+      "fat": 64.5,
+      "fiber": 16.3
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "fistik-ezmesi-sekersiz",
+    "name": "Fıstık Ezmesi (Şekersiz)",
+    "category": "NUTS_SEEDS",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Fıstık Ezmesi (Şekersiz)",
+    "per100g": {
+      "kcal": 588,
+      "protein": 25.1,
+      "carbs": 20,
+      "fat": 50.4,
+      "fiber": 6
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "beyaz-ekmek",
+    "name": "Beyaz Ekmek",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Beyaz Ekmek",
+    "per100g": {
+      "kcal": 266,
+      "protein": 7.6,
+      "carbs": 50.6,
+      "fat": 3.3,
+      "fiber": 2.4
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tam-bugday-ekmegi",
+    "name": "Tam Buğday Ekmeği",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tam Buğday Ekmeği",
+    "per100g": {
+      "kcal": 252,
+      "protein": 12.4,
+      "carbs": 42.7,
+      "fat": 3.5,
+      "fiber": 6
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "cavdar-ekmegi",
+    "name": "Çavdar Ekmeği",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çavdar Ekmeği",
+    "per100g": {
+      "kcal": 259,
+      "protein": 8.5,
+      "carbs": 48.3,
+      "fat": 3.3,
+      "fiber": 5.8
+    },
+    "defaultServingG": 50,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "lavas",
+    "name": "Lavaş",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Lavaş",
+    "per100g": {
+      "kcal": 275,
+      "protein": 9,
+      "carbs": 55,
+      "fat": 1.2,
+      "fiber": 2.2
+    },
+    "defaultServingG": 50,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tam-bugday-lavas",
+    "name": "Tam Buğday Lavaş",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tam Buğday Lavaş",
+    "per100g": {
+      "kcal": 260,
+      "protein": 9.5,
+      "carbs": 48,
+      "fat": 3.5,
+      "fiber": 6
+    },
+    "defaultServingG": 50,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "bazlama",
+    "name": "Bazlama",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Bazlama",
+    "per100g": {
+      "kcal": 260,
+      "protein": 8.5,
+      "carbs": 51,
+      "fat": 2,
+      "fiber": 2
+    },
+    "defaultServingG": 80,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "simit",
+    "name": "Simit",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Simit",
+    "per100g": {
+      "kcal": 330,
+      "protein": 10,
+      "carbs": 58,
+      "fat": 6.5,
+      "fiber": 2.5
+    },
+    "defaultServingG": 100,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "galeta",
+    "name": "Galeta",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Galeta",
+    "per100g": {
+      "kcal": 390,
+      "protein": 12.1,
+      "carbs": 76.6,
+      "fat": 3.2,
+      "fiber": 6.3
+    },
+    "defaultServingG": 20,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "pirinc-patlagi",
+    "name": "Pirinç Patlağı",
+    "category": "BREAD_BAKERY",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Pirinç Patlağı",
+    "per100g": {
+      "kcal": 387,
+      "protein": 8.2,
+      "carbs": 81.5,
+      "fat": 2.8,
+      "fiber": 4.2
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "zeytinyagi",
+    "name": "Zeytinyağı",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Zeytinyağı",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 100,
+      "fiber": 0
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "aycicek-yagi",
+    "name": "Ayçiçek Yağı",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Ayçiçek Yağı",
+    "per100g": {
+      "kcal": 884,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 100,
+      "fiber": 0
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "hindistan-cevizi-yagi",
+    "name": "Hindistan Cevizi Yağı",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Hindistan Cevizi Yağı",
+    "per100g": {
+      "kcal": 892,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 99.1,
+      "fiber": 0
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tereyagi",
+    "name": "Tereyağı",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tereyağı",
+    "per100g": {
+      "kcal": 717,
+      "protein": 0.9,
+      "carbs": 0.1,
+      "fat": 81.1,
+      "fiber": 0
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "yesil-zeytin",
+    "name": "Yeşil Zeytin",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Yeşil Zeytin",
+    "per100g": {
+      "kcal": 145,
+      "protein": 1,
+      "carbs": 3.8,
+      "fat": 15.3,
+      "fiber": 3.3
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "siyah-zeytin",
+    "name": "Siyah Zeytin",
+    "category": "FAT_OIL",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Siyah Zeytin",
+    "per100g": {
+      "kcal": 115,
+      "protein": 0.8,
+      "carbs": 6.3,
+      "fat": 10.7,
+      "fiber": 3.2
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bal",
+    "name": "Bal",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Bal",
+    "per100g": {
+      "kcal": 304,
+      "protein": 0.3,
+      "carbs": 82.4,
+      "fat": 0,
+      "fiber": 0.2
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "uzum-pekmezi",
+    "name": "Üzüm Pekmezi",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Üzüm Pekmezi",
+    "per100g": {
+      "kcal": 290,
+      "protein": 0.4,
+      "carbs": 74,
+      "fat": 0.1,
+      "fiber": 0
+    },
+    "defaultServingG": 15,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "harnup-pekmezi",
+    "name": "Harnup Pekmezi",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Harnup Pekmezi",
+    "per100g": {
+      "kcal": 290,
+      "protein": 0.6,
+      "carbs": 72,
+      "fat": 0.1,
+      "fiber": 0
+    },
+    "defaultServingG": 15,
+    "source": "TürKomp/TR ürün ort."
+  },
+  {
+    "foodId": "tahin",
+    "name": "Tahin",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tahin",
+    "per100g": {
+      "kcal": 595,
+      "protein": 17,
+      "carbs": 21.2,
+      "fat": 53.8,
+      "fiber": 9.3
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "cilek-receli",
+    "name": "Çilek Reçeli",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Çilek Reçeli",
+    "per100g": {
+      "kcal": 278,
+      "protein": 0.4,
+      "carbs": 68.9,
+      "fat": 0.1,
+      "fiber": 1.1
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "toz-seker",
+    "name": "Toz Şeker",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Toz Şeker",
+    "per100g": {
+      "kcal": 387,
+      "protein": 0,
+      "carbs": 100,
+      "fat": 0,
+      "fiber": 0
+    },
+    "defaultServingG": 5,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "kakao-tozu-sekersiz",
+    "name": "Kakao Tozu (Şekersiz)",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kakao Tozu (Şekersiz)",
+    "per100g": {
+      "kcal": 228,
+      "protein": 19.6,
+      "carbs": 57.9,
+      "fat": 13.7,
+      "fiber": 37
+    },
+    "defaultServingG": 5,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "bitter-cikolata-70",
+    "name": "Bitter Çikolata (%70)",
+    "category": "SWEETENER_SPREAD",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Bitter Çikolata (%70)",
+    "per100g": {
+      "kcal": 598,
+      "protein": 7.8,
+      "carbs": 45.9,
+      "fat": 42.6,
+      "fiber": 10.9
+    },
+    "defaultServingG": 10,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "humus-hazir",
+    "name": "Humus (Hazır)",
+    "category": "OTHER",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Humus (Hazır)",
+    "per100g": {
+      "kcal": 166,
+      "protein": 7.9,
+      "carbs": 14.3,
+      "fat": 9.6,
+      "fiber": 6
+    },
+    "defaultServingG": 30,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "tofu",
+    "name": "Tofu",
+    "category": "OTHER",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Tofu",
+    "per100g": {
+      "kcal": 76,
+      "protein": 8.1,
+      "carbs": 1.9,
+      "fat": 4.8,
+      "fiber": 0.3
+    },
+    "defaultServingG": 100,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "soya-sutu",
+    "name": "Soya Sütü",
+    "category": "OTHER",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Soya Sütü",
+    "per100g": {
+      "kcal": 54,
+      "protein": 3.3,
+      "carbs": 6.3,
+      "fat": 1.8,
+      "fiber": 0.6
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "badem-sutu-sekersiz",
+    "name": "Badem Sütü (Şekersiz)",
+    "category": "OTHER",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Badem Sütü (Şekersiz)",
+    "per100g": {
+      "kcal": 15,
+      "protein": 0.6,
+      "carbs": 0.3,
+      "fat": 1.2,
+      "fiber": 0.2
+    },
+    "defaultServingG": 200,
+    "source": "USDA SR Legacy"
+  },
+  {
+    "foodId": "domates-salcasi",
+    "name": "Domates Salçası",
+    "category": "OTHER",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Domates Salçası",
+    "per100g": {
+      "kcal": 82,
+      "protein": 4.3,
+      "carbs": 18.9,
+      "fat": 0.5,
+      "fiber": 4.1
+    },
+    "defaultServingG": 15,
+    "source": "USDA SR Legacy"
+  }
+]

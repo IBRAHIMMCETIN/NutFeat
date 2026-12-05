@@ -1,0 +1,64 @@
+import { CreateFoodInputSchema, FoodSearchQuerySchema, normalizeFoodName, type Food } from "@nutfeat/shared";
+import { requireTenantScope } from "../../shared/auth/guards.js";
+import { badRequest } from "../../shared/errors.js";
+import { parseWith, readJsonBody } from "../../shared/http/body.js";
+import { protectedRoute, type Route } from "../../shared/http/router.js";
+import { json, newIdOf, nowOf } from "../../shared/http/types.js";
+import { FoodsRepository, foodFromInput, scopeKeyOf } from "./foods.repository.js";
+
+const MIN_QUERY_LENGTH = 2;
+
+/**
+ * `GET /api/foods?q=` — global katalog + kullanıcının kendi kiracısına ait besinler.
+ * Kiracı her zaman JWT'den gelir; başka kiracının özel besinleri asla dönmez.
+ */
+export const foodsRoutes: Route[] = [
+  protectedRoute(
+    "GET",
+    "/api/foods",
+    ["DIETITIAN", "CLIENT", "PLATFORM_ADMIN"],
+    async ({ req, auth, deps }) => {
+      const query = parseWith(FoodSearchQuerySchema, req.query);
+      const repo = new FoodsRepository(deps.db);
+      const tenantId = auth.role === "PLATFORM_ADMIN" ? undefined : auth.tenantId;
+
+      if (query.q !== undefined && query.q !== "") {
+        const prefix = normalizeFoodName(query.q);
+        if (prefix.length < MIN_QUERY_LENGTH)
+          throw badRequest(`Arama en az ${MIN_QUERY_LENGTH} karakter olmalı`);
+
+        const scopes = [scopeKeyOf(undefined), ...(tenantId ? [scopeKeyOf(tenantId)] : [])];
+        const results = await Promise.all(scopes.map((s) => repo.searchByPrefix(s, prefix, query.limit)));
+        // Kiracıya özel besinler önce, ardından ada göre sıralı.
+        const merged = results
+          .flat()
+          .sort(
+            (a: Food, b: Food) =>
+              Number(b.scope === "TENANT") - Number(a.scope === "TENANT") ||
+              a.normalizedName.localeCompare(b.normalizedName),
+          )
+          .slice(0, query.limit);
+        return json(200, { items: merged, nextCursor: null });
+      }
+
+      // Arama yoksa: kapsam bazlı, sayfalı katalog listesi.
+      const scope = query.scope ?? "GLOBAL";
+      if (scope === "TENANT" && !tenantId) throw badRequest("Kiracı kapsamı bu kullanıcı için geçerli değil");
+      const page = await repo.list(
+        scopeKeyOf(scope === "TENANT" ? tenantId : undefined),
+        query.limit,
+        query.cursor,
+      );
+      return json(200, page);
+    },
+  ),
+
+  /** `POST /api/foods` — diyetisyenin kendi kiracısına özel besin eklemesi. */
+  protectedRoute("POST", "/api/foods", ["DIETITIAN"], async ({ req, auth, deps }) => {
+    const tenantId = requireTenantScope(auth);
+    const input = readJsonBody(req, CreateFoodInputSchema);
+    const food = foodFromInput(input, newIdOf(deps));
+    await new FoodsRepository(deps.db).create(food, scopeKeyOf(tenantId), nowOf(deps).toISOString());
+    return json(201, food);
+  }),
+];

@@ -1,0 +1,63 @@
+// seed/foods.tr.json → docs/FOOD_CATALOG.md (kategori bazlı besin kataloğu).
+// Kullanım: pnpm --filter @nutfeat/api catalog:foods
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const foods = JSON.parse(readFileSync(new URL("../seed/foods.tr.json", import.meta.url), "utf8"));
+
+const CATEGORY_LABELS = {
+  RED_MEAT: "Kırmızı Et & Şarküteri",
+  POULTRY: "Tavuk & Hindi",
+  FISH_SEAFOOD: "Balık & Deniz Ürünleri",
+  EGG: "Yumurta",
+  LEGUME: "Baklagiller",
+  GRAIN: "Tahıllar & Makarna",
+  VEGETABLE: "Sebzeler",
+  FRUIT: "Meyveler",
+  DAIRY: "Süt & Süt Ürünleri",
+  CHEESE: "Peynirler",
+  NUTS_SEEDS: "Kuruyemiş & Tohumlar",
+  BREAD_BAKERY: "Ekmek & Unlu Mamuller",
+  FAT_OIL: "Yağlar",
+  SWEETENER_SPREAD: "Tatlandırıcı & Sürülebilir",
+  OTHER: "Diğer",
+};
+
+const fmt = (n) => String(n).replace(".", ",");
+const state = (f) => (f.weightState === "COOKED" ? "Pişmiş" : f.requiresCooking ? "Çiğ" : "Hazır");
+
+const lines = [
+  "# NutFeat Global Besin Kataloğu",
+  "",
+  "> Bu dosya `apps/api/seed/foods.tr.json` dosyasından otomatik üretilir; elle düzenlemeyin.",
+  "> Yeniden üretmek için: `pnpm --filter @nutfeat/api catalog:foods`",
+  "",
+  "**Çiğ ağırlık standardı:** Pişirilerek tüketilen et, tavuk, balık, yumurta, baklagil, tahıl ve sebzelerin",
+  "değerleri **çiğ (pişmemiş) 100 g** içindir ve adlarında `(Çiğ)` ibaresi bulunur. Danışan gramajı pişirmeden",
+  "önce tartar. Meyve, süt ürünleri, peynir, kuruyemiş, ekmek ve yağlar tüketildiği hâliyle (**Hazır**) verilmiştir.",
+  "",
+  "Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenmiş referans değerlerdir; pilot",
+  "öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein (P), Karbonhidrat (K), Yağ (Y), Lif.",
+  "",
+  `**Toplam:** ${foods.length} besin`,
+  "",
+];
+
+for (const [category, label] of Object.entries(CATEGORY_LABELS)) {
+  const items = foods.filter((f) => f.category === category);
+  if (items.length === 0) continue;
+  lines.push(`## ${label} (${items.length})`, "");
+  lines.push("| Besin | Durum | kcal | P (g) | K (g) | Y (g) | Lif (g) | Porsiyon (g) | Kaynak |");
+  lines.push("| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |");
+  for (const f of items) {
+    const p = f.per100g;
+    lines.push(
+      `| ${f.displayLabel} | ${state(f)} | ${p.kcal} | ${fmt(p.protein)} | ${fmt(p.carbs)} | ${fmt(p.fat)} | ${fmt(p.fiber ?? 0)} | ${f.defaultServingG ?? "—"} | ${f.source} |`,
+    );
+  }
+  lines.push("");
+}
+
+writeFileSync(`${root}docs/FOOD_CATALOG.md`, lines.join("\n"));
+console.log(`docs/FOOD_CATALOG.md yazıldı (${foods.length} besin)`);
