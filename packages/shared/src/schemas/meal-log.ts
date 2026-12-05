@@ -64,3 +64,33 @@ export const MealLogSchema = z.object({
   updatedAt: IsoDateTimeSchema,
 });
 export type MealLog = z.infer<typeof MealLogSchema>;
+
+/** `POST /api/meal-logs/upload-url` — öğün fotoğrafı için 60 sn'lik S3 PUT URL'i. */
+export const MealPhotoUploadInputSchema = z.object({
+  date: IsoDateSchema,
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  sizeBytes: z.number().int().positive(),
+});
+export type MealPhotoUploadInput = z.infer<typeof MealPhotoUploadInputSchema>;
+
+/**
+ * `POST /api/meal-logs` — öğün kaydı oluşturma/güncelleme (aynı `mealId` tekrar gönderilirse güncellenir).
+ * Kalori ve makrolar sunucuda besin kataloğundan hesaplanır; istemci yalnızca foodId + gramaj gönderir.
+ */
+export const UpsertMealLogInputSchema = z.object({
+  date: IsoDateSchema,
+  mealType: MealTypeSchema,
+  mealId: IdSchema.optional(),
+  imageKey: z.string().min(1).max(512).optional(),
+  items: z.array(MealLogItemInputSchema).min(1).max(30),
+  clientNote: noteSchema(500).optional(),
+});
+export type UpsertMealLogInput = z.infer<typeof UpsertMealLogInputSchema>;
+
+/** `POST /api/meal-logs/:mealId/review` — yorum varsa "Yorumla ve Onayla", yoksa "Hızlı Onayla". */
+export const ReviewMealActionInputSchema = z.object({
+  clientId: IdSchema,
+  date: IsoDateSchema,
+  comment: noteSchema(1000).optional(),
+});
+export type ReviewMealActionInput = z.infer<typeof ReviewMealActionInputSchema>;

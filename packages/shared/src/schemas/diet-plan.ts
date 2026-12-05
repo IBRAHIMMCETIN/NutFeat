@@ -1,13 +1,15 @@
 import { z } from "zod";
 import { DietPlanStatusSchema, MealTypeSchema } from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, TimeOfDaySchema, noteSchema } from "./common.js";
-import { DailyTargetsSchema } from "./nutrition.js";
+import { DailyTargetsSchema, MacroTotalsSchema } from "./nutrition.js";
 
 export const PlannedMealItemSchema = z.object({
   foodId: IdSchema.optional(),
   name: z.string().trim().min(1).max(120),
   grams: z.number().positive().max(3000),
   note: noteSchema(200).optional(),
+  /** Sunucu tarafından besin kataloğundan hesaplanır (istemcinin gönderdiği değer yok sayılır). */
+  macros: MacroTotalsSchema.optional(),
 });
 export type PlannedMealItem = z.infer<typeof PlannedMealItemSchema>;
 
@@ -17,6 +19,8 @@ export const PlannedMealSchema = z.object({
   targetKcal: z.number().int().nonnegative().max(5000),
   items: z.array(PlannedMealItemSchema).max(30),
   note: noteSchema(500).optional(),
+  /** Öğündeki kataloğa bağlı besinlerin toplam kalori & makrosu (sunucu hesaplar). */
+  totals: MacroTotalsSchema.optional(),
 });
 export type PlannedMeal = z.infer<typeof PlannedMealSchema>;
 

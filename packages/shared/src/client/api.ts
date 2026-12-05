@@ -12,6 +12,46 @@ import type {
 import type { CreateDietPlanInput, DietPlan } from "../schemas/diet-plan.js";
 import type { CreateFoodInput, Food, FoodScope } from "../schemas/nutrition.js";
 import type { DailySummaryMetrics } from "../schemas/summary.js";
+import type {
+  MealLog,
+  MealPhotoUploadInput,
+  ReviewMealActionInput,
+  UpsertMealLogInput,
+} from "../schemas/meal-log.js";
+import type { AddWaterInput, UpsertSleepInput } from "../schemas/wellness.js";
+
+export type MealLogView = MealLog & { photoUrl: string | null };
+
+export interface DayView {
+  date: string;
+  summary: DailySummaryMetrics;
+  meals: MealLogView[];
+  water: { amountMl: number; loggedAt: string }[];
+  sleep: { durationHours: number; quality: number; bedTime?: string; wakeTime?: string } | null;
+}
+
+export interface MealPhotoUpload {
+  mealId: string;
+  key: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
+  expiresIn: number;
+}
+
+export interface PendingReviewItem extends MealLogView {
+  clientName: string;
+  day: {
+    consumedKcal: number;
+    targetKcal: number;
+    consumedProtein: number;
+    targetProtein: number;
+    consumedCarbs: number;
+    targetCarbs: number;
+    consumedFat: number;
+    targetFat: number;
+    adherencePct: number | null;
+  } | null;
+}
 
 export type DaySnapshot = Pick<
   DailySummaryMetrics,
@@ -159,6 +199,41 @@ export class ApiClient {
       `api/clients/${encodeURIComponent(clientId)}/diet-plans`,
       { body: input },
     );
+  getDay = (clientId: string, date: string) =>
+    this.request<DayView>("GET", `api/clients/${encodeURIComponent(clientId)}/days/${date}`);
+  mealPhotoUploadUrl = (input: MealPhotoUploadInput) =>
+    this.request<MealPhotoUpload>("POST", "api/meal-logs/upload-url", { body: input });
+  upsertMealLog = (input: UpsertMealLogInput) =>
+    this.request<{ meal: MealLogView; summary: DailySummaryMetrics }>("POST", "api/meal-logs", {
+      body: input,
+    });
+  addWater = (clientId: string, date: string, input: AddWaterInput) =>
+    this.request<{ summary: DailySummaryMetrics }>(
+      "POST",
+      `api/clients/${encodeURIComponent(clientId)}/days/${date}/water`,
+      {
+        body: input,
+      },
+    );
+  upsertSleep = (clientId: string, date: string, input: UpsertSleepInput) =>
+    this.request<{ summary: DailySummaryMetrics }>(
+      "PUT",
+      `api/clients/${encodeURIComponent(clientId)}/days/${date}/sleep`,
+      {
+        body: input,
+      },
+    );
+  mealLogs = (clientId: string, days = 14) =>
+    this.request<{ items: MealLogView[] }>("GET", `api/clients/${encodeURIComponent(clientId)}/meal-logs`, {
+      query: { days: String(days) },
+    });
+  pendingReviews = (cursor?: string) =>
+    this.request<{ items: PendingReviewItem[]; nextCursor: string | null }>("GET", "api/reviews/pending", {
+      query: { cursor },
+    });
+  reviewMeal = (mealId: string, input: ReviewMealActionInput) =>
+    this.request<MealLogView>("POST", `api/meal-logs/${encodeURIComponent(mealId)}/review`, { body: input });
+
   activeDietPlan = (clientId: string) =>
     this.request<DietPlan>("GET", `api/clients/${encodeURIComponent(clientId)}/diet-plans/active`);
 }

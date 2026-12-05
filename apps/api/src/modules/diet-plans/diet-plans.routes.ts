@@ -5,6 +5,8 @@ import { AppError, toAppError } from "../../shared/errors.js";
 import { readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf } from "../../shared/http/types.js";
+import { assertFoodsResolved, enrichPlannedMeals } from "../foods/food-macros.js";
+import { FoodsRepository } from "../foods/foods.repository.js";
 import { DietPlansRepository, newDietPlan } from "./diet-plans.repository.js";
 
 export const dietPlansRoutes: Route[] = [
@@ -19,8 +21,17 @@ export const dietPlansRoutes: Route[] = [
     async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const input = readJsonBody(req, CreateDietPlanInputSchema);
+      const foodIds = input.meals.flatMap((m) =>
+        m.items.map((i) => i.foodId).filter((id): id is string => !!id),
+      );
+      const foods = await new FoodsRepository(deps.db).resolveMany(scope.tenantId, foodIds);
+      assertFoodsResolved(foodIds, foods);
       const now = nowOf(deps).toISOString();
-      const plan = newDietPlan(input, { ...scope, planId: newIdOf(deps) }, now);
+      const plan = newDietPlan(
+        { ...input, meals: enrichPlannedMeals(input.meals, foods) },
+        { ...scope, planId: newIdOf(deps) },
+        now,
+      );
 
       try {
         const { archivedPlanId } = await new DietPlansRepository(deps.db).publish(plan, auth.sub, now);

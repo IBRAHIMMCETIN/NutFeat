@@ -93,6 +93,23 @@ export class FoodsRepository {
     return { items: page.items.map(fromFoodItem), nextCursor: page.nextCursor };
   }
 
+  /**
+   * foodId listesini kiracı + global katalogdan çözer (kiracı besini aynı id'li global besine baskın gelir).
+   * Kiracı her zaman JWT'den gelir; başka kiracının özel besinine erişilemez.
+   */
+  async resolveMany(tenantId: string | undefined, foodIds: readonly string[]): Promise<Map<string, Food>> {
+    const ids = [...new Set(foodIds)];
+    if (ids.length === 0) return new Map();
+    const scopes: FoodScopeKey[] = [scopeKeyOf(undefined), ...(tenantId ? [scopeKeyOf(tenantId)] : [])];
+    const items = await this.db.batchGet(scopes.flatMap((s) => ids.map((id) => keys.food(s, id))));
+    const result = new Map<string, Food>();
+    const foods = items
+      .map(fromFoodItem)
+      .sort((a, b) => Number(a.scope === "TENANT") - Number(b.scope === "TENANT"));
+    for (const food of foods) result.set(food.foodId, food);
+    return result;
+  }
+
   async get(scopeKey: FoodScopeKey, foodId: string): Promise<Food | null> {
     const item = await this.db.get(keys.food(scopeKey, foodId));
     return item ? fromFoodItem(item) : null;

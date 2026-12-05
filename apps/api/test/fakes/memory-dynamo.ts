@@ -122,6 +122,17 @@ export class MemoryDynamo {
         return this.query(input);
       case "TransactWriteCommand":
         return this.transact(input);
+      case "BatchGetCommand": {
+        const req = input.RequestItems as Record<string, { Keys: Item[] }>;
+        const [table, { Keys }] = Object.entries(req)[0]!;
+        const found = Keys.map((k) => this.items.get(keyOf(k.PK, k.SK))).filter((i): i is Item => !!i);
+        return { Responses: { [table]: found.map(clone) }, UnprocessedKeys: {} };
+      }
+      case "DeleteCommand": {
+        const key = input.Key as Item;
+        this.items.delete(keyOf(key.PK, key.SK));
+        return {};
+      }
       default:
         throw new Error(`MemoryDynamo desteklemiyor: ${name}`);
     }

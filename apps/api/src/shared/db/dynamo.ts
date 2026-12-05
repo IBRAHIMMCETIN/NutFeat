@@ -1,6 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import {
   DynamoDBDocumentClient,
+  BatchGetCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
@@ -60,6 +61,24 @@ export class Db {
     private readonly client: DocumentClientLike,
     readonly tableName: string,
   ) {}
+
+  /** Birden çok anahtarı tek seferde okur (100'lük parçalar, işlenmeyenler yeniden denenir). */
+  async batchGet<T = Item>(keys: readonly { PK: string; SK: string }[]): Promise<T[]> {
+    const unique = [...new Map(keys.map((k) => [`${k.PK}\u0000${k.SK}`, k])).values()];
+    const out: T[] = [];
+    for (let i = 0; i < unique.length; i += 100) {
+      let pending: Record<string, unknown>[] = unique.slice(i, i + 100);
+      for (let attempt = 0; pending.length > 0 && attempt < 5; attempt++) {
+        const res = await this.client.send(
+          new BatchGetCommand({ RequestItems: { [this.tableName]: { Keys: pending } } }),
+        );
+        out.push(...((res.Responses?.[this.tableName] ?? []) as T[]));
+        pending = (res.UnprocessedKeys?.[this.tableName]?.Keys ?? []) as Record<string, unknown>[];
+      }
+      if (pending.length > 0) throw new Error("BatchGet işlenemeyen anahtarlar bıraktı");
+    }
+    return out;
+  }
 
   async get<T = Item>(
     key: { PK: string; SK: string },
