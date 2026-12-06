@@ -47,6 +47,7 @@ import type { RegisterPushTokenInput } from "../schemas/media.js";
 import type { MeasurementDeltas } from "../engine/tanita.js";
 import type { ReviewStatus } from "../domain/enums.js";
 import type { Appointment, CreateAppointmentInput, UpdateAppointmentInput } from "../schemas/appointment.js";
+import type { Message, MessagesPage, MessageThreadSummary, SendMessageInput } from "../schemas/message.js";
 
 /** `GET /api/appointments` — takvim satırı (WhatsApp hatırlatması için danışan adı/telefonu dahil). */
 export type AppointmentWithClient = Appointment & {
@@ -441,6 +442,24 @@ export class ApiClient {
       `api/clients/${encodeURIComponent(clientId)}/appointments/${encodeURIComponent(appointmentId)}`,
       { body: input },
     );
+
+  // --- Mesajlaşma ---
+  messages = (clientId: string, params: { limit?: number; cursor?: string } = {}) =>
+    this.request<MessagesPage>("GET", `api/clients/${encodeURIComponent(clientId)}/messages`, {
+      query: {
+        ...(params.limit ? { limit: String(params.limit) } : {}),
+        ...(params.cursor ? { cursor: params.cursor } : {}),
+      },
+    });
+  sendMessage = (clientId: string, input: SendMessageInput) =>
+    this.request<Message>("POST", `api/clients/${encodeURIComponent(clientId)}/messages`, { body: input });
+  markMessagesRead = (clientId: string) =>
+    this.request<{ readAt: string | null }>(
+      "PATCH",
+      `api/clients/${encodeURIComponent(clientId)}/messages/read`,
+    );
+  messageThreads = () =>
+    this.request<{ items: MessageThreadSummary[]; totalUnread: number }>("GET", "api/messages/threads");
 
   // --- Super Admin ---
   adminOverview = () => this.request<AdminOverview>("GET", "api/admin/overview");

@@ -10,7 +10,8 @@ import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
-import { useMe } from "../lib/queries";
+import { useMe, useToday } from "../lib/queries";
+import { healthProvider, useHealthLinkEnabled, useHealthStepsSync, useToggleHealthLink } from "../lib/health";
 import { fileSize, putFileToS3 } from "../lib/upload";
 
 const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
@@ -122,9 +123,58 @@ export default function ProfileScreen() {
         <ErrorText error={prefs.error} />
       </Card>
 
+      <HealthLinkCard />
+
       <Pressable onPress={() => void signOut()} className="items-center py-3">
         <Text className="font-sans text-sm text-status-danger">Çıkış yap</Text>
       </Pressable>
     </Screen>
+  );
+}
+
+/** Sağlık Uygulaması Bağlantısı (Apple Health / Health Connect): aç/kapa + izin isteme akışı. */
+function HealthLinkCard() {
+  const enabled = useHealthLinkEnabled();
+  const toggle = useToggleHealthLink();
+  const { sync } = useHealthStepsSync();
+  const today = useToday();
+  const recordedSteps = today.isSuccess ? (today.data?.summary?.steps ?? 0) : undefined;
+  const on = enabled.data === true;
+  return (
+    <Card className="gap-1">
+      <Text className="mb-2 font-serif text-lg text-text-primary">Sağlık Uygulaması Bağlantısı</Text>
+      <View className="flex-row items-center gap-3 border-t border-hairline py-3">
+        <Feather name="activity" size={18} color="#9C7A47" />
+        <View className="flex-1">
+          <Text className="font-sans-medium text-sm text-text-primary">
+            {Platform.OS === "android" ? "Health Connect" : "Apple Health"} ile adım senkronu
+          </Text>
+          <Body className="text-xs">
+            Günlük adımınız ana ekran açıldığında ve yenilediğinizde otomatik alınır; elle girdiğiniz daha
+            yüksek değer korunur.
+          </Body>
+        </View>
+        <Switch
+          value={on}
+          disabled={toggle.isPending || enabled.isLoading}
+          onValueChange={(v) => {
+            tapHaptic();
+            toggle.mutate(v, {
+              onSuccess: (isOn) => {
+                if (!isOn) return;
+                successHaptic();
+                // Bugünkü kayıtla karşılaştırılır: elle girilen daha yüksek değer ezilmez.
+                if (recordedSteps !== undefined) void sync(recordedSteps);
+              },
+            });
+          }}
+          trackColor={{ true: "#C5A87C", false: "#EAE0D2" }}
+          thumbColor="#FFFFFF"
+          accessibilityLabel={`${healthProvider.name} bağlantısı`}
+        />
+      </View>
+      {toggle.isPending && <Body className="text-xs">İzin isteniyor…</Body>}
+      <ErrorText error={toggle.error} />
+    </Card>
   );
 }

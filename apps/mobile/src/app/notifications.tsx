@@ -16,6 +16,7 @@ const ICONS: Record<AppNotification["type"], IconName> = {
   PLAN_PUBLISHED: "calendar",
   MEASUREMENT_ADDED: "bar-chart-2",
   APPOINTMENT: "clock",
+  MESSAGE: "mail",
   SYSTEM: "bell",
 };
 

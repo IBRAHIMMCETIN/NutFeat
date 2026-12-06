@@ -113,3 +113,15 @@ export function usePlanFoods(foodIds: readonly string[]) {
     queryFn: () => api.foodsByIds(foodIds),
   });
 }
+
+/** Diyetisyenden gelen okunmamış mesaj sayısı (ana ekran "Diyetisyenime Yaz" rozeti). */
+export function useUnreadMessages() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  return useQuery({
+    queryKey: ["messages-unread", clientId],
+    enabled: !!clientId,
+    refetchInterval: 60_000,
+    queryFn: async () => (await api.messages(clientId, { limit: 1 })).unread,
+  });
+}

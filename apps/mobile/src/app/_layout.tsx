@@ -118,6 +118,7 @@ export default function RootLayout() {
             <Stack.Screen name="notifications" />
             <Stack.Screen name="shopping-list" />
             <Stack.Screen name="profile" />
+            <Stack.Screen name="messages" />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

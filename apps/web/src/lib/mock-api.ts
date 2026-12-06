@@ -11,6 +11,8 @@ import {
   type DietPlan,
   type Food,
   type FoodSeedEntry,
+  type Message,
+  messagePreview,
 } from "@nutfeat/shared";
 import { ApiError, type ApiClient, type DaySnapshot, type PendingReviewItem } from "@nutfeat/shared/client";
 
@@ -49,6 +51,10 @@ export type ApiLike = Pick<
   | "clientAppointments"
   | "createAppointment"
   | "updateAppointment"
+  | "messages"
+  | "sendMessage"
+  | "markMessagesRead"
+  | "messageThreads"
   | "adminOverview"
   | "adminDietitians"
   | "adminCreateDietitian"
@@ -249,6 +255,43 @@ async function catalog(): Promise<Food[]> {
 
 const delay = <T>(value: T, ms = 180) => new Promise<T>((r) => setTimeout(() => r(value), ms));
 
+/** Demo sohbet: danışan başına en yeniden eskiye mesajlar + diyetisyenin okunma işaretçisi. */
+const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+const demoMessage = (
+  clientId: string,
+  id: string,
+  senderRole: Message["senderRole"],
+  text: string,
+  at: string,
+): Message => ({
+  id,
+  tenantId: "demo",
+  clientId,
+  dietitianId: "demo",
+  senderRole,
+  text,
+  createdAt: at,
+});
+const chats = new Map<string, { items: Message[]; dietitianReadAt?: string }>([
+  [
+    "zeyna",
+    {
+      items: [
+        demoMessage("zeyna", "m3", "CLIENT", "Akşam yemeğinde pilav yerine bulgur olur mu?", minutesAgo(12)),
+        demoMessage(
+          "zeyna",
+          "m2",
+          "DIETITIAN",
+          "Harika gidiyorsun, su hedefini de tutturmuşsun 👏",
+          minutesAgo(180),
+        ),
+        demoMessage("zeyna", "m1", "CLIENT", "Günaydın, kahvaltı fotoğrafımı yükledim.", minutesAgo(200)),
+      ],
+      dietitianReadAt: minutesAgo(190),
+    },
+  ],
+]);
+
 function requireClient(clientId: string): ClientProfile {
   const c = clients.get(clientId);
   if (!c) throw new ApiError(403, "FORBIDDEN", "Bu kaynağa erişim yetkiniz yok");
@@ -400,6 +443,55 @@ export function createMockApi(): ApiLike {
     clientAppointments: async () => delay({ items: [], next: null }),
     createAppointment: notInDemo,
     updateAppointment: notInDemo,
+    messages: async (clientId) => {
+      requireClient(clientId);
+      const chat = chats.get(clientId);
+      const items = (chat?.items ?? []).map((m) =>
+        m.senderRole === "CLIENT" && chat?.dietitianReadAt && chat.dietitianReadAt >= m.createdAt
+          ? { ...m, readAt: chat.dietitianReadAt }
+          : m,
+      );
+      const unread = items.filter((m) => m.senderRole === "CLIENT" && !m.readAt).length;
+      return delay({ items, nextCursor: null, unread });
+    },
+    sendMessage: async (clientId, input) => {
+      requireClient(clientId);
+      const chat = chats.get(clientId) ?? { items: [] };
+      const message = demoMessage(clientId, `m${Date.now()}`, "DIETITIAN", input.text.trim(), now());
+      chat.items = [message, ...chat.items];
+      chats.set(clientId, chat);
+      return delay(message);
+    },
+    markMessagesRead: async (clientId) => {
+      const chat = chats.get(clientId);
+      if (!chat) return delay({ readAt: null });
+      chat.dietitianReadAt = now();
+      return delay({ readAt: chat.dietitianReadAt });
+    },
+    messageThreads: async () => {
+      const items = [...chats.entries()]
+        .filter(([, chat]) => chat.items.length > 0)
+        .map(([clientId, chat]) => {
+          const last = chat.items[0]!;
+          const unreadByDietitian = chat.items.filter(
+            (m) =>
+              m.senderRole === "CLIENT" && !(chat.dietitianReadAt && chat.dietitianReadAt >= m.createdAt),
+          ).length;
+          return {
+            tenantId: "demo",
+            clientId,
+            dietitianId: "demo",
+            clientName: clients.get(clientId)?.fullName ?? "Danışan",
+            lastMessageAt: last.createdAt,
+            lastMessageText: messagePreview(last.text),
+            lastSenderRole: last.senderRole,
+            unreadByDietitian,
+            unreadByClient: 0,
+          };
+        })
+        .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
+      return delay({ items, totalUnread: items.reduce((s, t) => s + t.unreadByDietitian, 0) });
+    },
     adminOverview: notInDemo,
     adminDietitians: async () => delay({ items: [] }),
     adminCreateDietitian: notInDemo,

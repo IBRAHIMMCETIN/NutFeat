@@ -17,6 +17,7 @@ const DietPlanEditorPage = page(() => import("./pages/DietPlanEditorPage"), "Die
 const DietPlansPage = page(() => import("./pages/DietPlansPage"), "DietPlansPage");
 const ReviewsPage = page(() => import("./pages/ReviewsPage"), "ReviewsPage");
 const AppointmentsPage = page(() => import("./pages/AppointmentsPage"), "AppointmentsPage");
+const MessagesPage = page(() => import("./pages/MessagesPage"), "MessagesPage");
 const LabsPage = page(() => import("./pages/LabsPage"), "LabsPage");
 const SettingsPage = page(() => import("./pages/SettingsPage"), "SettingsPage");
 const AdminOverviewPage = page(() => import("./pages/admin/AdminOverviewPage"), "AdminOverviewPage");
@@ -64,6 +65,7 @@ export function App() {
         <Route path="diet-plans" element={<DietPlansPage />} />
         <Route path="reviews" element={<ReviewsPage />} />
         <Route path="appointments" element={<AppointmentsPage />} />
+        <Route path="messages" element={<MessagesPage />} />
         <Route path="labs" element={<LabsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

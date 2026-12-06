@@ -3,6 +3,7 @@ import { tapHaptic } from "../lib/haptics";
 import {
   ActivityIndicator,
   Pressable,
+  RefreshControl,
   ScrollView,
   Text,
   TextInput,
@@ -11,11 +12,40 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  refreshing,
+  onRefresh,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  /** Verilirse aşağı çekerek yenileme (pull-to-refresh) etkinleşir. */
+  refreshing?: boolean;
+  onRefresh?: () => void;
+}) {
   const content = <View className="gap-5 px-5 pb-10 pt-4">{children}</View>;
   return (
     <SafeAreaView className="flex-1 bg-ivory" edges={["top"]}>
-      {scroll ? <ScrollView showsVerticalScrollIndicator={false}>{content}</ScrollView> : content}
+      {scroll ? (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={!!refreshing}
+                onRefresh={onRefresh}
+                tintColor="#B89356"
+                colors={["#9C7A47"]}
+              />
+            ) : undefined
+          }
+        >
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
     </SafeAreaView>
   );
 }

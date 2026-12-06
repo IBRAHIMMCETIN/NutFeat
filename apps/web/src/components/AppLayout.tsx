@@ -5,6 +5,7 @@ import {
   FlaskConical,
   Home,
   LogOut,
+  MessageCircle,
   UserRound,
   Users,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const NAV = [
   { to: "/reviews", label: "Öğün İncelemeleri", icon: ClipboardCheck },
   { to: "/diet-plans", label: "Diyet Planları", icon: CalendarDays },
   { to: "/appointments", label: "Randevular", icon: CalendarClock },
+  { to: "/messages", label: "Mesajlar", icon: MessageCircle },
   { to: "/labs", label: "Tahliller", icon: FlaskConical },
   { to: "/settings", label: "Profilim", icon: UserRound },
 ];
@@ -32,6 +34,13 @@ export function AppLayout() {
   const { state, signOut, api } = useAuth();
   const user = state.status === "signedIn" ? state.user : null;
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.me(), staleTime: 5 * 60_000 });
+  // Okunmamış danışan mesajları: menü rozeti (30 sn'de bir yenilenir).
+  const threads = useQuery({
+    queryKey: ["message-threads"],
+    queryFn: () => api.messageThreads(),
+    refetchInterval: 30_000,
+  });
+  const unreadMessages = threads.data?.totalUnread ?? 0;
 
   return (
     <div className="min-h-screen">
@@ -66,6 +75,14 @@ export function AppLayout() {
                     aria-hidden
                   />
                   {label}
+                  {to === "/messages" && unreadMessages > 0 && (
+                    <span
+                      className="ml-auto min-w-5 rounded-full bg-status-danger px-1.5 text-center text-[11px] font-semibold leading-5 text-white"
+                      aria-label={`${unreadMessages} okunmamış mesaj`}
+                    >
+                      {unreadMessages > 99 ? "99+" : unreadMessages}
+                    </span>
+                  )}
                 </>
               )}
             </NavLink>

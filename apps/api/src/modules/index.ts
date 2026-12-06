@@ -10,6 +10,7 @@ import { adminRoutes } from "./admin/admin.routes.js";
 import { appointmentsRoutes } from "./appointments/appointments.routes.js";
 import { daysRoutes } from "./days/days.routes.js";
 import { labResultsRoutes } from "./lab-results/lab-results.routes.js";
+import { messagesRoutes } from "./messages/messages.routes.js";
 import { measurementsRoutes } from "./measurements/measurements.routes.js";
 import { profileRoutes } from "./profile/profile.routes.js";
 
@@ -30,5 +31,6 @@ export const allRoutes: Route[] = [
   ...labResultsRoutes,
   ...profileRoutes,
   ...appointmentsRoutes,
+  ...messagesRoutes,
   ...adminRoutes,
 ];

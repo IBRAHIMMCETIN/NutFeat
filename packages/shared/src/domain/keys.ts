@@ -40,6 +40,10 @@ export const keys = {
   pushTokenSk: (deviceId: string) => `PUSH#${deviceId}`,
   /** Randevu kaydı (PK = CLIENT#<cId>); diyetisyen takvimi GSI1 `TENANT#t#APPT` üzerinden okunur. */
   appointmentSk: (appointmentId: string) => `APPT#${appointmentId}`,
+  /** Mesaj kaydı (PK = CLIENT#<cId>); zaman sıralı, ters sorguyla en yeniden okunur. */
+  messageSk: (createdAt: string, messageId: string) => `MSG#${createdAt}#${messageId}`,
+  /** Konuşma özeti (PK = CLIENT#<cId>): son mesaj + okunmamış sayaçları + okunma işaretçileri. */
+  messageThreadSk: () => "MSG_THREAD",
 
   gsi1: {
     allTenants: () => "ALL_TENANTS",
@@ -57,6 +61,9 @@ export const keys = {
     tenantAppointments: (tenantId: string) => `TENANT#${tenantId}#APPT`,
     appointmentSk: (scheduledAtUtc: string, clientId: string, appointmentId: string) =>
       `${scheduledAtUtc}#${clientId}#${appointmentId}`,
+    /** Diyetisyenin konuşma kutusu; SK = son mesaj anı → danışan (en yeni konuşma sona). */
+    tenantMessageThreads: (tenantId: string) => `TENANT#${tenantId}#MSG_THREADS`,
+    messageThreadSk: (lastMessageAt: string, clientId: string) => `${lastMessageAt}#${clientId}`,
     tenantSupplements: (tenantId: string, status: SupplementStatus) => `TENANT#${tenantId}#SUPP#${status}`,
   },
 } as const;
@@ -74,4 +81,5 @@ export const SK_PREFIX = {
   notification: "NOTIF#",
   pushToken: "PUSH#",
   appointment: "APPT#",
+  message: "MSG#",
 } as const;

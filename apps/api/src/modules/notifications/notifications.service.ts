@@ -17,6 +17,7 @@ const PREF_BY_TYPE: Partial<Record<NotificationType, keyof NotificationPrefs>> =
   LAB_REVIEWED: "dietitianComments",
   PLAN_PUBLISHED: "dietitianComments",
   MEASUREMENT_ADDED: "dietitianComments",
+  MESSAGE: "dietitianComments",
 };
 
 export interface NotifyInput {

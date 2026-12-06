@@ -1,7 +1,8 @@
 /**
  * Testler için bellek içi DynamoDB DocumentClient sahtesi.
  * Yalnızca API'nin kullandığı ifade alt kümesini destekler: Get/Put/Update/Query/TransactWrite,
- * `attribute_exists`, `attribute_not_exists`, `path = :v` koşulları (AND ile) ve `SET path = :v` güncellemeleri.
+ * `attribute_exists`, `attribute_not_exists`, `path = :v` koşulları (AND ile) ve `SET path = :v`,
+ * `REMOVE path`, `ADD path :n` (sayısal) güncellemeleri.
  * `Scan` bilinçli olarak desteklenmez.
  */
 import type { DocumentClientLike } from "../../src/shared/db/dynamo.js";
@@ -56,27 +57,45 @@ function evalCondition(
   values: Values,
 ): boolean {
   if (!expr) return true;
-  return expr.split(/\s+AND\s+/).every((clause) => {
-    const c = clause.trim();
-    let m = /^attribute_exists\((.+)\)$/.exec(c);
-    if (m) return getPath(item, resolvePath(m[1]!, names)) !== undefined;
-    m = /^attribute_not_exists\((.+)\)$/.exec(c);
-    if (m) return getPath(item, resolvePath(m[1]!, names)) === undefined;
-    m = /^(.+?)\s*=\s*(:\w+)$/.exec(c);
-    if (m) return getPath(item, resolvePath(m[1]!, names)) === values?.[m[2]!];
-    throw new Error(`Desteklenmeyen koşul: ${c}`);
-  });
+  // `OR` alternatifleri, her biri `AND` ile bağlanmış yalın koşullar (parantezsiz).
+  return expr.split(/\s+OR\s+/).some((alt) =>
+    alt.split(/\s+AND\s+/).every((clause) => {
+      const c = clause.trim();
+      let m = /^attribute_exists\((.+)\)$/.exec(c);
+      if (m) return getPath(item, resolvePath(m[1]!, names)) !== undefined;
+      m = /^attribute_not_exists\((.+)\)$/.exec(c);
+      if (m) return getPath(item, resolvePath(m[1]!, names)) === undefined;
+      m = /^(.+?)\s*=\s*(:\w+)$/.exec(c);
+      if (m) return getPath(item, resolvePath(m[1]!, names)) === values?.[m[2]!];
+      throw new Error(`Desteklenmeyen koşul: ${c}`);
+    }),
+  );
 }
 
 function applyUpdate(item: Item, expr: string, names: Names, values: Values): void {
-  const m = /^SET\s+(.+?)(?:\s+REMOVE\s+(.+))?$/.exec(expr.trim());
-  if (!m) throw new Error(`Desteklenmeyen güncelleme: ${expr}`);
-  for (const path of m[2]?.split(",") ?? []) {
+  const clauses: Partial<Record<"SET" | "REMOVE" | "ADD", string>> = {};
+  const parts = expr
+    .trim()
+    .split(/\b(SET|REMOVE|ADD)\s+/)
+    .slice(1);
+  for (let i = 0; i < parts.length; i += 2) {
+    clauses[parts[i] as "SET" | "REMOVE" | "ADD"] = parts[i + 1]!.trim();
+  }
+  if (!clauses.SET && !clauses.REMOVE && !clauses.ADD) {
+    throw new Error(`Desteklenmeyen güncelleme: ${expr}`);
+  }
+  for (const path of clauses.REMOVE?.split(",") ?? []) {
     const segs = resolvePath(path, names);
     const parent = getPath(item, segs.slice(0, -1));
     if (parent && typeof parent === "object") delete (parent as Item)[segs[segs.length - 1]!];
   }
-  for (const assignment of m[1]!.split(",")) {
+  for (const add of clauses.ADD?.split(",") ?? []) {
+    const [path, ref] = add.trim().split(/\s+/);
+    const segs = resolvePath(path!, names);
+    const current = getPath(item, segs);
+    setPath(item, segs, (typeof current === "number" ? current : 0) + Number(values?.[ref!]));
+  }
+  for (const assignment of clauses.SET?.split(",") ?? []) {
     const [lhs, rhs] = assignment.split("=").map((s) => s.trim());
     if (!lhs || !rhs || !rhs.startsWith(":")) throw new Error(`Desteklenmeyen atama: ${assignment}`);
     setPath(item, resolvePath(lhs, names), clone(values?.[rhs]));

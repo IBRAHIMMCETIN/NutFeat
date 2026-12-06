@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { DEFAULT_STEPS_TARGET, STEPS_QUICK_ADD } from "@nutfeat/shared";
 import { Link, useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { CalorieGauge } from "../../components/CalorieGauge";
 import { DietitianComment, ReviewBadge } from "../../components/Review";
@@ -11,7 +11,15 @@ import { Body, Card, ErrorText, MacroBar, ProgressBar, Screen } from "../../comp
 import { useAuth } from "../../lib/auth";
 import { catalogItems, useAddWater, useQuickPlanLog, useSetSteps } from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
-import { useActivePlan, useAppointments, useMe, useNotifications, useToday } from "../../lib/queries";
+import {
+  useActivePlan,
+  useAppointments,
+  useMe,
+  useNotifications,
+  useToday,
+  useUnreadMessages,
+} from "../../lib/queries";
+import { useHealthStepsSync } from "../../lib/health";
 import { NextAppointmentCard } from "../../components/NextAppointmentCard";
 import { Avatar } from "../../components/Avatar";
 
@@ -33,14 +41,46 @@ export default function HomeScreen() {
   const profile = me.data?.profile as { fullName?: string } | null;
   const dietitian = me.data?.dietitian ?? null;
   const unread = useNotifications().data?.unreadCount ?? 0;
-  const nextAppointment = useAppointments().data?.next ?? null;
+  const appointments = useAppointments();
+  const nextAppointment = appointments.data?.next ?? null;
+  const unreadMessages = useUnreadMessages();
+  const unreadMsg = unreadMessages.data ?? 0;
+  const health = useHealthStepsSync();
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Ana ekran açıldığında (bağlantı aktifse) cihazdaki adımı bir kez senkronize et.
+  const syncedOnOpen = useRef(false);
+  const recordedSteps = today.data?.summary?.steps;
+  const todayLoaded = today.isSuccess;
+  useEffect(() => {
+    if (!health.enabled || !todayLoaded || syncedOnOpen.current) return;
+    syncedOnOpen.current = true;
+    void health.sync(recordedSteps);
+  }, [health, todayLoaded, recordedSteps]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const [day] = await Promise.all([
+        today.refetch(),
+        plan.refetch(),
+        me.refetch(),
+        appointments.refetch(),
+        unreadMessages.refetch(),
+      ]);
+      // Yenilemede de cihaz adımı okunur; büyük olan korunur.
+      await health.sync(day.data?.summary?.steps);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [today, plan, me, appointments, unreadMessages, health]);
   const firstName = (profile?.fullName ?? (state.status === "signedIn" ? state.user.name : "")).split(" ")[0];
   const summary = today.data?.summary;
   const upcoming = plan.data ? nextMeal(plan.data, now) : null;
   const loggedTypes = new Map((today.data?.meals ?? []).map((m) => [m.mealType, m]));
 
   return (
-    <Screen>
+    <Screen refreshing={refreshing} onRefresh={() => void onRefresh()}>
       <View className="flex-row items-center gap-3 pt-2">
         <Pressable onPress={() => router.push("/profile")} accessibilityLabel="Profilim">
           <Avatar name={profile?.fullName ?? firstName ?? "N"} uri={me.data?.avatarUrl} size="md" />
@@ -51,6 +91,21 @@ export default function HomeScreen() {
           </Text>
           <Body className="text-xs">{longDateTr(now)}</Body>
         </View>
+        <Pressable
+          onPress={() => router.push("/messages")}
+          hitSlop={10}
+          accessibilityLabel={`Diyetisyenime Yaz${unreadMsg ? ` (${unreadMsg} yeni mesaj)` : ""}`}
+          className="p-1"
+        >
+          <Feather name="message-circle" size={22} color="#B89356" />
+          {unreadMsg > 0 && (
+            <View className="absolute -right-0.5 -top-0.5 h-4 min-w-4 items-center justify-center rounded-full bg-accent-gold-dark px-1">
+              <Text className="font-sans-semibold text-[10px] text-white">
+                {unreadMsg > 9 ? "9+" : unreadMsg}
+              </Text>
+            </View>
+          )}
+        </Pressable>
         <Pressable
           onPress={() => router.push("/notifications")}
           hitSlop={10}
@@ -80,6 +135,15 @@ export default function HomeScreen() {
               </Body>
             )}
           </View>
+          <Pressable
+            onPress={() => router.push("/messages")}
+            accessibilityLabel="Diyetisyenime Yaz"
+            className="flex-row items-center gap-1.5 rounded-full border border-champagne-gold/60 bg-ivory px-3 py-2 active:bg-champagne"
+          >
+            <Feather name="edit-3" size={14} color="#9C7A47" />
+            <Text className="font-sans-medium text-xs text-champagne-gold">Yaz</Text>
+            {unreadMsg > 0 && <View className="h-2 w-2 rounded-full bg-status-danger" />}
+          </Pressable>
         </Card>
       )}
 
@@ -202,13 +266,26 @@ export default function HomeScreen() {
         </View>
       </Card>
 
-      <StepsCard steps={summary?.steps ?? 0} target={summary?.targetSteps || DEFAULT_STEPS_TARGET} />
+      <StepsCard
+        steps={summary?.steps ?? 0}
+        target={summary?.targetSteps || DEFAULT_STEPS_TARGET}
+        syncedFrom={health.enabled ? health.providerName : null}
+      />
     </Screen>
   );
 }
 
 /** Günlük adım: +1.000 / +2.500 hızlı artış, manuel toplam girişi ve hedef ilerleme çubuğu. */
-function StepsCard({ steps, target }: { steps: number; target: number }) {
+function StepsCard({
+  steps,
+  target,
+  syncedFrom,
+}: {
+  steps: number;
+  target: number;
+  /** Sağlık uygulaması bağlıysa adı (otomatik senkron bilgisi). */
+  syncedFrom: string | null;
+}) {
   const setSteps = useSetSteps();
   const [draft, setDraft] = useState("");
   const save = () => {
@@ -227,6 +304,12 @@ function StepsCard({ steps, target }: { steps: number; target: number }) {
         </Text>
       </View>
       <ProgressBar current={steps} target={target} accessibilityLabel="Adım hedefi ilerlemesi" />
+      {syncedFrom && (
+        <Body className="text-[11px]">
+          {syncedFrom} ile otomatik senkronize ediliyor (aşağı çekerek yenileyin). Manuel girdiğiniz daha
+          yüksek değer korunur.
+        </Body>
+      )}
       <View className="flex-row gap-2">
         {STEPS_QUICK_ADD.map((n) => (
           <Pressable

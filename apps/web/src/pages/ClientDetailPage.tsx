@@ -5,6 +5,7 @@ import { CalendarDays, PenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ClientLabs } from "../components/ClientLabs";
+import { ClientMessages } from "../components/ClientMessages";
 import { ClinicalSummaryCard, DemographicsCard } from "../components/ClinicalProfile";
 import { MealHistory } from "../components/MealHistory";
 import { NextAppointmentCard } from "../components/NextAppointmentCard";
@@ -92,6 +93,7 @@ export function ClientDetailPage() {
             <ErrorNote error={save.error} />
           </Card>
           {c && <NextAppointmentCard clientId={clientId} clientName={c.fullName} phone={c.phone ?? null} />}
+          {c && <ClientMessages clientId={clientId} clientName={c.fullName} />}
           <ClinicalSummaryCard clientId={clientId} />
           {c && <DemographicsCard client={c} />}
           {c && (

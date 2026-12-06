@@ -60,7 +60,7 @@ utfeat-tfstate-dev-204957732942 (key = "dev/terraform.tfstate")
 ## 5. Kapsam Dışı / Kesinlikle Kodlanmayacaklar (MVP)
 - Fiyatlandırma, ödeme (iyzico/Stripe), abonelik, faturalama veya aktif danışan kapasite limiti kontrolü.
 - Yapay zeka ile yemek fotoğrafından besin/kalori tanıma.
-- Uygulama içi serbest sohbet (chat) modülü.
+- Uygulama içi serbest grup sohbeti; yalnızca diyetisyen ↔ bağlı danışan 1-1 mesajlaşması (Faz 2.6) kapsamdadır.
 - Reklam alanı veya reklam SDK'sı.
 - Barkod tarama veya danışanın kendi Tanita verisini düzenlemesi.
 - Form fotoğrafları veya tahliller için public URL üretimi.
