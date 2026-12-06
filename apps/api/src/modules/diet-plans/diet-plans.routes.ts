@@ -1,4 +1,4 @@
-import { CreateDietPlanInputSchema } from "@nutfeat/shared";
+import { CreateDietPlanInputSchema, keys } from "@nutfeat/shared";
 import { resolveClientScope } from "../../shared/auth/guards.js";
 import { createClientDirectory } from "../../shared/db/client-directory.js";
 import { AppError, toAppError } from "../../shared/errors.js";
@@ -35,7 +35,29 @@ export const dietPlansRoutes: Route[] = [
       );
 
       try {
-        const { archivedPlanId } = await new DietPlansRepository(deps.db).publish(plan, auth.sub, now);
+        // Danışan profilindeki "Günlük Hedefler" günün hedeflerinde önceliklidir; yeni planın hedefleri
+        // aynı transaction içinde profile de yazılır ki plan ile profil ayrışmasın (planda olmayan
+        // uyku/adım gibi alanlar profildeki değerleriyle korunur).
+        const profileKey = keys.clientProfile(scope.tenantId, scope.clientId);
+        const existing = (await deps.db.get(profileKey))?.targets;
+        const profileTargetsOp = {
+          Update: {
+            Key: profileKey,
+            UpdateExpression: "SET #targets = :targets, #updatedAt = :now",
+            ConditionExpression: "attribute_exists(PK)",
+            ExpressionAttributeNames: { "#targets": "targets", "#updatedAt": "updatedAt" },
+            ExpressionAttributeValues: {
+              ":targets": {
+                ...(existing && typeof existing === "object" ? existing : {}),
+                ...plan.dailyTargets,
+              },
+              ":now": now,
+            },
+          },
+        };
+        const { archivedPlanId } = await new DietPlansRepository(deps.db).publish(plan, auth.sub, now, [
+          profileTargetsOp,
+        ]);
         log.info("diet_plan_published", { clientId: scope.clientId, planId: plan.planId, archivedPlanId });
         await notifyClient(deps, log, {
           ...scope,

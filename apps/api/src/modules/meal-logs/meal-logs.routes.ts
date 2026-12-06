@@ -38,21 +38,11 @@ async function dayView(deps: AppDeps, scope: ClientScope, date: string) {
     repo.load(scope.clientId, date),
     repo.targets(scope.tenantId, scope.clientId),
   ]);
-  const computed = DayRepository.compute(day, targets);
-  const summary = day.summary ?? computed;
-  const { version: _version, ...metrics } = summary as typeof summary & { version?: number };
   return {
     date,
-    // Adım alanları sonradan eklendiği için eski özetlerde hedef güncel hedeften tamamlanır.
-    summary: {
-      ...metrics,
-      steps: computed.steps,
-      targetSteps: computed.targetSteps,
-      stepsCompletionPct: computed.stepsCompletionPct,
-      // Uyku hedefi de sonradan eklendi; hedef her zaman güncel diyetisyen hedefinden gelir.
-      targetSleepHours: computed.targetSleepHours,
-      sleepCompletionPct: computed.sleepCompletionPct,
-    },
+    // Özet, günün kayıtlarından güncel hedeflerle (profil → aktif plan) her okumada yeniden hesaplanır:
+    // saklı SUMMARY kaydındaki hedefler, diyetisyen hedefleri değiştirdikten sonra eskimiş olabilir.
+    summary: DayRepository.compute(day, targets),
     meals: await Promise.all(day.meals.map((m) => withPhotoUrl(deps, m))),
     water: day.waterLogs.map((w) => ({ amountMl: w.amountMl, loggedAt: w.loggedAt })),
     sleep: day.sleep,

@@ -95,7 +95,9 @@ describe("POST /api/clients/:clientId/diet-plans", () => {
 
     const transactions = mem.commands.filter((c) => c.name === "TransactWriteCommand");
     expect(transactions).toHaveLength(2);
-    expect((transactions[1]?.input.TransactItems as unknown[]).length).toBe(3);
+    // yeni plan + eski planı arşivle + işaretçi + danışan profil hedefleri
+    expect((transactions[1]?.input.TransactItems as unknown[]).length).toBe(4);
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).toMatchObject({ targets: dailyTargets });
   });
 
   it("eşzamanlı yayın çakışması 409 PLAN_CONFLICT döner ve yarım durum oluşmaz", async () => {

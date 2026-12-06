@@ -282,7 +282,9 @@ describe("Su, uyku ve gün görünümü", () => {
   it("uyku: kalitesiz süre güncellemesi mevcut kaliteyi korur, kaynak ve uyku hedefi döner", async () => {
     const { call } = setup();
     await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", { durationHours: 6, quality: 4 });
-    const upd = await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", { durationHours: 6.5 });
+    const upd = await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", {
+      durationHours: 6.5,
+    });
     expect(upd.status).toBe(200);
     const res = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
     expect(res.body).toMatchObject({
@@ -416,5 +418,66 @@ describe("İnceleme kuyruğu ve onay akışı", () => {
     expect((res.body as { items: { mealId: string; reviewStatus: string }[] }).items).toEqual([
       expect.objectContaining({ mealId: "m1", reviewStatus: "PENDING_REVIEW" }),
     ]);
+  });
+});
+
+describe("Günlük Hedefler senkronu (profil → aktif plan → gün özeti)", () => {
+  const newTargets = { kcal: 2100, protein: 147, carbs: 228, fat: 55, waterMl: 3000 };
+
+  it("hedef kaydı aktif planı ve bugünün özetini günceller; gün görünümü güncel hedefleri döner", async () => {
+    const { call, mem } = setup();
+    expect((await publishPlan(call)).status).toBe(201);
+    await call("POST", "/api/meal-logs", "clientX", breakfast());
+    await call("POST", `/api/clients/clientX/days/${DATE}/water`, "clientX", { amountMl: 750 });
+    expect(mem.getItem(`CLIENT#clientX#${DATE}`, "SUMMARY")).toMatchObject({
+      targetKcal: 1800,
+      waterTargetMl: 2500,
+    });
+
+    const res = await call("PATCH", "/api/clients/clientX/targets", "dietitianA", {
+      ...newTargets,
+      sleepHours: 8,
+      steps: 10000,
+    });
+    expect(res.status).toBe(200);
+
+    const plan = await call("GET", "/api/clients/clientX/diet-plans/active", "clientX");
+    expect(plan.body).toMatchObject({ dailyTargets: { ...newTargets, sleepHours: 8, steps: 10000 } });
+
+    expect(mem.getItem(`CLIENT#clientX#${DATE}`, "SUMMARY")).toMatchObject({
+      targetKcal: 2100,
+      targetProtein: 147,
+      targetCarbs: 228,
+      targetFat: 55,
+      waterTargetMl: 3000,
+      waterCompletionPct: 25,
+      plannedMealsCount: 4,
+    });
+
+    const day = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
+    expect(day.body).toMatchObject({
+      summary: {
+        targetKcal: 2100,
+        targetProtein: 147,
+        targetCarbs: 228,
+        targetFat: 55,
+        waterTargetMl: 3000,
+        targetSleepHours: 8,
+        targetSteps: 10000,
+      },
+    });
+  });
+
+  it("saklı özet eski hedefte kalsa da gün görünümü profildeki güncel hedefi önceler", async () => {
+    const { call, mem } = setup();
+    await publishPlan(call);
+    await call("POST", "/api/meal-logs", "clientX", breakfast());
+    // Eski sürümden kalma durum: profil güncel, plan ve özet eski hedefte.
+    const p = mem.getItem("TENANT#tenantA", "CLIENT#clientX") as Record<string, unknown>;
+    mem.seed({ ...p, targets: { ...targets, ...newTargets } });
+    const day = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
+    expect(day.body).toMatchObject({
+      summary: { targetKcal: 2100, targetProtein: 147, waterTargetMl: 3000 },
+    });
   });
 });

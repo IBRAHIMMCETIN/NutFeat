@@ -3,10 +3,13 @@ import {
   MEAL_TYPES,
   keys,
   type CreateDietPlanInput,
+  type DailyTargets,
   type DietPlan,
   type PlannedMeal,
 } from "@nutfeat/shared";
 import type { Db, Item, TransactItemInput } from "../../shared/db/dynamo.js";
+import { toAppError } from "../../shared/errors.js";
+import { targetsUpdate } from "../clients/clients.repository.js";
 
 /** Aktif plan işaretçisi: `PK = CLIENT#<cId>`, `SK = ACTIVE_PLAN`. Her yayında `version` artar. */
 interface ActivePlanPointer {
@@ -82,7 +85,12 @@ export class DietPlansRepository {
    * 3. Aktif plan işaretçisi — sürüm (version) koşuluyla iyimser kilit
    * Eşzamanlı iki yayın olursa biri koşul hatasıyla düşer (409) ve hiçbir yarım durum oluşmaz.
    */
-  async publish(plan: DietPlan, createdBy: string, now: string): Promise<{ archivedPlanId: string | null }> {
+  async publish(
+    plan: DietPlan,
+    createdBy: string,
+    now: string,
+    extraOps: readonly TransactItemInput[] = [],
+  ): Promise<{ archivedPlanId: string | null }> {
     const pointerKey = this.pointerKey(plan.clientId);
     const pointer = parsePointer(await this.db.get(pointerKey, { consistentRead: true }));
     const newPlanSk = keys.dietPlanSk(plan.startDate, plan.planId);
@@ -139,7 +147,7 @@ export class DietPlansRepository {
       });
     }
 
-    await this.db.transactWrite(items);
+    await this.db.transactWrite([...items, ...extraOps]);
     return { archivedPlanId: pointer?.planId ?? null };
   }
 
@@ -149,5 +157,42 @@ export class DietPlansRepository {
     if (!pointer) return null;
     const item = await this.db.get({ PK: keys.clientRoot(clientId), SK: pointer.planSk });
     return item ? fromPlanItem(item) : null;
+  }
+
+  /**
+   * Diyetisyenin "Günlük Hedefler" değişikliğini aktif plandaki `dailyTargets` alanlarına yansıtır.
+   * Aktif plan yoksa (veya başka kiracıya aitse) hiçbir şey yapmaz; plan arada arşivlendiyse
+   * koşul hatası yutulur. Güncellenen planın id'sini döner.
+   */
+  async syncDailyTargets(
+    tenantId: string,
+    clientId: string,
+    targets: Partial<DailyTargets>,
+    now: string,
+  ): Promise<string | null> {
+    const pointer = parsePointer(await this.db.get(this.pointerKey(clientId), { consistentRead: true }));
+    if (!pointer) return null;
+    const update = targetsUpdate("dailyTargets", targets, now);
+    try {
+      await this.db.update({
+        Key: { PK: keys.clientRoot(clientId), SK: pointer.planSk },
+        UpdateExpression: update.UpdateExpression,
+        ConditionExpression: "#status = :active AND #tenantId = :tenantId",
+        ExpressionAttributeNames: {
+          ...update.ExpressionAttributeNames,
+          "#status": "status",
+          "#tenantId": "tenantId",
+        },
+        ExpressionAttributeValues: {
+          ...update.ExpressionAttributeValues,
+          ":active": "ACTIVE",
+          ":tenantId": tenantId,
+        },
+      });
+      return pointer.planId;
+    } catch (err) {
+      if (toAppError(err).status === 409) return null;
+      throw err;
+    }
   }
 }

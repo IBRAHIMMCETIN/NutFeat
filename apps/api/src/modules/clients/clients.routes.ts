@@ -17,6 +17,8 @@ import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf, type AppDeps } from "../../shared/http/types.js";
 import { listMeasurements } from "../measurements/measurements.routes.js";
 import { avatarUrlOf } from "../profile/avatar.js";
+import { DayRepository } from "../days/day.repository.js";
+import { DietPlansRepository } from "../diet-plans/diet-plans.repository.js";
 import { ClientsRepository, newClientProfile } from "./clients.repository.js";
 
 /**
@@ -121,7 +123,11 @@ export const clientsRoutes: Route[] = [
         input,
         nowOf(deps).toISOString(),
       );
-      log.info("client_profile_updated", { clientId: scope.clientId, by: auth.role, fields: Object.keys(input) });
+      log.info("client_profile_updated", {
+        clientId: scope.clientId,
+        by: auth.role,
+        fields: Object.keys(input),
+      });
       return json(200, { ...profile, avatarUrl: await avatarUrlOf(deps, profile.avatarKey) });
     },
   ),
@@ -156,15 +162,30 @@ export const clientsRoutes: Route[] = [
     "PATCH",
     "/api/clients/:clientId/targets",
     ["DIETITIAN"],
-    async ({ req, params, auth, deps }) => {
+    async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const targets = readJsonBody(req, UpdateClientTargetsInputSchema);
+      const now = nowOf(deps);
       const profile = await new ClientsRepository(deps.db).updateTargets(
         scope.tenantId,
         scope.clientId,
         targets,
-        nowOf(deps).toISOString(),
+        now.toISOString(),
       );
+      // Aktif plandaki hedefler de aynı değerlere çekilir; bugünün özeti güncel hedeflerle yeniden yazılır.
+      const syncedPlanId = await new DietPlansRepository(deps.db).syncDailyTargets(
+        scope.tenantId,
+        scope.clientId,
+        targets,
+        now.toISOString(),
+      );
+      const summaryRefreshed = await new DayRepository(deps.db).refreshSummaryTargets(
+        scope.tenantId,
+        scope.clientId,
+        isoDateInTimeZone(now),
+        now.toISOString(),
+      );
+      log.info("client_targets_updated", { clientId: scope.clientId, syncedPlanId, summaryRefreshed });
       return json(200, profile);
     },
   ),

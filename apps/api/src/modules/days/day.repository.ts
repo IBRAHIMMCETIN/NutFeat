@@ -44,6 +44,30 @@ export interface DayTargets {
 
 const MAX_DAY_PAGES = 5;
 
+type TargetSource = Partial<Record<Exclude<keyof DayTargets, "plannedMealsCount">, number>>;
+
+/**
+ * Günün hedefleri (saf): diyetisyenin danışan profilindeki "Günlük Hedefler" her zaman önceliklidir;
+ * profilde olmayan alan aktif diyet planından, o da yoksa varsayılandan tamamlanır.
+ */
+export function resolveDayTargets(
+  profile: TargetSource | undefined,
+  plan: TargetSource | undefined,
+  plannedMealsCount: number,
+): DayTargets {
+  const pick = (k: keyof TargetSource, fallback: number) => profile?.[k] ?? plan?.[k] ?? fallback;
+  return {
+    kcal: pick("kcal", 0),
+    protein: pick("protein", 0),
+    carbs: pick("carbs", 0),
+    fat: pick("fat", 0),
+    waterMl: pick("waterMl", 0),
+    steps: pick("steps", DEFAULT_STEPS_TARGET),
+    sleepHours: pick("sleepHours", DEFAULT_SLEEP_TARGET_HOURS),
+    plannedMealsCount,
+  };
+}
+
 function parseSummary(item: Item): (DailySummaryMetrics & { version: number }) | null {
   const parsed = DailySummaryMetricsSchema.safeParse(item);
   if (!parsed.success) return null;
@@ -111,33 +135,38 @@ export class DayRepository {
       new DietPlansRepository(this.db).getActive(clientId),
       new ClientsRepository(this.db).get(tenantId, clientId),
     ]);
-    const p = profile?.targets;
-    const steps = p?.steps ?? DEFAULT_STEPS_TARGET;
-    if (plan && plan.tenantId === tenantId) {
-      const t = plan.dailyTargets;
-      // Uyku hedefi de adım gibi önce danışan profilindeki hedeften, yoksa plandan gelir.
-      const sleepHours = p?.sleepHours ?? t.sleepHours ?? DEFAULT_SLEEP_TARGET_HOURS;
-      return {
-        kcal: t.kcal,
-        protein: t.protein,
-        carbs: t.carbs,
-        fat: t.fat,
-        waterMl: t.waterMl,
-        steps: p?.steps ?? t.steps ?? DEFAULT_STEPS_TARGET,
-        sleepHours,
-        plannedMealsCount: plan.meals.length,
-      };
+    const active = plan && plan.tenantId === tenantId ? plan : null;
+    return resolveDayTargets(profile?.targets, active?.dailyTargets, active?.meals.length ?? 0);
+  }
+
+  /**
+   * Hedefler değiştiğinde günün mevcut `SUMMARY` kaydını güncel hedeflerle yeniden yazar
+   * (diyetisyen paneli GSI1 üzerinden bu kaydı okur). Kayıt yoksa ya da eşzamanlı yazım
+   * olduysa dokunmaz; bir sonraki öğün/su/uyku kaydı özeti zaten güncel hedefle hesaplar.
+   */
+  async refreshSummaryTargets(
+    tenantId: string,
+    clientId: string,
+    date: string,
+    now: string,
+  ): Promise<boolean> {
+    const [day, targets] = await Promise.all([this.load(clientId, date), this.targets(tenantId, clientId)]);
+    if (!day.summary) return false;
+    try {
+      await this.writeWithSummary({
+        tenantId,
+        clientId,
+        date,
+        detailOps: [],
+        previous: day.summary,
+        metrics: DayRepository.compute(day, targets),
+        now,
+      });
+      return true;
+    } catch (err) {
+      if (toAppError(err).status === 409) return false;
+      throw err;
     }
-    return {
-      kcal: p?.kcal ?? 0,
-      protein: p?.protein ?? 0,
-      carbs: p?.carbs ?? 0,
-      fat: p?.fat ?? 0,
-      waterMl: p?.waterMl ?? 0,
-      steps,
-      sleepHours: p?.sleepHours ?? DEFAULT_SLEEP_TARGET_HOURS,
-      plannedMealsCount: 0,
-    };
   }
 
   static compute(day: Omit<DayRecords, "summary">, targets: DayTargets): DailySummaryMetrics {

@@ -22,6 +22,35 @@ export function toClientItem(profile: ClientProfile, cognitoSub: string): Item {
   };
 }
 
+/**
+ * `SET <map>.<alan> = …, updatedAt = :now` ifadesi: yalnızca tanımlı hedef alanlarını yazar.
+ * Danışan profili (`targets`) ve aktif diyet planı (`dailyTargets`) için ortak kullanılır.
+ */
+export function targetsUpdate(
+  mapAttr: string,
+  targets: Record<string, unknown>,
+  now: string,
+): {
+  UpdateExpression: string;
+  ExpressionAttributeNames: Record<string, string>;
+  ExpressionAttributeValues: Record<string, unknown>;
+} {
+  const names: Record<string, string> = { "#targetsMap": mapAttr, "#updatedAt": "updatedAt" };
+  const values: Record<string, unknown> = { ":now": now };
+  const sets = ["#updatedAt = :now"];
+  Object.entries(targets).forEach(([key, value], i) => {
+    if (value === undefined) return;
+    names[`#t${i}`] = key;
+    values[`:t${i}`] = value;
+    sets.push(`#targetsMap.#t${i} = :t${i}`);
+  });
+  return {
+    UpdateExpression: `SET ${sets.join(", ")}`,
+    ExpressionAttributeNames: names,
+    ExpressionAttributeValues: values,
+  };
+}
+
 export function fromClientItem(item: Item): ClientProfile {
   return ClientProfileSchema.parse(item);
 }
@@ -126,20 +155,10 @@ export class ClientsRepository {
     targets: UpdateClientTargetsInput,
     now: string,
   ): Promise<ClientProfile> {
-    const names: Record<string, string> = { "#targets": "targets", "#updatedAt": "updatedAt" };
-    const values: Record<string, unknown> = { ":now": now };
-    const sets = ["#updatedAt = :now"];
-    Object.entries(targets).forEach(([key, value], i) => {
-      names[`#t${i}`] = key;
-      values[`:t${i}`] = value;
-      sets.push(`#targets.#t${i} = :t${i}`);
-    });
     const attrs = await this.db.update({
       Key: keys.clientProfile(tenantId, clientId),
-      UpdateExpression: `SET ${sets.join(", ")}`,
+      ...targetsUpdate("targets", targets, now),
       ConditionExpression: "attribute_exists(PK)",
-      ExpressionAttributeNames: names,
-      ExpressionAttributeValues: values,
       ReturnValues: "ALL_NEW",
     });
     return fromClientItem(attrs ?? {});
