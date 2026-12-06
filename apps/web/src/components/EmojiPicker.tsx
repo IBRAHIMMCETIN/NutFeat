@@ -1,3 +1,4 @@
+import { MESSAGE_QUICK_EMOJIS } from "@nutfeat/shared";
 import { Smile } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -9,6 +10,9 @@ export const EMOJI_GROUPS: { title: string; emojis: string[] }[] = [
   { title: "Su · Uyku · Hareket", emojis: ["🚰", "😴", "🚶", "🏃", "🧘", "🏋️", "⚖️", "📈"] },
 ];
 
+/** Diyetisyen ↔ danışan mesajlaşmasında sık kullanılan emojiler (mobil ile aynı set). */
+export const MESSAGE_EMOJI_GROUPS = [{ title: "Sık kullanılanlar", emojis: [...MESSAGE_QUICK_EMOJIS] }];
+
 type TextTarget = HTMLInputElement | HTMLTextAreaElement;
 
 /** İmlecin olduğu yere emoji ekler; 4 bayt UTF-8 karakterler olduğu gibi korunur. */
@@ -16,10 +20,13 @@ export function insertAtCursor(
   el: TextTarget | null,
   current: string,
   emoji: string,
+  maxLength?: number,
 ): { value: string; caret: number } {
   const start = el?.selectionStart ?? current.length;
   const end = el?.selectionEnd ?? current.length;
   const value = current.slice(0, start) + emoji + current.slice(end);
+  // Sınırı aşacaksa emoji yarım (bozuk vekil çift) eklenmez; metin olduğu gibi kalır.
+  if (maxLength !== undefined && value.length > maxLength) return { value: current, caret: end };
   return { value, caret: start + emoji.length };
 }
 
@@ -30,10 +37,17 @@ export function EmojiPicker({
   targetRef,
   value,
   onChange,
+  groups = EMOJI_GROUPS,
+  maxLength,
+  placement = "up",
 }: {
   targetRef: RefObject<TextTarget | null>;
   value: string;
   onChange: (next: string) => void;
+  /** Gösterilecek emoji grupları; varsayılan klinik yorum seti. */
+  groups?: { title: string; emojis: string[] }[];
+  maxLength?: number;
+  placement?: "up" | "down";
 }) {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -49,7 +63,7 @@ export function EmojiPicker({
 
   function pick(emoji: string) {
     const el = targetRef.current;
-    const { value: next, caret } = insertAtCursor(el, value, emoji);
+    const { value: next, caret } = insertAtCursor(el, value, emoji, maxLength);
     onChange(next);
     requestAnimationFrame(() => {
       el?.focus();
@@ -72,9 +86,9 @@ export function EmojiPicker({
         <div
           role="dialog"
           aria-label="Hızlı emoji seçici"
-          className="glass absolute bottom-11 right-0 z-30 w-72 rounded-2xl border p-3"
+          className={`glass absolute right-0 z-30 w-72 rounded-2xl border p-3 ${placement === "up" ? "bottom-11" : "top-11"}`}
         >
-          {EMOJI_GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.title} className="mb-2 last:mb-0">
               <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                 {group.title}

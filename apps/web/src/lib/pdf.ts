@@ -7,6 +7,10 @@ import {
   MEAL_TYPE_LABELS_TR,
   formatShoppingItemAmount,
   measureLabel,
+  nameHasPortion,
+  planDisplayTitle,
+  planTitleWithoutClient,
+  stripEmoji,
   type DietPlan,
   type PlannedMealItem,
   type ShoppingList,
@@ -49,15 +53,41 @@ export function fileSlug(s: string): string {
   );
 }
 
-/** Plan kaleminin miktar metni: "100 g", "200 ml" veya "2 Adet (L) · 100 g". */
+/**
+ * PDF metin düğümlerindeki tüm dizeleri emoji/pictograph karakterlerinden arındırır (Roboto'da
+ * karşılığı olmayan karakterler `⊠` kutucuğu olarak basılır). Fonksiyonlar (layout) olduğu gibi kalır.
+ */
+export function sanitizePdfNode<T>(node: T): T {
+  if (typeof node === "string") return stripEmoji(node) as T;
+  if (Array.isArray(node)) return node.map((n) => sanitizePdfNode(n)) as T;
+  if (node && typeof node === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node)) out[k] = typeof v === "function" ? v : sanitizePdfNode(v);
+    return out as T;
+  }
+  return node;
+}
+
+const cleanBranding = (b: PdfBranding): PdfBranding => ({
+  dietitianName: stripEmoji(b.dietitianName),
+  dietitianTitle: b.dietitianTitle ? stripEmoji(b.dietitianTitle) : b.dietitianTitle,
+  clinicName: b.clinicName ? stripEmoji(b.clinicName) : b.clinicName,
+});
+
+/**
+ * Plan kaleminin miktar metni: "100 g", "200 ml" veya "2 Adet (L) · 100 g". Besin adı zaten
+ * adet bilgisi taşıyorsa ("1 Adet Muz (Orta)") tekrar yazılmaz, yalnızca net gramaj gösterilir.
+ */
 export function plannedItemAmount(item: PlannedMealItem): string {
   const base = `${fmtInt(item.grams)} ${measureLabel(item)}`;
   const p = item.portion;
+  if (nameHasPortion(item.name)) return base;
   if (p && "unit" in p) return `${fmt1(p.count)} ${p.unit}${p.short ? ` (${p.short})` : ""} · ${base}`;
   return base;
 }
 
-function chrome(branding: PdfBranding, subtitle: string) {
+function chrome(rawBranding: PdfBranding, subtitle: string) {
+  const branding = cleanBranding(rawBranding);
   const who = (
     branding.clinicName ? [branding.dietitianName, branding.dietitianTitle] : [branding.dietitianTitle]
   )
@@ -131,6 +161,7 @@ export function dietPlanDocDefinition(input: {
   generatedAt?: Date;
 }) {
   const { plan, clientName, branding } = input;
+  const title = planDisplayTitle(plan.title, clientName);
   const t = plan.dailyTargets;
   const targetCells: [string, string][] = [
     ["KALORİ", `${fmtInt(t.kcal)} kcal`],
@@ -209,8 +240,12 @@ export function dietPlanDocDefinition(input: {
   );
   return {
     ...chrome(branding, "Kişisel Diyet Listesi"),
-    info: { title: `${clientName} — ${plan.title}`, author: branding.dietitianName, creator: "NutFeat" },
-    content: [
+    info: sanitizePdfNode({
+      title: title.startsWith(clientName) ? title : `${clientName} — ${title}`,
+      author: branding.dietitianName,
+      creator: "NutFeat",
+    }),
+    content: sanitizePdfNode([
       { text: "Kişisel Diyet Listesi", style: "title" },
       {
         columns: [
@@ -220,7 +255,7 @@ export function dietPlanDocDefinition(input: {
               { text: clientName, bold: true },
             ],
           },
-          { stack: [{ text: "PLAN", style: "label" }, { text: plan.title }] },
+          { stack: [{ text: "PLAN", style: "label" }, { text: title }] },
           {
             stack: [
               { text: "GEÇERLİLİK", style: "label" },
@@ -259,7 +294,7 @@ export function dietPlanDocDefinition(input: {
           ]
         : []),
       { text: `Oluşturulma: ${generated}`, fontSize: 8, color: C.muted, margin: [0, 18, 0, 0] },
-    ],
+    ]),
   };
 }
 
@@ -294,18 +329,24 @@ export function shoppingListDocDefinition(input: {
   }));
   return {
     ...chrome(input.branding, "Haftalık Alışveriş Listesi"),
-    info: { title: `${input.clientName} — Haftalık Alışveriş Listesi`, author: input.branding.dietitianName },
-    content: [
+    info: sanitizePdfNode({
+      title: `${input.clientName} — Haftalık Alışveriş Listesi`,
+      author: input.branding.dietitianName,
+    }),
+    content: sanitizePdfNode([
       { text: "Haftalık Alışveriş Listesi", style: "title" },
       {
         text: [
           { text: `${input.clientName}  ·  `, bold: true },
-          { text: `${input.planTitle}  ·  ${list.days} günlük toplam miktarlar`, color: C.muted },
+          {
+            text: `${planTitleWithoutClient(input.planTitle, input.clientName)}  ·  ${list.days} günlük toplam miktarlar`,
+            color: C.muted,
+          },
         ],
         margin: [0, 0, 0, 6],
       },
       ...(list.groups.length ? groups : [{ text: "Planda listelenecek besin yok.", color: C.muted }]),
-    ],
+    ]),
   };
 }
 

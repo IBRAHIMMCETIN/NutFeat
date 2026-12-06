@@ -1,4 +1,4 @@
-import type { DailyTargets } from "@nutfeat/shared";
+import { DEFAULT_STEPS_TARGET, planDisplayTitle, type DailyTargets } from "@nutfeat/shared";
 import { ApiError } from "@nutfeat/shared/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, PenLine } from "lucide-react";
@@ -32,7 +32,9 @@ export function ClientDetailPage() {
   const [targets, setTargets] = useState<DailyTargets | null>(null);
 
   useEffect(() => {
-    if (client.data) setTargets(client.data.targets);
+    // Adım hedefi kaydedilmemişse varsayılan 8000 gerçek değer olarak yüklenir ve "Hedefleri Kaydet" ile yazılır.
+    if (client.data)
+      setTargets({ ...client.data.targets, steps: client.data.targets.steps ?? DEFAULT_STEPS_TARGET });
   }, [client.data]);
 
   const save = useMutation({
@@ -52,7 +54,7 @@ export function ClientDetailPage() {
         eyebrow="Danışan Profili"
         title={
           c ? (
-            <span className="flex items-center gap-4">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
               <Avatar name={c.fullName} size="lg" src={c.avatarUrl} /> {c.fullName}
               <span className="font-sans text-xl text-text-secondary">— Danışan Takibi</span>
             </span>
@@ -71,8 +73,8 @@ export function ClientDetailPage() {
       />
       <ErrorNote error={client.error} />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
-        <div className="space-y-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_1.2fr]">
+        <div className="min-w-0 space-y-6">
           <Card className="space-y-4 p-6">
             <SectionTitle
               action={
@@ -94,8 +96,6 @@ export function ClientDetailPage() {
           </Card>
           {c && <NextAppointmentCard clientId={clientId} clientName={c.fullName} phone={c.phone ?? null} />}
           {c && <ClientMessages clientId={clientId} clientName={c.fullName} />}
-          <ClinicalSummaryCard clientId={clientId} />
-          {c && <DemographicsCard client={c} />}
           {c && (
             <Card className="p-6 text-sm">
               <SectionTitle>İletişim</SectionTitle>
@@ -112,44 +112,52 @@ export function ClientDetailPage() {
           <WeeklyWellness clientId={clientId} />
         </div>
 
-        <Card className="p-6">
-          <SectionTitle
-            action={
-              plan.data ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  {c && <PlanPdfButton clientId={clientId} clientName={c.fullName} plan={plan.data} />}
-                  <Link
-                    to={`/clients/${clientId}/diet-plan/edit`}
-                    className="inline-flex items-center gap-2 rounded-xl border border-champagne-gold/50 bg-offwhite px-3.5 py-2 text-sm text-champagne-gold transition hover:bg-champagne"
-                  >
-                    <PenLine className="h-4 w-4" /> Planı Düzenle
-                  </Link>
+        <div className="min-w-0 space-y-6">
+          <Card className="p-6">
+            <SectionTitle
+              action={
+                plan.data ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {c && <PlanPdfButton clientId={clientId} clientName={c.fullName} plan={plan.data} />}
+                    <Link
+                      to={`/clients/${clientId}/diet-plan/edit`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-champagne-gold/50 bg-offwhite px-3.5 py-2 text-sm text-champagne-gold transition hover:bg-champagne"
+                    >
+                      <PenLine className="h-4 w-4" /> Planı Düzenle
+                    </Link>
+                  </div>
+                ) : undefined
+              }
+            >
+              Aktif Diyet Planı
+            </SectionTitle>
+            {plan.data && (
+              <>
+                <div className="mb-4">
+                  <p className="font-serif text-2xl text-text-primary">
+                    {c ? planDisplayTitle(plan.data.title, c.fullName) : plan.data.title}
+                  </p>
+                  <p className="text-sm text-text-secondary">
+                    {fmtDateLong(plan.data.startDate)} tarihinden itibaren · {plan.data.dailyTargets.kcal}{" "}
+                    kcal / gün
+                  </p>
                 </div>
-              ) : undefined
-            }
-          >
-            Aktif Diyet Planı
-          </SectionTitle>
-          {plan.data && (
-            <>
-              <div className="mb-4">
-                <p className="font-serif text-2xl text-text-primary">{plan.data.title}</p>
-                <p className="text-sm text-text-secondary">
-                  {fmtDateLong(plan.data.startDate)} tarihinden itibaren · {plan.data.dailyTargets.kcal} kcal
-                  / gün
-                </p>
-              </div>
-              <PlanView plan={plan.data} />
-            </>
-          )}
-          {noPlan && (
-            <EmptyState icon={<CalendarDays className="h-5 w-5" />} title="Henüz aktif diyet planı yok">
-              Öğün saatleri ve öğün kalori hedefleriyle ilk planı yazdığınızda danışanın mobil ekranına anında
-              düşer.
-            </EmptyState>
-          )}
-          {!noPlan && <ErrorNote error={plan.error} />}
-        </Card>
+                <PlanView plan={plan.data} />
+              </>
+            )}
+            {noPlan && (
+              <EmptyState icon={<CalendarDays className="h-5 w-5" />} title="Henüz aktif diyet planı yok">
+                Öğün saatleri ve öğün kalori hedefleriyle ilk planı yazdığınızda danışanın mobil ekranına
+                anında düşer.
+              </EmptyState>
+            )}
+            {!noPlan && <ErrorNote error={plan.error} />}
+          </Card>
+          {/* Sütun dengesi: ölçümler ve klinik öykü (demografi + klinik ihtiyaç) plan kartının altında. */}
+          <MeasurementsPanel clientId={clientId} />
+          <ClinicalSummaryCard clientId={clientId} />
+          {c && <DemographicsCard client={c} />}
+        </div>
       </div>
 
       {plan.data && c && (
@@ -157,9 +165,6 @@ export function ClientDetailPage() {
           <ShoppingListPanel plan={plan.data} clientName={c.fullName} />
         </div>
       )}
-      <div className="mt-6">
-        <MeasurementsPanel clientId={clientId} />
-      </div>
       <div className="mt-6">
         <ClientLabs clientId={clientId} />
       </div>

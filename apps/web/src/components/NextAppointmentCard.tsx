@@ -50,9 +50,7 @@ export function NextAppointmentCard({
         </div>
       )}
       {next ? (
-        <div className="-mx-5 rounded-2xl">
-          <AppointmentRow appointment={next} client={{ name: clientName, phone }} />
-        </div>
+        <AppointmentRow appointment={next} client={{ name: clientName, phone }} stacked />
       ) : (
         !q.isLoading && <p className="text-sm text-text-secondary">Planlanmış yaklaşan randevu yok.</p>
       )}

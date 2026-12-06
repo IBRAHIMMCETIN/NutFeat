@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { useLocation } from "react-router";
 import { useApi } from "../lib/auth";
 import { fmtMessageTime, groupMessagesByDay } from "../lib/messages";
+import { EmojiPicker, MESSAGE_EMOJI_GROUPS } from "./EmojiPicker";
 import { Button, Card, ErrorNote, SectionTitle } from "./ui";
 
 const PAGE = 30;
@@ -19,6 +20,7 @@ export function ClientMessages({ clientId, clientName }: { clientId: string; cli
   const api = useApi();
   const qc = useQueryClient();
   const [text, setText] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -154,6 +156,7 @@ export function ClientMessages({ clientId, clientName }: { clientId: string; cli
 
       <form onSubmit={submit} className="mt-3 flex items-end gap-2">
         <textarea
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
@@ -162,6 +165,13 @@ export function ClientMessages({ clientId, clientName }: { clientId: string; cli
           placeholder={`${clientName} için mesaj yazın… (Enter gönderir, Shift+Enter yeni satır)`}
           className="min-h-[44px] flex-1 resize-none rounded-xl border border-hairline bg-offwhite px-3 py-2 text-sm text-text-primary outline-none focus:border-accent-gold"
           aria-label="Mesaj"
+        />
+        <EmojiPicker
+          targetRef={inputRef}
+          value={text}
+          onChange={setText}
+          groups={MESSAGE_EMOJI_GROUPS}
+          maxLength={MESSAGE_MAX_LENGTH}
         />
         <Button type="submit" loading={send.isPending} disabled={!text.trim()} aria-label="Gönder">
           <Send className="h-4 w-4" />

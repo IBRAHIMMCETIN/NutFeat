@@ -440,7 +440,28 @@ export function createMockApi(): ApiLike {
     setAvatar: notInDemo,
     updateMyProfile: notInDemo,
     appointments: async () => delay({ from: now(), to: now(), items: [] }),
-    clientAppointments: async () => delay({ items: [], next: null }),
+    clientAppointments: async (clientId) => {
+      // Demo: ilk danışan için yaklaşan örnek randevu (profil kartı yerleşimini göstermek için).
+      if (clientId !== "zeyna") return delay({ items: [], next: null });
+      const at = new Date(Date.now() + 2 * 86_400_000);
+      at.setUTCHours(11, 30, 0, 0);
+      const appt = {
+        appointmentId: "demo-appt",
+        tenantId: "demo",
+        clientId,
+        dietitianId: "demo",
+        scheduledAt: at.toISOString(),
+        durationMinutes: 45,
+        type: "IN_PERSON" as const,
+        status: "SCHEDULED" as const,
+        location: "Nişantaşı Klinik, 2. kat",
+        notes:
+          "Kontrol görüşmesi: son iki haftanın Tanita sonuçları ve akşam öğünü alternatifleri konuşulacak.",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      return delay({ items: [appt], next: appt });
+    },
     createAppointment: notInDemo,
     updateAppointment: notInDemo,
     messages: async (clientId) => {

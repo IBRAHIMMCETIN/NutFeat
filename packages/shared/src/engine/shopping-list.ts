@@ -58,6 +58,16 @@ export function shoppingItemName(name: string): string {
   return trimmed.replace(UNIT_PREFIX, "") || trimmed;
 }
 
+const PORTION_IN_NAME = new RegExp(
+  String.raw`(?:^|\s|\()\d+(?:[.,]\d+)?\s*(?:${FoodUnitSchema.options.join("|")})(?=\s|\)|$)`,
+  "iu",
+);
+
+/** Besin adı zaten adet/porsiyon bilgisi taşıyor mu: "1 Adet Muz (Orta)", "8 Adet Fındık" → true. */
+export function nameHasPortion(name: string): boolean {
+  return PORTION_IN_NAME.test(name);
+}
+
 export function buildWeeklyShoppingList(
   plan: ShoppingPlanLike,
   options: {
@@ -137,12 +147,22 @@ export function formatShoppingAmount(amount: number, measure: FoodMeasure): stri
   return `${nf1.format(Math.round(amount))} ${measure}`;
 }
 
-/** Bir kalemin tam miktar metni: `14 Adet (≈ 700 g)` veya `1,4 kg`. */
+/** Ortalama bir yumurtanın kabuksuz ağırlığı; gramla yazılan yumurtada adet tahmini için baz alınır. */
+export const EGG_GRAMS = 60;
+const isEgg = (name: string) => /yumurta/iu.test(name) && !/(tozu|makarna|erişte)/iu.test(name);
+
+/**
+ * Bir kalemin tam miktar metni: `14 Adet (≈ 700 g)` veya `1,4 kg`. Yumurta gramla yazıldıysa
+ * yaklaşık adet de eklenir (1 yumurta = 60 g): `18 Adet (≈ 1,1 kg)`.
+ */
 export function formatShoppingItemAmount(item: ShoppingListItem): string {
   const amount = formatShoppingAmount(item.totalAmount, item.measure);
-  return item.totalCount
-    ? `${nf1.format(item.totalCount.count)} ${item.totalCount.unit} (≈ ${amount})`
-    : amount;
+  if (item.totalCount) return `${nf1.format(item.totalCount.count)} ${item.totalCount.unit} (≈ ${amount})`;
+  if (item.measure === "g" && isEgg(item.name)) {
+    const count = Math.max(1, Math.round(item.totalAmount / EGG_GRAMS));
+    return `${nf1.format(count)} Adet (≈ ${amount})`;
+  }
+  return amount;
 }
 
 /** Panoya kopyalanacak düz metin liste. */

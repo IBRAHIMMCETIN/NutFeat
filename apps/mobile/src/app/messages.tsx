@@ -1,11 +1,18 @@
 import { Feather } from "@expo/vector-icons";
-import { MESSAGE_MAX_LENGTH, type Message, type MessagesPage } from "@nutfeat/shared";
+import {
+  MESSAGE_MAX_LENGTH,
+  MESSAGE_QUICK_EMOJIS,
+  insertEmoji,
+  type Message,
+  type MessagesPage,
+} from "@nutfeat/shared";
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -35,6 +42,16 @@ export default function MessagesScreen() {
   const clientId = useClientId();
   const dietitian = useMe().data?.dietitian ?? null;
   const [text, setText] = useState("");
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const selection = useRef<{ start: number; end: number } | null>(null);
+  const [caret, setCaret] = useState<{ start: number; end: number } | undefined>(undefined);
+  const addEmoji = (emoji: string) => {
+    const next = insertEmoji(text, selection.current, emoji, MESSAGE_MAX_LENGTH);
+    tapHaptic();
+    setText(next.text);
+    selection.current = { start: next.caret, end: next.caret };
+    setCaret({ start: next.caret, end: next.caret });
+  };
   const queryKey = useMemo(() => ["messages", clientId] as const, [clientId]);
 
   const q = useInfiniteQuery({
@@ -71,6 +88,9 @@ export default function MessagesScreen() {
     onMutate: () => tapHaptic(),
     onSuccess: (message: Message) => {
       setText("");
+      setEmojiOpen(false);
+      selection.current = null;
+      setCaret(undefined);
       qc.setQueryData<InfiniteData<MessagesPage, string | null>>(queryKey, (old) => {
         const [first, ...rest] = old?.pages ?? [];
         if (!old || !first) return old;
@@ -166,10 +186,53 @@ export default function MessagesScreen() {
 
         <View className="gap-2 border-t border-hairline bg-offwhite px-4 pb-3 pt-3">
           <ErrorText error={q.error ?? send.error} />
+          {emojiOpen && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="always"
+              accessibilityLabel="Hızlı emoji şeridi"
+              contentContainerStyle={{ gap: 4, paddingHorizontal: 2 }}
+              className="rounded-3xl border border-hairline bg-ivory py-1.5"
+            >
+              {MESSAGE_QUICK_EMOJIS.map((emoji) => (
+                <Pressable
+                  key={emoji}
+                  onPress={() => addEmoji(emoji)}
+                  accessibilityLabel={`${emoji} ekle`}
+                  hitSlop={4}
+                  className="h-10 w-10 items-center justify-center rounded-full active:bg-champagne"
+                >
+                  <Text style={{ fontSize: 22 }}>{emoji}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
           <View className="flex-row items-end gap-2">
+            <Pressable
+              onPress={() => {
+                tapHaptic();
+                setEmojiOpen((v) => !v);
+              }}
+              accessibilityLabel={emojiOpen ? "Emoji şeridini kapat" : "Emoji ekle"}
+              accessibilityState={{ expanded: emojiOpen }}
+              className={`h-11 w-11 items-center justify-center rounded-full border border-hairline ${
+                emojiOpen ? "bg-champagne" : "bg-ivory"
+              }`}
+            >
+              <Feather name={emojiOpen ? "x" : "smile"} size={20} color="#9C7A47" />
+            </Pressable>
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={(v) => {
+                setText(v);
+                setCaret(undefined);
+              }}
+              selection={caret}
+              onSelectionChange={(e) => {
+                selection.current = e.nativeEvent.selection;
+                setCaret(undefined);
+              }}
               multiline
               maxLength={MESSAGE_MAX_LENGTH}
               placeholder="Mesajınızı yazın…"

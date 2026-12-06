@@ -152,7 +152,7 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
           onSubmit={submit}
           className="mb-6 space-y-4 rounded-2xl bg-bg-surface p-5 ring-1 ring-border-soft"
         >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
             <Field label="Ölçüm tarihi">
               <input
                 className="input"
@@ -200,7 +200,7 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
 
       {items.length > 0 && (
         <>
-          <div className="mb-4 grid grid-cols-3 gap-3 md:grid-cols-6">
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {METRICS.map((m) => (
               <button
                 key={m.key}

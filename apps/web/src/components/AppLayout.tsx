@@ -96,7 +96,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <div className="pl-64">
+      <div className="min-w-0 pl-64">
         <header className="glass sticky top-0 z-10 flex h-16 items-center justify-end gap-3 border-b px-10">
           {config.useMock && (
             <span className="mr-auto rounded-full border border-hairline bg-champagne px-3 py-1 text-xs text-champagne-gold">
@@ -105,10 +105,10 @@ export function AppLayout() {
           )}
           <NotificationsMenu />
           {user && (
-            <div className="flex items-center gap-3">
-              <div className="text-right leading-tight">
-                <p className="text-sm font-medium text-text-primary">{user.name}</p>
-                <p className="text-xs text-text-secondary">{user.email}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="min-w-0 max-w-[16rem] text-right leading-tight">
+                <p className="truncate text-sm font-medium text-text-primary">{user.name}</p>
+                <p className="truncate text-xs text-text-secondary">{user.email}</p>
               </div>
               <Link to="/settings" aria-label="Profilim" className="rounded-full transition hover:opacity-80">
                 <Avatar name={user.name} size="sm" src={me.data?.avatarUrl} />

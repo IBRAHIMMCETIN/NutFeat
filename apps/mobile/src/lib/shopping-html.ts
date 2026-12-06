@@ -1,7 +1,13 @@
-import { formatShoppingItemAmount, type ShoppingList } from "@nutfeat/shared";
+import {
+  formatShoppingItemAmount,
+  planTitleWithoutClient,
+  stripEmoji,
+  type ShoppingList,
+} from "@nutfeat/shared";
 
+/** HTML kaçışı + emoji temizliği (PDF fontunda `⊠` kutucuğu basılmasın). */
 const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  stripEmoji(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
  * Alışveriş listesinin yazdırılabilir HTML'i (expo-print → PDF). Soft & Luxury renkleri,
@@ -47,7 +53,7 @@ export function shoppingListHtml(input: {
 <body>
 <header>
   <div><h1>Haftalık Alışveriş Listesi</h1>
-  <div class="meta">${esc(input.clientName)} · ${esc(input.planTitle)} · ${input.list.days} günlük toplam</div></div>
+  <div class="meta">${esc(input.clientName)} · ${esc(planTitleWithoutClient(input.planTitle, input.clientName))} · ${input.list.days} günlük toplam</div></div>
   <div class="brand">NutFeat</div>
 </header>
 ${groups || '<p class="meta">Planda listelenecek besin yok.</p>'}

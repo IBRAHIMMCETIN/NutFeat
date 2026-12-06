@@ -61,7 +61,16 @@ describe("PDF belge tanımları", () => {
   });
 
   it("kalem miktarı porsiyon ve gram/ml gösterir", () => {
-    expect(plannedItemAmount(plan.meals[0]!.items[0]!)).toBe("2 Adet (L) · 100 g");
+    // Ad zaten "2 Adet" içeriyor: miktar sütununda tekrar yazılmaz, yalnızca net gramaj.
+    expect(plannedItemAmount(plan.meals[0]!.items[0]!)).toBe("100 g");
+    expect(
+      plannedItemAmount({
+        name: "Yumurta (L)",
+        grams: 100,
+        portion: { key: "L", count: 2, short: "L", unit: "Adet", gramsPerUnit: 50 },
+      }),
+    ).toBe("2 Adet (L) · 100 g");
+    expect(plannedItemAmount({ name: "1 Adet Muz (Orta)", grams: 105 })).toBe("105 g");
     expect(plannedItemAmount(plan.meals[0]!.items[1]!)).toBe("200 ml");
   });
 
@@ -73,6 +82,29 @@ describe("PDF belge tanımları", () => {
     expect(text).toContain("Yumurta");
     expect(text).toContain("14 Adet");
     expect(text).toContain("1,4 L");
+  });
+
+  it("emojileri temizler, plan başlığında tam danışan adını kullanır ve adı tekrarlamaz", () => {
+    const p: DietPlan = {
+      ...plan,
+      title: "Danışan — Beslenme Planı",
+      notes: "Harika gidiyorsun 👏💪",
+      meals: [{ ...plan.meals[0]!, note: "Bol su 💧 için", items: [{ name: "🍎 Elma", grams: 150 }] }],
+    };
+    const doc = dietPlanDocDefinition({ plan: p, clientName: "Danışan 1", branding });
+    const text = JSON.stringify(doc.content);
+    expect(text).toContain("Danışan 1 — Beslenme Planı");
+    expect(text).toContain("Harika gidiyorsun");
+    expect(text).toContain("Diyetisyen notu: Bol su için");
+    expect(text).toContain('"Elma"');
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+
+    const list = buildWeeklyShoppingList(p);
+    const shop = JSON.stringify(
+      shoppingListDocDefinition({ list, clientName: "Danışan 1", planTitle: p.title, branding }).content,
+    );
+    expect(shop).toContain("Beslenme Planı  ·  7 günlük");
+    expect(shop.match(/Danışan 1/g)).toHaveLength(1);
   });
 
   it("dosya adını Türkçe karakterlerden arındırır", () => {

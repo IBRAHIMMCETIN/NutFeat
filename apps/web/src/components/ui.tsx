@@ -35,9 +35,9 @@ export function Card({ className = "", children }: { className?: string; childre
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="font-serif text-xl text-text-primary">{children}</h2>
-      {action}
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <h2 className="min-w-0 font-serif text-xl text-text-primary">{children}</h2>
+      {action && <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">{action}</div>}
     </div>
   );
 }
@@ -53,13 +53,13 @@ export function PageHeader({
 }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0 max-w-full">
         {eyebrow && (
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-gold-dark">
             {eyebrow}
           </p>
         )}
-        <h1 className="font-serif text-3xl text-text-primary md:text-4xl">{title}</h1>
+        <h1 className="break-words font-serif text-3xl text-text-primary md:text-4xl">{title}</h1>
       </div>
       {action}
     </header>

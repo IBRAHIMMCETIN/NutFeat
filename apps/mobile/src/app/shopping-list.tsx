@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import {
   buildWeeklyShoppingList,
   formatShoppingItemAmount,
+  planTitleWithoutClient,
   shoppingListToText,
   type FoodCategory,
 } from "@nutfeat/shared";
@@ -115,8 +116,8 @@ export default function ShoppingListScreen() {
       {list && (
         <>
           <Body>
-            {plan.data?.title} planınızdaki tüm öğün besinlerinin {list.days} günlük toplam miktarı.
-            Aldıklarınızı işaretleyebilirsiniz.
+            {plan.data ? planTitleWithoutClient(plan.data.title, clientName) : ""} planınızdaki tüm öğün
+            besinlerinin {list.days} günlük toplam miktarı. Aldıklarınızı işaretleyebilirsiniz.
           </Body>
           <View className="flex-row gap-2">
             <Pressable

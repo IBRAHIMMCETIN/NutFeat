@@ -123,7 +123,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
     if (mode !== "new" || !client.data || targets) return;
     setTargets(client.data.targets);
     setMeals(defaultMeals(client.data.targets.kcal));
-    setTitle(`${client.data.fullName.split(" ")[0]} — Beslenme Planı`);
+    setTitle(`${client.data.fullName.trim()} — Beslenme Planı`);
   }, [mode, client.data, targets]);
 
   // Düzenleme: aktif planı ve besinlerini forma doldur.
@@ -296,8 +296,9 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
           <ClinicalTargetBand
             clientId={clientId}
             onApply={(t) => {
-              setTargets((prev) =>
-                prev && { ...prev, kcal: t.targetKcal, protein: t.proteinG, carbs: t.carbsG, fat: t.fatG },
+              setTargets(
+                (prev) =>
+                  prev && { ...prev, kcal: t.targetKcal, protein: t.proteinG, carbs: t.carbsG, fat: t.fatG },
               );
               setMeals((ms) => rescaleMealTargets(ms, t.targetKcal));
             }}

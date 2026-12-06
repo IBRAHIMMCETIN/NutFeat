@@ -7,6 +7,43 @@ export const MessageSenderRoleSchema = z.enum(MESSAGE_SENDER_ROLES);
 export type MessageSenderRole = z.infer<typeof MessageSenderRoleSchema>;
 
 export const MESSAGE_MAX_LENGTH = 2000;
+/** Diyetisyen ↔ danışan mesajlaşmasında hızlı emoji seçicide gösterilen sık kullanılan set (web + mobil). */
+export const MESSAGE_QUICK_EMOJIS = [
+  "😊",
+  "👋",
+  "👏",
+  "💪",
+  "🌟",
+  "❤️",
+  "🙏",
+  "👍",
+  "🥗",
+  "🍎",
+  "🥑",
+  "💧",
+  "🏃‍♀️",
+  "⚖️",
+  "🍵",
+  "🍋",
+] as const;
+
+/**
+ * Metindeki seçimin yerine (veya imlecin olduğu yere) emoji ekler. Azami uzunluğu aşacaksa metin
+ * değişmez; böylece emoji yarıdan bölünmüş (geçersiz vekil çift) olarak kaydedilmez.
+ */
+export function insertEmoji(
+  text: string,
+  selection: { start: number; end: number } | null | undefined,
+  emoji: string,
+  maxLength: number = MESSAGE_MAX_LENGTH,
+): { text: string; caret: number } {
+  const start = Math.min(Math.max(selection?.start ?? text.length, 0), text.length);
+  const end = Math.min(Math.max(selection?.end ?? start, start), text.length);
+  const next = text.slice(0, start) + emoji + text.slice(end);
+  if (next.length > maxLength) return { text, caret: end };
+  return { text: next, caret: start + emoji.length };
+}
+
 /** Konuşma listesinde gösterilen son mesaj önizlemesinin azami uzunluğu. */
 export const MESSAGE_PREVIEW_LENGTH = 120;
 
@@ -82,10 +119,28 @@ export function messageReadAt(
   return mark && mark >= message.createdAt ? mark : undefined;
 }
 
-/** Tek satırlık önizleme: boşluklar sadeleşir, uzunsa `…` ile kısaltılır. */
+/** Metni görsel karakterlere (grapheme) böler; birleşik emojiler (👩‍⚕️, 🏃‍♀️, bayraklar) bölünmez. */
+function graphemes(text: string): string[] {
+  const Seg = (Intl as { Segmenter?: typeof Intl.Segmenter }).Segmenter;
+  if (Seg) return Array.from(new Seg("tr", { granularity: "grapheme" }).segment(text), (s) => s.segment);
+  return Array.from(text); // en azından vekil çiftler (surrogate pair) bölünmez
+}
+
+/**
+ * Tek satırlık önizleme: boşluklar sadeleşir, uzunsa `…` ile kısaltılır. Kesme grapheme sınırında
+ * yapılır; emoji yarıdan bölünüp `�` (geçersiz UTF-16) olarak kaydedilmez.
+ */
 export function messagePreview(text: string, max: number = MESSAGE_PREVIEW_LENGTH): string {
   const flat = text.replace(/\s+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  if (flat.length <= max) return flat;
+  const out: string[] = [];
+  let len = 0;
+  for (const g of graphemes(flat)) {
+    if (len + g.length > max - 1) break;
+    out.push(g);
+    len += g.length;
+  }
+  return `${out.join("").trimEnd()}…`;
 }
 
 /** `GET /api/clients/:clientId/messages` yanıtı. */
