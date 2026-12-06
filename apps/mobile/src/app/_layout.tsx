@@ -116,6 +116,7 @@ export default function RootLayout() {
             <Stack.Screen name="kvkk" options={{ gestureEnabled: false }} />
             <Stack.Screen name="meal-log" options={{ presentation: "modal" }} />
             <Stack.Screen name="notifications" />
+            <Stack.Screen name="shopping-list" />
             <Stack.Screen name="profile" />
           </Stack>
         </AuthProvider>

@@ -46,6 +46,20 @@ import type { NotificationPrefs, UpdateNotificationPrefsInput } from "../schemas
 import type { RegisterPushTokenInput } from "../schemas/media.js";
 import type { MeasurementDeltas } from "../engine/tanita.js";
 import type { ReviewStatus } from "../domain/enums.js";
+import type { Appointment, CreateAppointmentInput, UpdateAppointmentInput } from "../schemas/appointment.js";
+
+/** `GET /api/appointments` — takvim satırı (WhatsApp hatırlatması için danışan adı/telefonu dahil). */
+export type AppointmentWithClient = Appointment & {
+  clientName: string;
+  clientPhone: string | null;
+  clientAvatarUrl: string | null;
+};
+
+export interface ClientAppointmentsResponse {
+  items: Appointment[];
+  /** Yaklaşan sonraki (planlı, bitmemiş) randevu. */
+  next: Appointment | null;
+}
 
 export type MeasurementView = BodyMeasurement & { delta: MeasurementDeltas };
 
@@ -406,6 +420,27 @@ export class ApiClient {
     this.request<{ ok: true }>("POST", "api/me/push-token", { body: input });
   updateNotificationPrefs = (input: UpdateNotificationPrefsInput) =>
     this.request<NotificationPrefs>("PATCH", "api/me/notification-prefs", { body: input });
+
+  // --- Randevular ---
+  appointments = (params: { from?: string; to?: string } = {}) =>
+    this.request<{ from: string; to: string; items: AppointmentWithClient[] }>("GET", "api/appointments", {
+      query: params,
+    });
+  clientAppointments = (clientId: string) =>
+    this.request<ClientAppointmentsResponse>(
+      "GET",
+      `api/clients/${encodeURIComponent(clientId)}/appointments`,
+    );
+  createAppointment = (clientId: string, input: CreateAppointmentInput) =>
+    this.request<Appointment>("POST", `api/clients/${encodeURIComponent(clientId)}/appointments`, {
+      body: input,
+    });
+  updateAppointment = (clientId: string, appointmentId: string, input: UpdateAppointmentInput) =>
+    this.request<Appointment>(
+      "PATCH",
+      `api/clients/${encodeURIComponent(clientId)}/appointments/${encodeURIComponent(appointmentId)}`,
+      { body: input },
+    );
 
   // --- Super Admin ---
   adminOverview = () => this.request<AdminOverview>("GET", "api/admin/overview");

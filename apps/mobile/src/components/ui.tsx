@@ -1,5 +1,4 @@
-import { useEffect, type ReactNode } from "react";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { type ReactNode } from "react";
 import { tapHaptic } from "../lib/haptics";
 import {
   ActivityIndicator,
@@ -96,14 +95,51 @@ export function ErrorText({ error }: { error: unknown }) {
   );
 }
 
+/** Yüzdeyi 0–100 aralığında tam sayıya sabitler (hedef 0 ise 0). */
+export function progressPct(current: number, target: number): number {
+  if (!Number.isFinite(current) || !Number.isFinite(target) || target <= 0) return 0;
+  return Math.min(100, Math.max(0, Math.round((current / target) * 100)));
+}
+
+/**
+ * Track/fill ilerleme çubuğu. NativeWind className + Reanimated yüzde genişliği bazı
+ * platformlarda (özellikle Expo Web) dolguyu 0 genişlikte bırakıyordu; burada yalnızca
+ * düz style değerleri kullanılır, böylece iOS/Android/Web'de aynı şekilde dolar.
+ */
+export function ProgressBar({
+  current,
+  target,
+  height = 8,
+  accessibilityLabel,
+}: {
+  current: number;
+  target: number;
+  height?: number;
+  accessibilityLabel?: string;
+}) {
+  const pct = progressPct(current, target);
+  const done = target > 0 && current >= target;
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min: 0, max: 100, now: pct }}
+      style={{ height, width: "100%", borderRadius: 999, overflow: "hidden", backgroundColor: "#EFE8DC" }}
+    >
+      <View
+        style={{
+          height,
+          width: `${pct}%`,
+          borderRadius: 999,
+          backgroundColor: done ? "#7A9178" : "#B89356",
+        }}
+      />
+    </View>
+  );
+}
+
 /** İnce makro ilerleme çubuğu (Protein / Karbonhidrat / Yağ). */
 export function MacroBar({ label, value, target }: { label: string; value: number; target: number }) {
-  const pct = target > 0 ? Math.min(100, (value / target) * 100) : 0;
-  const width = useSharedValue(0);
-  useEffect(() => {
-    width.value = withSpring(pct, { damping: 15, stiffness: 110 });
-  }, [pct, width]);
-  const barStyle = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return (
     <View className="gap-1.5">
       <View className="flex-row justify-between">
@@ -112,9 +148,7 @@ export function MacroBar({ label, value, target }: { label: string; value: numbe
           {fmt1(value)} g / {fmt1(target)} g
         </Text>
       </View>
-      <View className="h-1.5 overflow-hidden rounded-full bg-champagne">
-        <Animated.View className="h-full rounded-full bg-champagne-gold" style={barStyle} />
-      </View>
+      <ProgressBar current={value} target={target} height={6} accessibilityLabel={label} />
     </View>
   );
 }

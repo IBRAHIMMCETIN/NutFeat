@@ -7,6 +7,7 @@ import { healthRoutes } from "./health/health.routes.js";
 import { mealLogsRoutes } from "./meal-logs/meal-logs.routes.js";
 import { meRoutes } from "./me/me.routes.js";
 import { adminRoutes } from "./admin/admin.routes.js";
+import { appointmentsRoutes } from "./appointments/appointments.routes.js";
 import { daysRoutes } from "./days/days.routes.js";
 import { labResultsRoutes } from "./lab-results/lab-results.routes.js";
 import { measurementsRoutes } from "./measurements/measurements.routes.js";
@@ -28,5 +29,6 @@ export const allRoutes: Route[] = [
   ...measurementsRoutes,
   ...labResultsRoutes,
   ...profileRoutes,
+  ...appointmentsRoutes,
   ...adminRoutes,
 ];

@@ -1,18 +1,18 @@
 import { Feather } from "@expo/vector-icons";
 import { DEFAULT_STEPS_TARGET, STEPS_QUICK_ADD } from "@nutfeat/shared";
 import { Link, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { CalorieGauge } from "../../components/CalorieGauge";
 import { DietitianComment, ReviewBadge } from "../../components/Review";
 import { GaugeCardSkeleton, MealRowSkeleton } from "../../components/Skeleton";
 import { SwipeMealRow } from "../../components/SwipeMealRow";
-import { Body, Card, ErrorText, MacroBar, Screen } from "../../components/ui";
+import { Body, Card, ErrorText, MacroBar, ProgressBar, Screen } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { catalogItems, useAddWater, useQuickPlanLog, useSetSteps } from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
-import { useActivePlan, useMe, useNotifications, useToday } from "../../lib/queries";
+import { useActivePlan, useAppointments, useMe, useNotifications, useToday } from "../../lib/queries";
+import { NextAppointmentCard } from "../../components/NextAppointmentCard";
 import { Avatar } from "../../components/Avatar";
 
 const WATER_STEPS = [200, 250, 500] as const;
@@ -33,6 +33,7 @@ export default function HomeScreen() {
   const profile = me.data?.profile as { fullName?: string } | null;
   const dietitian = me.data?.dietitian ?? null;
   const unread = useNotifications().data?.unreadCount ?? 0;
+  const nextAppointment = useAppointments().data?.next ?? null;
   const firstName = (profile?.fullName ?? (state.status === "signedIn" ? state.user.name : "")).split(" ")[0];
   const summary = today.data?.summary;
   const upcoming = plan.data ? nextMeal(plan.data, now) : null;
@@ -81,6 +82,8 @@ export default function HomeScreen() {
           </View>
         </Card>
       )}
+
+      {nextAppointment && <NextAppointmentCard appointment={nextAppointment} />}
 
       <ErrorText error={me.error ?? plan.error ?? today.error} />
 
@@ -181,7 +184,11 @@ export default function HomeScreen() {
             {liters(summary?.waterConsumedMl ?? 0)} / {liters(summary?.waterTargetMl ?? 0)} L
           </Text>
         </View>
-        <WaterTrack pct={summary?.waterCompletionPct ?? 0} />
+        <ProgressBar
+          current={summary?.waterConsumedMl ?? 0}
+          target={summary?.waterTargetMl ?? 0}
+          accessibilityLabel="Su hedefi ilerlemesi"
+        />
         <View className="flex-row gap-2">
           {WATER_STEPS.map((ml) => (
             <Pressable
@@ -195,17 +202,13 @@ export default function HomeScreen() {
         </View>
       </Card>
 
-      <StepsCard
-        steps={summary?.steps ?? 0}
-        target={summary?.targetSteps || DEFAULT_STEPS_TARGET}
-        pct={summary?.stepsCompletionPct ?? 0}
-      />
+      <StepsCard steps={summary?.steps ?? 0} target={summary?.targetSteps || DEFAULT_STEPS_TARGET} />
     </Screen>
   );
 }
 
 /** Günlük adım: +1.000 / +2.500 hızlı artış, manuel toplam girişi ve hedef ilerleme çubuğu. */
-function StepsCard({ steps, target, pct }: { steps: number; target: number; pct: number }) {
+function StepsCard({ steps, target }: { steps: number; target: number }) {
   const setSteps = useSetSteps();
   const [draft, setDraft] = useState("");
   const save = () => {
@@ -223,7 +226,7 @@ function StepsCard({ steps, target, pct }: { steps: number; target: number; pct:
           {stepsFmt(steps)} / {stepsFmt(target)} adım
         </Text>
       </View>
-      <WaterTrack pct={pct} />
+      <ProgressBar current={steps} target={target} accessibilityLabel="Adım hedefi ilerlemesi" />
       <View className="flex-row gap-2">
         {STEPS_QUICK_ADD.map((n) => (
           <Pressable
@@ -258,19 +261,5 @@ function StepsCard({ steps, target, pct }: { steps: number; target: number; pct:
         </Pressable>
       </View>
     </Card>
-  );
-}
-
-/** Su / adım ilerleme çubuğu (makro çubuklarıyla aynı yay animasyonu). */
-function WaterTrack({ pct }: { pct: number }) {
-  const width = useSharedValue(0);
-  useEffect(() => {
-    width.value = withSpring(Math.min(100, pct), { damping: 15, stiffness: 110 });
-  }, [pct, width]);
-  const style = useAnimatedStyle(() => ({ width: `${width.value}%` }));
-  return (
-    <View className="h-2 overflow-hidden rounded-full bg-champagne">
-      <Animated.View className="h-full rounded-full bg-champagne-gold" style={style} />
-    </View>
   );
 }

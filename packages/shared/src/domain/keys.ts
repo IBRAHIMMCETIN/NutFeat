@@ -38,6 +38,8 @@ export const keys = {
   notificationSk: (ts: string, notificationId: string) => `NOTIF#${ts}#${notificationId}`,
   /** Expo push token kaydı (PK = CLIENT#<cId>), cihaz başına bir kayıt. */
   pushTokenSk: (deviceId: string) => `PUSH#${deviceId}`,
+  /** Randevu kaydı (PK = CLIENT#<cId>); diyetisyen takvimi GSI1 `TENANT#t#APPT` üzerinden okunur. */
+  appointmentSk: (appointmentId: string) => `APPT#${appointmentId}`,
 
   gsi1: {
     allTenants: () => "ALL_TENANTS",
@@ -51,6 +53,10 @@ export const keys = {
     labReview: (tenantId: string, status: ReviewStatus) => `TENANT#${tenantId}#LAB#${status}`,
     /** Tahlil kuyruğu sıralama anahtarı: yükleme anı → danışan → tahlil. */
     labReviewSk: (createdAt: string, clientId: string, labId: string) => `${createdAt}#${clientId}#${labId}`,
+    /** Kiracının randevu takvimi; SK = UTC başlangıç anı → danışan → randevu (zaman sıralı). */
+    tenantAppointments: (tenantId: string) => `TENANT#${tenantId}#APPT`,
+    appointmentSk: (scheduledAtUtc: string, clientId: string, appointmentId: string) =>
+      `${scheduledAtUtc}#${clientId}#${appointmentId}`,
     tenantSupplements: (tenantId: string, status: SupplementStatus) => `TENANT#${tenantId}#SUPP#${status}`,
   },
 } as const;
@@ -67,4 +73,5 @@ export const SK_PREFIX = {
   supplementLog: "SUPP_LOG#",
   notification: "NOTIF#",
   pushToken: "PUSH#",
+  appointment: "APPT#",
 } as const;

@@ -24,6 +24,20 @@ export default function MealsScreen() {
         <Heading className="text-3xl">{plan.data?.title ?? "Günlük Diyet Planım"}</Heading>
         {plan.data && <Body>Günlük hedef {formatMacroLine(plan.data.dailyTargets)}</Body>}
       </View>
+      {plan.data && (
+        <Pressable
+          onPress={() => router.push("/shopping-list")}
+          accessibilityRole="button"
+          className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-champagne px-4 py-3 active:opacity-80"
+        >
+          <Feather name="shopping-bag" size={18} color="#9C7A47" />
+          <View className="flex-1">
+            <Text className="font-sans-medium text-sm text-text-primary">Haftalık Alışveriş Listesi</Text>
+            <Body className="text-[11px]">Planınızdaki besinlerin 7 günlük toplam miktarları</Body>
+          </View>
+          <Feather name="chevron-right" size={18} color="#9C7A47" />
+        </Pressable>
+      )}
       <ErrorText error={plan.error} />
       {plan.isLoading && <MealRowSkeleton rows={3} />}
       {plan.data === null && (

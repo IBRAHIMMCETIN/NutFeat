@@ -90,3 +90,26 @@ export function useNotifications() {
     queryFn: () => api.notifications(),
   });
 }
+
+/** Danışanın randevuları + yaklaşan sonraki randevu (ana sayfa kartı). */
+export function useAppointments() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  return useQuery({
+    queryKey: ["appointments", clientId],
+    enabled: !!clientId,
+    refetchInterval: 120_000,
+    queryFn: () => api.clientAppointments(clientId),
+  });
+}
+
+/** Aktif plandaki besinlerin katalog kayıtları (alışveriş listesi kategorileri için). */
+export function usePlanFoods(foodIds: readonly string[]) {
+  const { api } = useAuth();
+  return useQuery({
+    queryKey: ["foods-by-ids", foodIds.join(",")],
+    enabled: foodIds.length > 0,
+    staleTime: 10 * 60_000,
+    queryFn: () => api.foodsByIds(foodIds),
+  });
+}

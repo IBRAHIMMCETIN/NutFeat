@@ -1,4 +1,13 @@
-import { CalendarDays, ClipboardCheck, FlaskConical, Home, LogOut, UserRound, Users } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  ClipboardCheck,
+  FlaskConical,
+  Home,
+  LogOut,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, Outlet } from "react-router";
@@ -13,6 +22,7 @@ const NAV = [
   { to: "/clients", label: "Danışanlar", icon: Users },
   { to: "/reviews", label: "Öğün İncelemeleri", icon: ClipboardCheck },
   { to: "/diet-plans", label: "Diyet Planları", icon: CalendarDays },
+  { to: "/appointments", label: "Randevular", icon: CalendarClock },
   { to: "/labs", label: "Tahliller", icon: FlaskConical },
   { to: "/settings", label: "Profilim", icon: UserRound },
 ];

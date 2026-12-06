@@ -14,3 +14,4 @@ export * from "./summary.js";
 export * from "./auth.js";
 export * from "./profile.js";
 export * from "./admin.js";
+export * from "./appointment.js";

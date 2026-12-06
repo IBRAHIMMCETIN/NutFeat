@@ -45,6 +45,10 @@ export type ApiLike = Pick<
   | "avatarUploadUrl"
   | "setAvatar"
   | "updateMyProfile"
+  | "appointments"
+  | "clientAppointments"
+  | "createAppointment"
+  | "updateAppointment"
   | "adminOverview"
   | "adminDietitians"
   | "adminCreateDietitian"
@@ -392,6 +396,10 @@ export function createMockApi(): ApiLike {
     avatarUploadUrl: notInDemo,
     setAvatar: notInDemo,
     updateMyProfile: notInDemo,
+    appointments: async () => delay({ from: now(), to: now(), items: [] }),
+    clientAppointments: async () => delay({ items: [], next: null }),
+    createAppointment: notInDemo,
+    updateAppointment: notInDemo,
     adminOverview: notInDemo,
     adminDietitians: async () => delay({ items: [] }),
     adminCreateDietitian: notInDemo,

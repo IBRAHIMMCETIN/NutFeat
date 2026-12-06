@@ -7,6 +7,9 @@ import { Link, useParams } from "react-router";
 import { ClientLabs } from "../components/ClientLabs";
 import { ClinicalSummaryCard, DemographicsCard } from "../components/ClinicalProfile";
 import { MealHistory } from "../components/MealHistory";
+import { NextAppointmentCard } from "../components/NextAppointmentCard";
+import { PlanPdfButton } from "../components/PlanPdfButton";
+import { ShoppingListPanel } from "../components/ShoppingListPanel";
 import { MeasurementsPanel } from "../components/MeasurementsPanel";
 import { WeeklyWellness } from "../components/WeeklyWellness";
 import { PlanView } from "../components/PlanView";
@@ -88,6 +91,7 @@ export function ClientDetailPage() {
             {save.isSuccess && <p className="text-sm text-status-success">Hedefler güncellendi.</p>}
             <ErrorNote error={save.error} />
           </Card>
+          {c && <NextAppointmentCard clientId={clientId} clientName={c.fullName} phone={c.phone ?? null} />}
           <ClinicalSummaryCard clientId={clientId} />
           {c && <DemographicsCard client={c} />}
           {c && (
@@ -110,12 +114,15 @@ export function ClientDetailPage() {
           <SectionTitle
             action={
               plan.data ? (
-                <Link
-                  to={`/clients/${clientId}/diet-plan/edit`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-champagne-gold/50 bg-offwhite px-3.5 py-2 text-sm text-champagne-gold transition hover:bg-champagne"
-                >
-                  <PenLine className="h-4 w-4" /> Planı Düzenle
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  {c && <PlanPdfButton clientId={clientId} clientName={c.fullName} plan={plan.data} />}
+                  <Link
+                    to={`/clients/${clientId}/diet-plan/edit`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-champagne-gold/50 bg-offwhite px-3.5 py-2 text-sm text-champagne-gold transition hover:bg-champagne"
+                  >
+                    <PenLine className="h-4 w-4" /> Planı Düzenle
+                  </Link>
+                </div>
               ) : undefined
             }
           >
@@ -143,6 +150,11 @@ export function ClientDetailPage() {
         </Card>
       </div>
 
+      {plan.data && c && (
+        <div className="mt-6">
+          <ShoppingListPanel plan={plan.data} clientName={c.fullName} />
+        </div>
+      )}
       <div className="mt-6">
         <MeasurementsPanel clientId={clientId} />
       </div>

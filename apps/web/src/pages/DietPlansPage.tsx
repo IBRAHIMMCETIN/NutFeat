@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PenLine } from "lucide-react";
 import { Link } from "react-router";
+import { PlanPdfButton } from "../components/PlanPdfButton";
 import { ListRowsSkeleton } from "../components/Skeleton";
 import { Avatar, Card, ErrorNote, PageHeader } from "../components/ui";
 import { formatMacroLine } from "@nutfeat/shared";
@@ -28,6 +29,7 @@ export function DietPlansPage() {
               </Link>
               <p className="num text-xs text-text-secondary">Hedef {formatMacroLine(c.targets)}</p>
             </div>
+            <PlanPdfButton clientId={c.clientId} clientName={c.fullName} />
             <Link
               to={`/clients/${c.clientId}/diet-plan/new`}
               className="inline-flex items-center gap-2 rounded-xl border border-accent-gold/60 px-3.5 py-2 text-sm text-accent-gold-dark transition hover:bg-bg-elevated"
