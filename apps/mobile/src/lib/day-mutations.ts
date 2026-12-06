@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
 import { useAuth } from "./auth";
 import { errorHaptic, successHaptic, tapHaptic } from "./haptics";
-import { withOptimisticMeal, withOptimisticWater } from "./optimistic";
+import { withOptimisticMeal, withOptimisticSteps, withOptimisticWater } from "./optimistic";
 import { todayIso, useClientId } from "./queries";
 
 /** Plandaki öğünün katalog besinleri (foodId'li kalemler) — hızlı onayla kaydedilebilecek olanlar. */
@@ -94,6 +94,28 @@ export function useAddWater() {
       cache.restore(ctx?.previous);
       errorHaptic();
       Alert.alert("Su kaydı eklenemedi", err instanceof Error ? err.message : "Lütfen tekrar deneyin.");
+    },
+    onSettled: () => cache.settle(),
+  });
+}
+
+/** Günün toplam adımını kaydeder (optimistic); hızlı artış butonları da yeni toplamı gönderir. */
+export function useSetSteps() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  const cache = useDayCache();
+  return useMutation({
+    mutationFn: (steps: number) => api.upsertSteps(clientId, todayIso(), { steps }),
+    onMutate: async (steps) => {
+      const previous = await cache.snapshot();
+      cache.set((day) => withOptimisticSteps(day, steps));
+      tapHaptic();
+      return { previous };
+    },
+    onError: (err, _steps, ctx) => {
+      cache.restore(ctx?.previous);
+      errorHaptic();
+      Alert.alert("Adım kaydedilemedi", err instanceof Error ? err.message : "Lütfen tekrar deneyin.");
     },
     onSettled: () => cache.settle(),
   });

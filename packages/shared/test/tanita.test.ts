@@ -50,3 +50,16 @@ describe("measurementTotalChange", () => {
     ).toEqual({ weightKg: -2.8, hipCm: -2.5 });
   });
 });
+
+describe("measurementTotalChange — işaret ve sıra", () => {
+  it("aynı gün girilen ölçümlerde kayıt zamanına göre son - ilk hesaplar (tabloyla tutarlı)", () => {
+    // DynamoDB'den rastgele kimlik sırasıyla gelse bile işaret tersine dönmemeli.
+    const items = [
+      { measuredAt: "2026-12-05", createdAt: "2026-12-05T10:00:00.000Z", weightKg: 81.2, muscleMassKg: 63.4 },
+      { measuredAt: "2026-12-05", createdAt: "2026-12-05T08:00:00.000Z", weightKg: 82, muscleMassKg: 63 },
+    ];
+    expect(measurementTotalChange(items)).toEqual({ weightKg: -0.8, muscleMassKg: 0.4 });
+    const rows = calculateMeasurementDeltas(items);
+    expect(rows[rows.length - 1]!.delta).toEqual({ weightKg: -0.8, muscleMassKg: 0.4 });
+  });
+});

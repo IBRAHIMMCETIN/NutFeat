@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { DayView } from "@nutfeat/shared/client";
-import { withOptimisticMeal, withOptimisticWater } from "./optimistic";
+import { withOptimisticMeal, withOptimisticSteps, withOptimisticWater } from "./optimistic";
 
 const day = {
   date: "2026-12-05",
   meals: [],
   water: [],
   sleep: null,
+  steps: null,
   summary: {
     consumedKcal: 0,
     targetKcal: 2000,
@@ -30,6 +31,9 @@ const day = {
     waterCompletionPct: 40,
     sleepDurationHours: null,
     sleepQuality: null,
+    steps: 0,
+    targetSteps: 8000,
+    stepsCompletionPct: 0,
     supplementsTakenCount: 0,
     supplementsPlannedCount: 0,
     supplementsCompletionPct: null,
@@ -58,5 +62,11 @@ describe("optimistic gün güncellemeleri", () => {
       waterConsumedMl: 1250,
       waterCompletionPct: 50,
     });
+  });
+
+  it("adımı yazar ve hedef yüzdesini günceller", () => {
+    const next = withOptimisticSteps(day, 6000);
+    expect(next.steps).toBe(6000);
+    expect(next.summary).toMatchObject({ steps: 6000, stepsCompletionPct: 75 });
   });
 });

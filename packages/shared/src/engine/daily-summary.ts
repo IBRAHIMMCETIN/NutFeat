@@ -1,6 +1,7 @@
 import type { MealType } from "../domain/enums.js";
 import type { MacroTotals } from "../schemas/nutrition.js";
 import type { DailySummaryMetrics } from "../schemas/summary.js";
+import { DEFAULT_STEPS_TARGET } from "../constants.js";
 import { calculateAdherenceScore } from "./adherence.js";
 import { sumMacroTotals } from "./macros.js";
 import { roundKcal, roundMacro, roundPct } from "./rounding.js";
@@ -13,6 +14,8 @@ export interface DailySummaryInput {
     carbs: number;
     fat: number;
     waterMl: number;
+    /** Günlük adım hedefi; verilmezse `DEFAULT_STEPS_TARGET`. */
+    steps?: number;
   };
   /** Aktif plandaki öğün sayısı. */
   plannedMealsCount: number;
@@ -21,6 +24,8 @@ export interface DailySummaryInput {
   /** O günün su loglarının toplamı (ml). */
   waterConsumedMl: number;
   sleep?: { durationHours: number; quality: number } | null;
+  /** Günün toplam adım sayısı (kayıt yoksa 0). */
+  steps?: number | null;
   supplementsTakenCount: number;
   supplementsPlannedCount: number;
 }
@@ -56,6 +61,8 @@ export function calculateDailySummary(input: DailySummaryInput): DailySummaryMet
 
   const waterConsumedMl = Math.max(0, Math.round(input.waterConsumedMl));
   const waterTargetMl = Math.max(0, Math.round(input.targets.waterMl));
+  const steps = Math.max(0, Math.round(input.steps ?? 0));
+  const targetSteps = Math.max(0, Math.round(input.targets.steps ?? DEFAULT_STEPS_TARGET));
   const supplementsPlannedCount = Math.max(0, Math.trunc(input.supplementsPlannedCount));
   const supplementsTakenCount = Math.min(
     Math.max(0, Math.trunc(input.supplementsTakenCount)),
@@ -85,8 +92,21 @@ export function calculateDailySummary(input: DailySummaryInput): DailySummaryMet
     waterCompletionPct: calculateCompletionPct(waterConsumedMl, waterTargetMl),
     sleepDurationHours: input.sleep ? roundMacro(input.sleep.durationHours) : null,
     sleepQuality: input.sleep ? input.sleep.quality : null,
+    steps,
+    targetSteps,
+    stepsCompletionPct: calculateCompletionPct(steps, targetSteps),
     supplementsTakenCount,
     supplementsPlannedCount,
     supplementsCompletionPct: calculateCompletionPct(supplementsTakenCount, supplementsPlannedCount),
   };
+}
+
+/**
+ * Dönem içi ortalama günlük adım: yalnızca adım girilen (> 0) günlerin ortalaması, tam sayıya
+ * yuvarlanır. Hiç kayıt yoksa `null` (kayıtsız günler ortalamayı sıfıra çekmez).
+ */
+export function averageLoggedSteps(values: readonly (number | null | undefined)[]): number | null {
+  const logged = values.filter((v): v is number => typeof v === "number" && v > 0);
+  if (logged.length === 0) return null;
+  return Math.round(logged.reduce((s, v) => s + v, 0) / logged.length);
 }

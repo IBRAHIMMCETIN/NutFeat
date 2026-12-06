@@ -29,3 +29,11 @@ export const UpsertSleepInputSchema = z.object({
   note: noteSchema(300).optional(),
 });
 export type UpsertSleepInput = z.infer<typeof UpsertSleepInputSchema>;
+
+/** `PUT .../days/:date/steps` — günün toplam adım sayısı (hızlı artış butonları da toplamı gönderir). */
+export const UpsertStepsInputSchema = z.object({
+  steps: z.number().int().nonnegative().max(100000),
+});
+export type UpsertStepsInput = z.infer<typeof UpsertStepsInputSchema>;
+
+export const STEPS_QUICK_ADD = [1000, 2500] as const;

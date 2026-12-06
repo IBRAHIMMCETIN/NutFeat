@@ -20,7 +20,7 @@ import type {
   ReviewMealActionRequest,
   UpsertMealLogInput,
 } from "../schemas/meal-log.js";
-import type { AddWaterInput, UpsertSleepInput } from "../schemas/wellness.js";
+import type { AddWaterInput, UpsertSleepInput, UpsertStepsInput } from "../schemas/wellness.js";
 import type { BodyMeasurement, CreateSelfMeasurementInput, CreateTanitaInput } from "../schemas/tanita.js";
 import type {
   CreateLabResultInput,
@@ -77,6 +77,13 @@ export interface DaySummaryRow extends DaySnapshot {
   date: string;
 }
 
+/** `GET /api/clients/:clientId/summaries` — günlük satırlar + dönem ortalaması. */
+export interface DaySummariesResponse {
+  items: DaySummaryRow[];
+  /** Adım girilen günlerin ortalaması (tam sayı); hiç adım kaydı yoksa `null`. */
+  avgSteps: number | null;
+}
+
 export type MealLogView = MealLog & { photoUrl: string | null };
 
 export interface DayView {
@@ -85,6 +92,8 @@ export interface DayView {
   meals: MealLogView[];
   water: { amountMl: number; loggedAt: string }[];
   sleep: { durationHours: number; quality: number; bedTime?: string; wakeTime?: string } | null;
+  /** Günün toplam adım sayısı (kayıt yoksa `null`). */
+  steps: number | null;
 }
 
 export interface MealPhotoUpload {
@@ -123,6 +132,8 @@ export type DaySnapshot = Pick<
   | "waterCompletionPct"
   | "sleepDurationHours"
   | "sleepQuality"
+  | "steps"
+  | "targetSteps"
   | "supplementsTakenCount"
   | "supplementsPlannedCount"
 >;
@@ -300,6 +311,14 @@ export class ApiClient {
         body: input,
       },
     );
+  upsertSteps = (clientId: string, date: string, input: UpsertStepsInput) =>
+    this.request<{ summary: DailySummaryMetrics }>(
+      "PUT",
+      `api/clients/${encodeURIComponent(clientId)}/days/${date}/steps`,
+      {
+        body: input,
+      },
+    );
   mealLogs = (clientId: string, days = 14) =>
     this.request<{ items: MealLogView[] }>("GET", `api/clients/${encodeURIComponent(clientId)}/meal-logs`, {
       query: { days: String(days) },
@@ -321,7 +340,7 @@ export class ApiClient {
     this.request<DietPlan>("GET", `api/clients/${encodeURIComponent(clientId)}/diet-plans/active`);
 
   daySummaries = (clientId: string, days = 7) =>
-    this.request<{ items: DaySummaryRow[] }>("GET", `api/clients/${encodeURIComponent(clientId)}/summaries`, {
+    this.request<DaySummariesResponse>("GET", `api/clients/${encodeURIComponent(clientId)}/summaries`, {
       query: { days: String(days) },
     });
 

@@ -102,7 +102,7 @@ export function NewClientPage() {
         </Card>
         <Card className="space-y-4 p-6">
           <SectionTitle>Günlük Hedefler</SectionTitle>
-          <TargetsFields value={targets} onChange={setTargets} />
+          <TargetsFields value={targets} onChange={setTargets} withSteps />
         </Card>
       </div>
       <div className="mt-6 space-y-3">

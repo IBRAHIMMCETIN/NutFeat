@@ -28,6 +28,7 @@ export const keys = {
   summarySk: () => "SUMMARY",
   waterSk: (ts: string, waterId: string) => `WATER#${ts}#${waterId}`,
   sleepSk: () => "SLEEP",
+  stepsSk: () => "STEPS",
   tanitaSk: (date: string, measurementId: string) => `TANITA#${date}#${measurementId}`,
   photoSk: (month: string, angle: PhotoAngle) => `PHOTO#${month}#${angle}`,
   labSk: (date: string, labId: string) => `LAB#${date}#${labId}`,

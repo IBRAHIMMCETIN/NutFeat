@@ -1,5 +1,10 @@
 import { Feather } from "@expo/vector-icons";
-import { isoDateInTimeZone, type CreateSelfMeasurementInput, type MeasurementMetric } from "@nutfeat/shared";
+import {
+  isoDateInTimeZone,
+  measurementTotalChange,
+  type CreateSelfMeasurementInput,
+  type MeasurementMetric,
+} from "@nutfeat/shared";
 import type { MeasurementView } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -66,6 +71,8 @@ export default function MeasurementsScreen() {
 
   const items = data?.items ?? [];
   const latest = items[items.length - 1];
+  // Toplam değişim = son ölçüm - ilk ölçüm (geçmiş listesiyle aynı kronolojik sıra).
+  const totalChange = measurementTotalChange(items);
   const meta = METRICS.find((m) => m.key === metric)!;
   const points = items
     .filter((m) => typeof m[metric] === "number")
@@ -176,7 +183,7 @@ export default function MeasurementsScreen() {
                       {typeof v === "number" ? nf1.format(v) : "—"}
                       <Text className="font-sans text-[11px] text-text-secondary"> {m.unit}</Text>
                     </Text>
-                    <DeltaText value={data?.totalChange[m.key]} goodWhenDown={m.goodWhenDown} />
+                    <DeltaText value={totalChange[m.key]} goodWhenDown={m.goodWhenDown} />
                   </Pressable>
                 );
               })}

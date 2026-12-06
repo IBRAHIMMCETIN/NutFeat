@@ -60,6 +60,8 @@ export type DaySummarySnapshot = Pick<
   | "waterCompletionPct"
   | "sleepDurationHours"
   | "sleepQuality"
+  | "steps"
+  | "targetSteps"
   | "supplementsTakenCount"
   | "supplementsPlannedCount"
 >;
@@ -75,6 +77,8 @@ const SNAPSHOT_FIELDS = [
   "waterCompletionPct",
   "sleepDurationHours",
   "sleepQuality",
+  "steps",
+  "targetSteps",
   "supplementsTakenCount",
   "supplementsPlannedCount",
 ] as const;

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DailySummaryMetricsSchema, calculateCompletionPct, calculateDailySummary } from "../src/index.js";
+import {
+  DailySummaryMetricsSchema,
+  averageLoggedSteps,
+  calculateCompletionPct,
+  calculateDailySummary,
+} from "../src/index.js";
 
 const targets = { kcal: 2000, protein: 100, carbs: 200, fat: 60, waterMl: 2500 };
 
@@ -100,5 +105,38 @@ describe("calculateCompletionPct", () => {
   });
   it("hedef 0 ise null", () => {
     expect(calculateCompletionPct(500, 0)).toBeNull();
+  });
+});
+
+describe("adım takibi", () => {
+  const base = {
+    targets,
+    plannedMealsCount: 0,
+    meals: [],
+    waterConsumedMl: 0,
+    supplementsTakenCount: 0,
+    supplementsPlannedCount: 0,
+  };
+
+  it("hedef verilmezse 8.000 adım varsayılır ve tamamlanma yüzdesi hesaplanır", () => {
+    const s = calculateDailySummary({ ...base, steps: 7450 });
+    expect(s).toMatchObject({ steps: 7450, targetSteps: 8000, stepsCompletionPct: 93 });
+  });
+
+  it("diyetisyenin hedefini kullanır; kayıt yoksa 0 adım", () => {
+    const s = calculateDailySummary({ ...base, targets: { ...targets, steps: 10000 } });
+    expect(s).toMatchObject({ steps: 0, targetSteps: 10000, stepsCompletionPct: 0 });
+  });
+
+  it("eski SUMMARY kayıtları adım alanları olmadan da okunur", () => {
+    const s = calculateDailySummary({ ...base, steps: 5000 });
+    const { steps: _s, targetSteps: _t, stepsCompletionPct: _p, ...legacy } = s;
+    const parsed = DailySummaryMetricsSchema.parse(legacy);
+    expect(parsed).toMatchObject({ steps: 0, targetSteps: 0, stepsCompletionPct: null });
+  });
+
+  it("ortalama adım yalnızca kayıtlı günlerden hesaplanır", () => {
+    expect(averageLoggedSteps([7000, 0, null, 8001, undefined])).toBe(7501);
+    expect(averageLoggedSteps([0, null])).toBeNull();
   });
 });

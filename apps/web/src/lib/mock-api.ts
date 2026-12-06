@@ -90,6 +90,8 @@ function day(adherencePct: number | null, kcal: number, water: number, sleep: nu
     waterCompletionPct: Math.round((water / 2500) * 100),
     sleepDurationHours: sleep,
     sleepQuality: sleep ? 4 : null,
+    steps: Math.round(kcal * 5),
+    targetSteps: 8000,
     supplementsTakenCount: 1,
     supplementsPlannedCount: 2,
   };
@@ -380,7 +382,7 @@ export function createMockApi(): ApiLike {
       if (!plan) throw new ApiError(404, "NO_ACTIVE_PLAN", "Aktif diyet planı bulunamadı");
       return delay(plan);
     },
-    daySummaries: async () => delay({ items: [] }),
+    daySummaries: async () => delay({ items: [], avgSteps: null }),
     measurements: async () => delay({ items: [], totalChange: {} }),
     addTanita: notInDemo,
     deleteMeasurement: notInDemo,

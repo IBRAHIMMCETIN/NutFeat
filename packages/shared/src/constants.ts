@@ -2,6 +2,9 @@
 
 export const DEFAULT_WATER_TARGET_ML = 2500;
 
+/** Diyetisyen özel hedef girmediğinde kullanılan günlük adım hedefi. */
+export const DEFAULT_STEPS_TARGET = 8000;
+
 /** Uyum skoru ağırlıkları: %40 öğün tamamlama + %60 kalori & makro yakınlığı. */
 export const ADHERENCE_WEIGHTS = {
   mealCompletion: 0.4,

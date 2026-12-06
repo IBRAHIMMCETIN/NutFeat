@@ -55,6 +55,11 @@ export type MeasurementLike = { measuredAt: string; createdAt?: string } & Parti
 
 export type MeasurementDeltas = Partial<Record<MeasurementMetric, number>>;
 
+/** Kronolojik sıralama: önce ölçüm tarihi, aynı günde kayıt zamanı (eskiden yeniye). */
+export function compareMeasurementsChronologically(a: MeasurementLike, b: MeasurementLike): number {
+  return a.measuredAt.localeCompare(b.measuredAt) || (a.createdAt ?? "").localeCompare(b.createdAt ?? "");
+}
+
 /**
  * Ölçümleri eskiden yeniye sıralar; her ölçüme, o alanı içeren bir önceki ölçüme göre farkı
  * (1 ondalık) ekler. Kaynak (Tanita/ev ölçümü) fark etmeksizin alan bazında ilerler: ev ölçümünde
@@ -63,10 +68,7 @@ export type MeasurementDeltas = Partial<Record<MeasurementMetric, number>>;
 export function calculateMeasurementDeltas<T extends MeasurementLike>(
   measurements: readonly T[],
 ): (T & { delta: MeasurementDeltas })[] {
-  const sorted = [...measurements].sort(
-    (a, b) =>
-      a.measuredAt.localeCompare(b.measuredAt) || (a.createdAt ?? "").localeCompare(b.createdAt ?? ""),
-  );
+  const sorted = [...measurements].sort(compareMeasurementsChronologically);
   const last: MeasurementDeltas = {};
   return sorted.map((m) => {
     const delta: MeasurementDeltas = {};
@@ -81,16 +83,18 @@ export function calculateMeasurementDeltas<T extends MeasurementLike>(
   });
 }
 
-/** İlk ve son ölçüm arasındaki toplam değişim (alan her iki uçta da varsa). */
+/**
+ * İlk ve son ölçüm arasındaki toplam değişim: `son - ilk` (alan en az iki ölçümde varsa).
+ * Ölçüm tablosundaki satır farklarıyla aynı kronolojik sırayı kullanır; aynı gün girilen
+ * ölçümlerde kayıt zamanı esas alınır, böylece işaret tabloyla hiçbir zaman ters düşmez.
+ */
 export function measurementTotalChange<T extends MeasurementLike>(
   measurements: readonly T[],
 ): MeasurementDeltas {
   const out: MeasurementDeltas = {};
+  const sorted = [...measurements].sort(compareMeasurementsChronologically);
   for (const metric of MEASUREMENT_METRICS) {
-    const values = [...measurements]
-      .sort((a, b) => a.measuredAt.localeCompare(b.measuredAt))
-      .map((m) => m[metric])
-      .filter((v): v is number => typeof v === "number");
+    const values = sorted.map((m) => m[metric]).filter((v): v is number => typeof v === "number");
     if (values.length >= 2) out[metric] = roundMacro(values[values.length - 1]! - values[0]!);
   }
   return out;

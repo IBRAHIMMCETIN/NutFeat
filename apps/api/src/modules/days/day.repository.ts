@@ -1,4 +1,5 @@
 import {
+  DEFAULT_STEPS_TARGET,
   DailySummaryMetricsSchema,
   MealLogSchema,
   calculateDailySummary,
@@ -17,6 +18,8 @@ export interface DayRecords {
   waterLogs: { sk: string; amountMl: number; loggedAt: string }[];
   sleep: { durationHours: number; quality: number; bedTime?: string; wakeTime?: string } | null;
   supplementsTaken: number;
+  /** Günün toplam adım sayısı (`STEPS` kaydı); kayıt yoksa `null`. */
+  steps: number | null;
   summary: (DailySummaryMetrics & { version: number }) | null;
 }
 
@@ -26,6 +29,7 @@ export interface DayTargets {
   carbs: number;
   fat: number;
   waterMl: number;
+  steps: number;
   plannedMealsCount: number;
 }
 
@@ -41,7 +45,14 @@ export class DayRepository {
   constructor(private readonly db: Db) {}
 
   async load(clientId: string, date: string): Promise<DayRecords> {
-    const records: DayRecords = { meals: [], waterLogs: [], sleep: null, supplementsTaken: 0, summary: null };
+    const records: DayRecords = {
+      meals: [],
+      waterLogs: [],
+      sleep: null,
+      supplementsTaken: 0,
+      steps: null,
+      summary: null,
+    };
     let cursor: string | null = null;
     for (let page = 0; page < MAX_DAY_PAGES; page++) {
       const res: { items: Item[]; nextCursor: string | null } = await this.db.query({
@@ -70,6 +81,8 @@ export class DayRepository {
             ...(typeof item.bedTime === "string" ? { bedTime: item.bedTime } : {}),
             ...(typeof item.wakeTime === "string" ? { wakeTime: item.wakeTime } : {}),
           };
+        } else if (sk === "STEPS") {
+          records.steps = Number(item.steps ?? 0);
         } else if (sk.startsWith("SUPP_LOG#") && item.taken === true) {
           records.supplementsTaken++;
         }
@@ -83,7 +96,13 @@ export class DayRepository {
 
   /** Günün hedefleri: aktif diyet planı (öğün sayısıyla) yoksa danışan profilindeki hedefler. */
   async targets(tenantId: string, clientId: string): Promise<DayTargets> {
-    const plan = await new DietPlansRepository(this.db).getActive(clientId);
+    // Adım hedefi diyetisyenin danışan profilindeki "Günlük Hedefler"den gelir (plan olsa da).
+    const [plan, profile] = await Promise.all([
+      new DietPlansRepository(this.db).getActive(clientId),
+      new ClientsRepository(this.db).get(tenantId, clientId),
+    ]);
+    const p = profile?.targets;
+    const steps = p?.steps ?? DEFAULT_STEPS_TARGET;
     if (plan && plan.tenantId === tenantId) {
       const t = plan.dailyTargets;
       return {
@@ -92,17 +111,17 @@ export class DayRepository {
         carbs: t.carbs,
         fat: t.fat,
         waterMl: t.waterMl,
+        steps: p?.steps ?? t.steps ?? DEFAULT_STEPS_TARGET,
         plannedMealsCount: plan.meals.length,
       };
     }
-    const profile = await new ClientsRepository(this.db).get(tenantId, clientId);
-    const t = profile?.targets;
     return {
-      kcal: t?.kcal ?? 0,
-      protein: t?.protein ?? 0,
-      carbs: t?.carbs ?? 0,
-      fat: t?.fat ?? 0,
-      waterMl: t?.waterMl ?? 0,
+      kcal: p?.kcal ?? 0,
+      protein: p?.protein ?? 0,
+      carbs: p?.carbs ?? 0,
+      fat: p?.fat ?? 0,
+      waterMl: p?.waterMl ?? 0,
+      steps,
       plannedMealsCount: 0,
     };
   }
@@ -114,6 +133,7 @@ export class DayRepository {
       meals: day.meals,
       waterConsumedMl: day.waterLogs.reduce((s, w) => s + w.amountMl, 0),
       sleep: day.sleep,
+      steps: day.steps,
       // Takviye planları Faz 3'te (T3.5) bağlanacak; o zamana kadar takviye uyumu hesaplanmaz.
       supplementsTakenCount: 0,
       supplementsPlannedCount: 0,

@@ -288,6 +288,38 @@ describe("7 günlük özet", () => {
   });
 });
 
+describe("Günlük adım takibi", () => {
+  it("adım girişi özete işlenir; varsayılan hedef 8.000, diyetisyen hedefi değiştirebilir", async () => {
+    const { call } = setup();
+    let res = await call("PUT", "/api/clients/clientX/days/2026-12-05/steps", "clientX", { steps: 7450 });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ summary: { steps: 7450, targetSteps: 8000, stepsCompletionPct: 93 } });
+
+    expect((await call("PATCH", "/api/clients/clientX/targets", "dietitianA", { steps: 10000 })).status).toBe(
+      200,
+    );
+    res = await call("PUT", "/api/clients/clientX/days/2026-12-05/steps", "clientX", { steps: 9000 });
+    expect(res.body).toMatchObject({ summary: { steps: 9000, targetSteps: 10000, stepsCompletionPct: 90 } });
+
+    const day = await call("GET", "/api/clients/clientX/days/2026-12-05", "dietitianA");
+    expect(day.body).toMatchObject({ steps: 9000, summary: { steps: 9000, targetSteps: 10000 } });
+
+    await call("PUT", "/api/clients/clientX/days/2026-12-04/steps", "clientX", { steps: 6000 });
+    const week = await call("GET", "/api/clients/clientX/summaries", "dietitianA", undefined, { days: "7" });
+    expect(week.body).toMatchObject({ avgSteps: 7500 });
+    expect((week.body as { items: { steps: number }[] }).items[6]).toMatchObject({ steps: 9000 });
+  });
+
+  it("izolasyon ve doğrulama: başka danışan/diyetisyen adım yazamaz, geçersiz değer 400", async () => {
+    const { call } = setup();
+    const path = "/api/clients/clientX/days/2026-12-05/steps";
+    expect((await call("PUT", path, "clientY", { steps: 100 })).status).toBe(403);
+    expect((await call("PUT", path, "dietitianA", { steps: 100 })).status).toBe(403);
+    expect((await call("PUT", path, "clientX", { steps: -5 })).status).toBe(400);
+    expect((await call("PUT", path, "clientX", { steps: 1.5 })).status).toBe(400);
+  });
+});
+
 describe("Super Admin", () => {
   it("SUPER_ADMIN grubu PLATFORM_ADMIN yetkisi verir", () => {
     expect(claimsToAuthContext({ sub: "s1", "cognito:groups": ["SUPER_ADMIN"] }).role).toBe("PLATFORM_ADMIN");

@@ -1,15 +1,15 @@
 import { SLEEP_QUALITY_LABELS_TR } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Droplets, Moon } from "lucide-react";
+import { Droplets, Footprints, Moon } from "lucide-react";
 import { useApi } from "../lib/auth";
-import { fmtLiters, fmtPct, fmtSleep } from "../lib/format";
+import { fmtInt, fmtLiters, fmtPct, fmtSleep } from "../lib/format";
 import { Bone } from "./Skeleton";
 import { Card, ProgressBar, SectionTitle } from "./ui";
 
 const weekday = (iso: string) =>
   new Intl.DateTimeFormat("tr-TR", { weekday: "short" }).format(new Date(`${iso}T12:00:00`));
 
-/** Danışan profili: son 7 günün su, uyku ve uyum özeti (danışanın mobil kayıtlarından canlı). */
+/** Danışan profili: son 7 günün su, uyku, adım ve uyum özeti (danışanın mobil kayıtlarından canlı). */
 export function WeeklyWellness({ clientId }: { clientId: string }) {
   const api = useApi();
   const { data, isLoading } = useQuery({
@@ -27,8 +27,8 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
 
   return (
     <Card className="p-6">
-      <SectionTitle>Son 7 Gün · Su & Uyku</SectionTitle>
-      <div className="mb-5 grid grid-cols-2 gap-3 text-sm">
+      <SectionTitle>Son 7 Gün · Su, Uyku & Adım</SectionTitle>
+      <div className="mb-5 grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
         <div className="rounded-xl bg-bg-surface px-4 py-3 ring-1 ring-border-soft">
           <p className="flex items-center gap-1.5 text-text-secondary">
             <Droplets className="h-4 w-4 text-accent-gold" /> Ortalama su
@@ -40,6 +40,14 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
             <Moon className="h-4 w-4 text-accent-gold" /> Ortalama uyku
           </p>
           <p className="num mt-1 font-serif text-2xl">{fmtSleep(avgSleep)}</p>
+        </div>
+        <div className="rounded-xl bg-bg-surface px-4 py-3 ring-1 ring-border-soft">
+          <p className="flex items-center gap-1.5 text-text-secondary">
+            <Footprints className="h-4 w-4 text-accent-gold" /> Ortalama adım
+          </p>
+          <p className="num mt-1 font-serif text-2xl">
+            {typeof data?.avgSteps === "number" ? fmtInt(data.avgSteps) : "—"}
+          </p>
         </div>
       </div>
       {isLoading ? (
@@ -55,6 +63,7 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
               <th className="pb-2 font-medium">Gün</th>
               <th className="pb-2 font-medium">Su</th>
               <th className="pb-2 font-medium">Uyku</th>
+              <th className="pb-2 font-medium">Adım</th>
               <th className="pb-2 text-right font-medium">Uyum</th>
             </tr>
           </thead>
@@ -82,6 +91,7 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
                     <span className="ml-1 text-xs">· {SLEEP_QUALITY_LABELS_TR[d.sleepQuality]}</span>
                   ) : null}
                 </td>
+                <td className="num py-2.5 text-text-secondary">{d.steps ? fmtInt(d.steps) : "—"}</td>
                 <td className="num py-2.5 text-right text-text-primary">{fmtPct(d.adherencePct)}</td>
               </tr>
             ))}

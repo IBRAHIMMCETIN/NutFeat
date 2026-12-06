@@ -61,3 +61,17 @@ export function withOptimisticWater(day: DayView, amountMl: number): DayView {
     },
   };
 }
+
+/** Günün toplam adımını anında yazar (hızlı artış veya manuel giriş). */
+export function withOptimisticSteps(day: DayView, steps: number): DayView {
+  const value = Math.max(0, Math.round(steps));
+  return {
+    ...day,
+    steps: value,
+    summary: {
+      ...day.summary,
+      steps: value,
+      stepsCompletionPct: calculateCompletionPct(value, day.summary.targetSteps),
+    },
+  };
+}

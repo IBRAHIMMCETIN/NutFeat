@@ -1,3 +1,4 @@
+import { DEFAULT_STEPS_TARGET } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, HeartPulse, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router";
@@ -156,7 +157,7 @@ export function OverviewPage() {
           Danışan Bazlı Günlük Uyum
         </SectionTitle>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-border-soft text-left text-xs uppercase tracking-wider text-text-secondary">
                 <th className="py-3 font-medium">Danışan</th>
@@ -164,10 +165,11 @@ export function OverviewPage() {
                 <th className="py-3 font-medium">Kalori</th>
                 <th className="py-3 font-medium">Su</th>
                 <th className="py-3 font-medium">Uyku</th>
+                <th className="py-3 font-medium">Adım</th>
               </tr>
             </thead>
             <tbody>
-              {isLoading && <TableRowsSkeleton />}
+              {isLoading && <TableRowsSkeleton cols={6} />}
               {(data?.clients ?? []).map((c) => (
                 <tr key={c.clientId} className="border-b border-border-soft/60 last:border-0">
                   <td className="py-3.5">
@@ -198,6 +200,11 @@ export function OverviewPage() {
                       : "—"}
                   </td>
                   <td className="py-3.5 text-text-secondary">{fmtSleep(c.day?.sleepDurationHours)}</td>
+                  <td className="num py-3.5 text-text-secondary">
+                    {c.day
+                      ? `${fmtInt(c.day.steps ?? 0)} / ${fmtInt(c.day.targetSteps || DEFAULT_STEPS_TARGET)}`
+                      : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

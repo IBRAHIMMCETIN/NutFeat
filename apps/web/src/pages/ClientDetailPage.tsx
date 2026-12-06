@@ -84,7 +84,7 @@ export function ClientDetailPage() {
             >
               Günlük Hedefler
             </SectionTitle>
-            {targets && <TargetsFields value={targets} onChange={setTargets} />}
+            {targets && <TargetsFields value={targets} onChange={setTargets} withSteps />}
             {save.isSuccess && <p className="text-sm text-status-success">Hedefler güncellendi.</p>}
             <ErrorNote error={save.error} />
           </Card>

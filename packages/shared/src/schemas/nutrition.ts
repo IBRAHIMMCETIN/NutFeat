@@ -33,6 +33,8 @@ export const DailyTargetsSchema = z.object({
   fiber: nonNeg.max(200).optional(),
   waterMl: z.number().int().nonnegative().max(10000),
   sleepHours: z.number().nonnegative().max(24).optional(),
+  /** Günlük adım hedefi (`targetSteps`); girilmezse `DEFAULT_STEPS_TARGET` (8.000). */
+  steps: z.number().int().nonnegative().max(100000).optional(),
 });
 export type DailyTargets = z.infer<typeof DailyTargetsSchema>;
 

@@ -7,6 +7,7 @@ import {
   ReviewMealActionInputSchema,
   UpsertMealLogInputSchema,
   UpsertSleepInputSchema,
+  UpsertStepsInputSchema,
   isoDateInTimeZone,
   keys,
   type AuthContext,
@@ -37,14 +38,22 @@ async function dayView(deps: AppDeps, scope: ClientScope, date: string) {
     repo.load(scope.clientId, date),
     repo.targets(scope.tenantId, scope.clientId),
   ]);
-  const summary = day.summary ?? DayRepository.compute(day, targets);
+  const computed = DayRepository.compute(day, targets);
+  const summary = day.summary ?? computed;
   const { version: _version, ...metrics } = summary as typeof summary & { version?: number };
   return {
     date,
-    summary: metrics,
+    // Adım alanları sonradan eklendiği için eski özetlerde hedef güncel hedeften tamamlanır.
+    summary: {
+      ...metrics,
+      steps: computed.steps,
+      targetSteps: computed.targetSteps,
+      stepsCompletionPct: computed.stepsCompletionPct,
+    },
     meals: await Promise.all(day.meals.map((m) => withPhotoUrl(deps, m))),
     water: day.waterLogs.map((w) => ({ amountMl: w.amountMl, loggedAt: w.loggedAt })),
     sleep: day.sleep,
+    steps: day.steps,
   };
 }
 
@@ -186,6 +195,50 @@ export const mealLogsRoutes: Route[] = [
         metrics,
         now,
       });
+      return json(200, { summary: metrics });
+    },
+  ),
+
+  /**
+   * `PUT /api/clients/:clientId/days/:date/steps` — günün toplam adım sayısı (manuel giriş veya
+   * +1.000 / +2.500 hızlı artış). `STEPS` detay kaydı ve `SUMMARY` atomik yazılır.
+   */
+  protectedRoute(
+    "PUT",
+    "/api/clients/:clientId/days/:date/steps",
+    ["CLIENT"],
+    async ({ req, params, auth, deps, log }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const date = dateParam(params.date);
+      const input = readJsonBody(req, UpsertStepsInputSchema);
+      const now = nowOf(deps).toISOString();
+      const repo = new DayRepository(deps.db);
+      const [day, targets] = await Promise.all([
+        repo.load(scope.clientId, date),
+        repo.targets(scope.tenantId, scope.clientId),
+      ]);
+      const metrics = DayRepository.compute({ ...day, steps: input.steps }, targets);
+      await repo.writeWithSummary({
+        ...scope,
+        date,
+        detailOps: [
+          {
+            Put: {
+              Item: {
+                PK: keys.clientDay(scope.clientId, date),
+                SK: keys.stepsSk(),
+                entity: "STEPS_LOG",
+                steps: input.steps,
+                updatedAt: now,
+              },
+            },
+          },
+        ],
+        previous: day.summary,
+        metrics,
+        now,
+      });
+      log.info("steps_logged", { clientId: scope.clientId });
       return json(200, { summary: metrics });
     },
   ),

@@ -1,4 +1,4 @@
-import type { CreateTanitaInput, MeasurementMetric } from "@nutfeat/shared";
+import { measurementTotalChange, type CreateTanitaInput, type MeasurementMetric } from "@nutfeat/shared";
 import type { MeasurementView } from "@nutfeat/shared/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Scale, Trash2, X } from "lucide-react";
@@ -21,13 +21,22 @@ const METRICS: { key: MeasurementMetric; label: string; unit: string; goodWhenDo
 const shortDate = (iso: string) =>
   new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short" }).format(new Date(`${iso}T12:00:00`));
 
-function Delta({ value, goodWhenDown }: { value: number | undefined; goodWhenDown: boolean }) {
+function Delta({
+  value,
+  goodWhenDown,
+  unit,
+}: {
+  value: number | undefined;
+  goodWhenDown: boolean;
+  unit?: string;
+}) {
   if (value === undefined || value === 0) return null;
   const good = goodWhenDown ? value < 0 : value > 0;
   return (
     <span className={`ml-1 text-xs ${good ? "text-status-success" : "text-status-danger"}`}>
       {value > 0 ? "+" : ""}
       {fmt1(value)}
+      {unit ? ` ${unit}` : ""}
     </span>
   );
 }
@@ -101,6 +110,8 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
 
   const items = data?.items ?? [];
   const latest = items[items.length - 1];
+  // Toplam değişim = son ölçüm - ilk ölçüm; alttaki tabloyla aynı kronolojik sıra (aynı gün → kayıt zamanı).
+  const totalChange = measurementTotalChange(items);
   const chart = items
     .filter((m) => typeof m[metric] === "number")
     .map((m) => ({ date: shortDate(m.measuredAt), value: m[metric] as number }));
@@ -208,8 +219,8 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
                 </p>
                 <p className="text-[11px] text-text-secondary">
                   Toplam
-                  <Delta value={data?.totalChange[m.key]} goodWhenDown={m.goodWhenDown} />
-                  {data?.totalChange[m.key] === undefined && " —"}
+                  <Delta value={totalChange[m.key]} goodWhenDown={m.goodWhenDown} unit={m.unit} />
+                  {totalChange[m.key] === undefined && " —"}
                 </p>
               </button>
             ))}

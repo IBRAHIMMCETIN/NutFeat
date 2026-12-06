@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
+import { DEFAULT_STEPS_TARGET, STEPS_QUICK_ADD } from "@nutfeat/shared";
 import { Link, useRouter } from "expo-router";
-import { useEffect } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { CalorieGauge } from "../../components/CalorieGauge";
 import { DietitianComment, ReviewBadge } from "../../components/Review";
@@ -9,12 +10,13 @@ import { GaugeCardSkeleton, MealRowSkeleton } from "../../components/Skeleton";
 import { SwipeMealRow } from "../../components/SwipeMealRow";
 import { Body, Card, ErrorText, MacroBar, Screen } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
-import { catalogItems, useAddWater, useQuickPlanLog } from "../../lib/day-mutations";
+import { catalogItems, useAddWater, useQuickPlanLog, useSetSteps } from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
 import { useActivePlan, useMe, useNotifications, useToday } from "../../lib/queries";
 import { Avatar } from "../../components/Avatar";
 
 const WATER_STEPS = [200, 250, 500] as const;
+const stepsFmt = (n: number) => n.toLocaleString("tr-TR");
 const liters = (ml: number) =>
   (ml / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -192,11 +194,74 @@ export default function HomeScreen() {
           ))}
         </View>
       </Card>
+
+      <StepsCard
+        steps={summary?.steps ?? 0}
+        target={summary?.targetSteps || DEFAULT_STEPS_TARGET}
+        pct={summary?.stepsCompletionPct ?? 0}
+      />
     </Screen>
   );
 }
 
-/** Su ilerleme çubuğu (makro çubuklarıyla aynı yay animasyonu). */
+/** Günlük adım: +1.000 / +2.500 hızlı artış, manuel toplam girişi ve hedef ilerleme çubuğu. */
+function StepsCard({ steps, target, pct }: { steps: number; target: number; pct: number }) {
+  const setSteps = useSetSteps();
+  const [draft, setDraft] = useState("");
+  const save = () => {
+    const n = Number(draft.replace(/\D/g, ""));
+    if (!draft.trim() || !Number.isFinite(n) || n > 100000) return;
+    Keyboard.dismiss();
+    setSteps.mutate(n);
+    setDraft("");
+  };
+  return (
+    <Card className="gap-4">
+      <View className="flex-row items-end justify-between">
+        <Text className="font-serif text-lg text-text-primary">Günlük Adım</Text>
+        <Text className="font-sans text-xs tabular-nums text-text-secondary">
+          {stepsFmt(steps)} / {stepsFmt(target)} adım
+        </Text>
+      </View>
+      <WaterTrack pct={pct} />
+      <View className="flex-row gap-2">
+        {STEPS_QUICK_ADD.map((n) => (
+          <Pressable
+            key={n}
+            onPress={() => setSteps.mutate(Math.min(100000, steps + n))}
+            accessibilityLabel={`${stepsFmt(n)} adım ekle`}
+            className="flex-1 items-center rounded-full border border-hairline bg-ivory py-2.5 active:bg-champagne"
+          >
+            <Text className="font-sans-medium text-sm tabular-nums text-champagne-gold">+{stepsFmt(n)}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View className="flex-row items-center gap-2">
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          onSubmitEditing={save}
+          keyboardType="number-pad"
+          returnKeyType="done"
+          maxLength={6}
+          placeholder="Toplam adım (ör. 7450)"
+          placeholderTextColor="#6B605680"
+          accessibilityLabel="Bugünkü toplam adım sayısı"
+          className="flex-1 rounded-full border border-hairline bg-offwhite px-4 py-2.5 font-sans text-sm tabular-nums text-text-primary"
+        />
+        <Pressable
+          onPress={save}
+          disabled={!draft.trim()}
+          className={`rounded-full bg-accent-gold-dark px-5 py-2.5 ${draft.trim() ? "active:opacity-80" : "opacity-40"}`}
+        >
+          <Text className="font-sans-medium text-sm text-white">Kaydet</Text>
+        </Pressable>
+      </View>
+    </Card>
+  );
+}
+
+/** Su / adım ilerleme çubuğu (makro çubuklarıyla aynı yay animasyonu). */
 function WaterTrack({ pct }: { pct: number }) {
   const width = useSharedValue(0);
   useEffect(() => {
