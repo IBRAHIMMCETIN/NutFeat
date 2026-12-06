@@ -1,16 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { MeResponse } from "@nutfeat/shared/client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Camera, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, Button, Card, ErrorNote, Field, PageHeader, SectionTitle } from "../components/ui";
 import { useApi, useAuth } from "../lib/auth";
+import { ME_QUERY_KEY, applyProfileUpdate, useDisplayName, useMe } from "../lib/me";
 import { putToS3, squareJpeg } from "../lib/upload";
 
 /** Diyetisyen profili: fotoğraf (danışan ekranında görünür), görünen ad, unvan ve klinik adı. */
 export function SettingsPage() {
   const api = useApi();
   const qc = useQueryClient();
-  const { state } = useAuth();
-  const me = useQuery({ queryKey: ["me"], queryFn: () => api.me() });
+  const { updateSessionUser } = useAuth();
+  const me = useMe();
+  const displayName = useDisplayName();
   const fileRef = useRef<HTMLInputElement>(null);
   const profile = (me.data?.profile ?? {}) as Record<string, unknown>;
   const [form, setForm] = useState({ name: "", title: "", clinicName: "" });
@@ -32,11 +35,11 @@ export function SettingsPage() {
       await putToS3(ticket, blob);
       return api.setAvatar(ticket.key);
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["me"] }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ME_QUERY_KEY }),
   });
   const removePhoto = useMutation({
     mutationFn: () => api.setAvatar(null),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["me"] }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ME_QUERY_KEY }),
   });
   const save = useMutation({
     mutationFn: () =>
@@ -45,10 +48,15 @@ export function SettingsPage() {
         title: form.title.trim(),
         clinicName: form.clinicName.trim(),
       }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["me"] }),
+    onSuccess: (updated) => {
+      // Üst bar ve karşılama başlığı aynı önbelleği okur: yanıtı hemen işle, ardından sunucudan tazele.
+      qc.setQueryData<MeResponse>(ME_QUERY_KEY, (prev) => applyProfileUpdate(prev, updated));
+      if (updated.name) updateSessionUser({ name: updated.name });
+      void qc.invalidateQueries({ queryKey: ME_QUERY_KEY });
+    },
   });
 
-  const name = form.name || (state.status === "signedIn" ? state.user.name : "");
+  const name = form.name || displayName;
 
   return (
     <>

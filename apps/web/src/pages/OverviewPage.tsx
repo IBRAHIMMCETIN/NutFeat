@@ -7,7 +7,8 @@ import { KpiCard } from "../components/KpiCard";
 import { KpiSkeleton, ReviewCardSkeleton, TableRowsSkeleton } from "../components/Skeleton";
 import { ReviewCard } from "../components/ReviewCard";
 import { Avatar, Card, EmptyState, ErrorNote, PageHeader, ProgressBar, SectionTitle } from "../components/ui";
-import { useApi, useAuth } from "../lib/auth";
+import { useApi } from "../lib/auth";
+import { useDisplayName } from "../lib/me";
 import { adherenceTone, fmtDateLong, fmtInt, fmtLiters, fmtPct, fmtSleep } from "../lib/format";
 
 function greeting(): string {
@@ -19,14 +20,14 @@ function greeting(): string {
 
 export function OverviewPage() {
   const api = useApi();
-  const { state } = useAuth();
+  const displayName = useDisplayName();
   const { data, error, isLoading } = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
   const reviews = useQuery({
     queryKey: ["reviews", "pending"],
     queryFn: () => api.pendingReviews(),
     refetchInterval: 60_000,
   });
-  const name = state.status === "signedIn" ? state.user.name.split(" ").slice(0, 2).join(" ") : "";
+  const name = displayName.split(" ").slice(0, 2).join(" ");
 
   const chart = (data?.clients ?? [])
     .filter((c) => c.day?.adherencePct !== null && c.day?.adherencePct !== undefined)

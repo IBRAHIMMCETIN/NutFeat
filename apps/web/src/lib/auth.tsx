@@ -24,6 +24,8 @@ interface AuthContextValue {
   signIn(email: string, password: string): Promise<SignInOutcome>;
   completeNewPassword(newPassword: string): Promise<SignInOutcome>;
   signOut(): void;
+  /** Profil kaydedildikten sonra oturumdaki kullanıcı bilgisini (ör. görünen ad) anında günceller. */
+  updateSessionUser(patch: Partial<Pick<SessionUser, "name">>): void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -151,9 +153,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [cognito, accept],
   );
 
+  const updateSessionUser = useCallback((patch: Partial<Pick<SessionUser, "name">>) => {
+    setState((prev) => (prev.status === "signedIn" ? { ...prev, user: { ...prev.user, ...patch } } : prev));
+  }, []);
+
   const value = useMemo(
-    () => ({ state, api, signIn, completeNewPassword, signOut }),
-    [state, api, signIn, completeNewPassword, signOut],
+    () => ({ state, api, signIn, completeNewPassword, signOut, updateSessionUser }),
+    [state, api, signIn, completeNewPassword, signOut, updateSessionUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

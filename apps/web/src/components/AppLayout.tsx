@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, Outlet } from "react-router";
 import { config } from "../lib/config";
 import { useAuth } from "../lib/auth";
+import { useDisplayName, useMe } from "../lib/me";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { PageSkeleton } from "./Skeleton";
 import { Avatar } from "./ui";
@@ -33,7 +34,8 @@ const NAV = [
 export function AppLayout() {
   const { state, signOut, api } = useAuth();
   const user = state.status === "signedIn" ? state.user : null;
-  const me = useQuery({ queryKey: ["me"], queryFn: () => api.me(), staleTime: 5 * 60_000 });
+  const me = useMe();
+  const displayName = useDisplayName();
   // Okunmamış danışan mesajları: menü rozeti (30 sn'de bir yenilenir).
   const threads = useQuery({
     queryKey: ["message-threads"],
@@ -114,11 +116,11 @@ export function AppLayout() {
           {user && (
             <div className="flex min-w-0 items-center gap-3">
               <div className="min-w-0 max-w-[16rem] text-right leading-tight">
-                <p className="truncate text-sm font-medium text-text-primary">{user.name}</p>
+                <p className="truncate text-sm font-medium text-text-primary">{displayName}</p>
                 <p className="truncate text-xs text-text-secondary">{user.email}</p>
               </div>
               <Link to="/settings" aria-label="Profilim" className="rounded-full transition hover:opacity-80">
-                <Avatar name={user.name} size="sm" src={me.data?.avatarUrl} />
+                <Avatar name={displayName} size="sm" src={me.data?.avatarUrl} />
               </Link>
               {!config.useMock && (
                 <button

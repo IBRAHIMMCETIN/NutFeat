@@ -221,7 +221,9 @@ describe("PATCH /api/clients/:clientId/profile", () => {
 
   it("danışan başkasının, diyetisyen başka kiracının profilini güncelleyemez (403)", async () => {
     const { app, mem } = setup();
-    expect((await app.handle(post("/api/clients/clientY/profile", demo, "clientX", "PATCH"))).status).toBe(403);
+    expect((await app.handle(post("/api/clients/clientY/profile", demo, "clientX", "PATCH"))).status).toBe(
+      403,
+    );
     expect((await app.handle(post("/api/clients/clientX/profile", demo, "dietitianB", "PATCH"))).status).toBe(
       403,
     );
@@ -235,7 +237,12 @@ describe("PATCH /api/clients/:clientId/profile", () => {
       (await app.handle(post("/api/clients/clientX/profile", { goal: "BULK" }, "clientX", "PATCH"))).status,
     ).toBe(400);
     await app.handle(
-      post("/api/clients/clientX/profile", { goal: "FAT_LOSS", tenantId: "tenantB", targets: {} }, "clientX", "PATCH"),
+      post(
+        "/api/clients/clientX/profile",
+        { goal: "FAT_LOSS", tenantId: "tenantB", targets: {} },
+        "clientX",
+        "PATCH",
+      ),
     );
     expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).toMatchObject({ tenantId: "tenantA", targets });
   });
@@ -272,7 +279,12 @@ describe("GET /api/clients/:clientId/clinical-targets", () => {
       createdAt: "2026-12-01T09:00:00.000Z",
     });
     await app.handle(
-      post("/api/clients/clientX/profile", { activityLevel: "ACTIVE", goal: "FAT_LOSS" }, "dietitianA", "PATCH"),
+      post(
+        "/api/clients/clientX/profile",
+        { activityLevel: "ACTIVE", goal: "FAT_LOSS" },
+        "dietitianA",
+        "PATCH",
+      ),
     );
     const res = await app.handle(
       request({ path: "/api/clients/clientX/clinical-targets", headers: bearer("clientX") }),
@@ -340,6 +352,33 @@ describe("GET /api/me", () => {
   it("diyetisyenin kiracı profili yoksa null döner", async () => {
     const { app } = setup();
     const res = await app.handle(request({ path: "/api/me", headers: bearer("dietitianA") }));
-    expect(res.body).toMatchObject({ role: "DIETITIAN", tenantId: "tenantA", profile: null });
+    expect(res.body).toMatchObject({
+      role: "DIETITIAN",
+      tenantId: "tenantA",
+      displayName: null,
+      profile: null,
+    });
+  });
+
+  it("profil güncellemesinden sonra token yerine veritabanındaki görünen adı döner", async () => {
+    const { app, mem } = setup();
+    mem.seed({ PK: "TENANT#tenantA", SK: "PROFILE", entity: "TENANT", name: "Eski Ad", title: "Dyt." });
+    const patch = await app.handle(
+      post("/api/me/profile", { name: "Dyt. Yeni Ad", clinicName: "Işık Klinik" }, "dietitianA", "PATCH"),
+    );
+    expect(patch.status).toBe(200);
+    expect(patch.body).toMatchObject({ name: "Dyt. Yeni Ad", title: "Dyt.", clinicName: "Işık Klinik" });
+
+    const res = await app.handle(request({ path: "/api/me", headers: bearer("dietitianA") }));
+    expect(res.body).toMatchObject({
+      displayName: "Dyt. Yeni Ad",
+      profile: { name: "Dyt. Yeni Ad", title: "Dyt.", clinicName: "Işık Klinik" },
+    });
+  });
+
+  it("danışanın görünen adı profildeki fullName'dir", async () => {
+    const { app } = setup();
+    const res = await app.handle(request({ path: "/api/me", headers: bearer("clientX") }));
+    expect(res.body).toMatchObject({ displayName: "Ali Demir" });
   });
 });

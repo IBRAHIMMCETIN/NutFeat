@@ -38,6 +38,7 @@ export const meRoutes: Route[] = [
       ]);
       return json(200, {
         ...identity,
+        displayName: str(profile?.fullName),
         profile,
         avatarUrl: await avatarUrlOf(deps, profile?.avatarKey),
         kvkkConsentRequired: !profile?.kvkkAcceptedAt,
@@ -57,10 +58,16 @@ export const meRoutes: Route[] = [
       const profile = item
         ? Object.fromEntries(TENANT_PROFILE_FIELDS.filter((f) => f in item).map((f) => [f, item[f]]))
         : null;
-      return json(200, { ...identity, profile, avatarUrl: await avatarUrlOf(deps, item?.avatarKey) });
+      // Görünen ad daima veritabanındaki güncel profilden gelir (Cognito token'ındaki `name` eskimiş olabilir).
+      return json(200, {
+        ...identity,
+        displayName: str(item?.name),
+        profile,
+        avatarUrl: await avatarUrlOf(deps, item?.avatarKey),
+      });
     }
 
-    return json(200, { ...identity, profile: null });
+    return json(200, { ...identity, displayName: null, profile: null });
   }),
 
   /**

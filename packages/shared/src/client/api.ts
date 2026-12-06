@@ -160,11 +160,24 @@ export type DaySnapshot = Pick<
   | "supplementsPlannedCount"
 >;
 
+/** `PATCH /api/me/profile` yanıtı: kaydedilen güncel diyetisyen profili. */
+export interface DietitianProfileUpdate {
+  name: string | null;
+  title: string | null;
+  clinicName: string | null;
+  avatarUrl: string | null;
+}
+
 export interface MeResponse {
   sub: string;
   role: UserRole;
   tenantId: string | null;
   clientId: string | null;
+  /**
+   * Veritabanındaki güncel görünen ad (diyetisyen: kiracı profili `name`, danışan: `fullName`).
+   * Cognito ID token'ındaki `name` claim'i profil güncellemesinden sonra eskiyebilir; arayüz bunu öncelemelidir.
+   */
+  displayName?: string | null;
   profile: Record<string, unknown> | ClientProfile | null;
   kvkkConsentRequired?: boolean;
   /** Oturumdaki kullanıcının profil fotoğrafı (kısa ömürlü URL). */
@@ -417,7 +430,7 @@ export class ApiClient {
   setAvatar = (key: string | null) =>
     this.request<{ avatarUrl: string | null }>("PUT", "api/me/avatar", { body: { key } });
   updateMyProfile = (input: UpdateDietitianProfileInput) =>
-    this.request<Record<string, unknown>>("PATCH", "api/me/profile", { body: input });
+    this.request<DietitianProfileUpdate>("PATCH", "api/me/profile", { body: input });
 
   // --- Bildirimler ---
   notifications = () =>
