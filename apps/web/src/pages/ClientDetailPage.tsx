@@ -113,6 +113,7 @@ export function ClientDetailPage() {
         </div>
 
         <div className="min-w-0 space-y-6">
+          <ClinicalSummaryCard clientId={clientId} />
           <Card className="p-6">
             <SectionTitle
               action={
@@ -153,9 +154,8 @@ export function ClientDetailPage() {
             )}
             {!noPlan && <ErrorNote error={plan.error} />}
           </Card>
-          {/* Sütun dengesi: ölçümler ve klinik öykü (demografi + klinik ihtiyaç) plan kartının altında. */}
+          {/* Sağ sütun: Klinik İhtiyaç Özeti → Aktif Diyet Planı → Ölçümler → Demografik Bilgiler. */}
           <MeasurementsPanel clientId={clientId} />
-          <ClinicalSummaryCard clientId={clientId} />
           {c && <DemographicsCard client={c} />}
         </div>
       </div>
