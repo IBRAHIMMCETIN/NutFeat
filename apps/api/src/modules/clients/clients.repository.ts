@@ -7,6 +7,7 @@ import {
   type ClientProfile,
   type CreateClientInput,
   type DailySummaryMetrics,
+  type UpdateClientProfileInput,
   type UpdateClientTargetsInput,
 } from "@nutfeat/shared";
 import type { Db, Item, Page } from "../../shared/db/dynamo.js";
@@ -132,6 +133,41 @@ export class ClientsRepository {
     const attrs = await this.db.update({
       Key: keys.clientProfile(tenantId, clientId),
       UpdateExpression: `SET ${sets.join(", ")}`,
+      ConditionExpression: "attribute_exists(PK)",
+      ExpressionAttributeNames: names,
+      ExpressionAttributeValues: values,
+      ReturnValues: "ALL_NEW",
+    });
+    return fromClientItem(attrs ?? {});
+  }
+
+  /**
+   * Demografik & hedef alanlarını günceller; `null` gelen alan kayıttan kaldırılır
+   * (kayıt yoksa ConditionalCheckFailed → 409).
+   */
+  async updateProfile(
+    tenantId: string,
+    clientId: string,
+    input: UpdateClientProfileInput,
+    now: string,
+  ): Promise<ClientProfile> {
+    const names: Record<string, string> = { "#updatedAt": "updatedAt" };
+    const values: Record<string, unknown> = { ":now": now };
+    const sets = ["#updatedAt = :now"];
+    const removes: string[] = [];
+    Object.entries(input).forEach(([key, value], i) => {
+      if (value === undefined) return;
+      names[`#f${i}`] = key;
+      if (value === null) {
+        removes.push(`#f${i}`);
+      } else {
+        values[`:f${i}`] = value;
+        sets.push(`#f${i} = :f${i}`);
+      }
+    });
+    const attrs = await this.db.update({
+      Key: keys.clientProfile(tenantId, clientId),
+      UpdateExpression: `SET ${sets.join(", ")}${removes.length ? ` REMOVE ${removes.join(", ")}` : ""}`,
       ConditionExpression: "attribute_exists(PK)",
       ExpressionAttributeNames: names,
       ExpressionAttributeValues: values,

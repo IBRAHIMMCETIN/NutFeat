@@ -4,6 +4,7 @@
  */
 import {
   DEFAULT_NOTIFICATION_PREFS,
+  calculateClinicalNutritionTargets,
   normalizeFoodName,
   searchFoodsByName,
   type ClientProfile,
@@ -22,6 +23,8 @@ export type ApiLike = Pick<
   | "getClient"
   | "createClient"
   | "updateTargets"
+  | "updateClientProfile"
+  | "clinicalTargets"
   | "searchFoods"
   | "listFoods"
   | "createFood"
@@ -287,6 +290,25 @@ export function createMockApi(): ApiLike {
       const updated = { ...c, targets: { ...c.targets, ...input }, updatedAt: now() };
       clients.set(clientId, updated);
       return delay(updated);
+    },
+
+    updateClientProfile: async (clientId, input) => {
+      const c: Record<string, unknown> = { ...requireClient(clientId), updatedAt: now() };
+      for (const [k, v] of Object.entries(input)) {
+        if (v === null) delete c[k];
+        else if (v !== undefined) c[k] = v;
+      }
+      clients.set(clientId, c as unknown as ClientProfile);
+      return delay(c as unknown as ClientProfile);
+    },
+    clinicalTargets: async (clientId) => {
+      const c = requireClient(clientId);
+      const measurement = { measuredAt: TODAY, weightKg: 72, bodyFatPct: null, bodyFatMeasuredAt: null };
+      return delay({
+        referenceDate: TODAY,
+        measurement,
+        result: calculateClinicalNutritionTargets(c, measurement, TODAY),
+      });
     },
 
     searchFoods: async (q, limit = 20) => {

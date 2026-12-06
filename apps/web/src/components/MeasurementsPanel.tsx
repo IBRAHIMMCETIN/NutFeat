@@ -80,7 +80,12 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
     queryKey: ["measurements", clientId],
     queryFn: () => api.measurements(clientId),
   });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["measurements", clientId] });
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ["measurements", clientId] }),
+      // Yeni Tanita/kilo → klinik ihtiyaç (BMR/TDEE/makro) yeniden hesaplanır.
+      qc.invalidateQueries({ queryKey: ["clinical", clientId] }),
+    ]);
   const add = useMutation({
     mutationFn: (input: CreateTanitaInput) => api.addTanita(clientId, input),
     onSuccess: () => {

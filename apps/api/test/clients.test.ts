@@ -175,10 +175,119 @@ describe("GET /api/clients/:clientId", () => {
     ).toBe(403);
   });
 
-  it("danışan kendi detay ucuna da erişemez (yalnızca diyetisyen)", async () => {
+  it("danışan yalnızca kendi profilini okur; başka danışanı okuyamaz (403)", async () => {
     const { app } = setup();
     expect(
       (await app.handle(request({ path: "/api/clients/clientX", headers: bearer("clientX") }))).status,
+    ).toBe(200);
+    expect(
+      (await app.handle(request({ path: "/api/clients/clientY", headers: bearer("clientX") }))).status,
+    ).toBe(403);
+  });
+});
+
+describe("PATCH /api/clients/:clientId/profile", () => {
+  const demo = {
+    gender: "FEMALE",
+    birthDate: "1990-06-15",
+    heightCm: 165,
+    activityLevel: "MODERATE",
+    goal: "FAT_LOSS",
+  };
+
+  it("diyetisyen demografik & hedef alanlarını günceller", async () => {
+    const { app, mem } = setup();
+    const res = await app.handle(post("/api/clients/clientX/profile", demo, "dietitianA", "PATCH"));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject(demo);
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).toMatchObject({
+      ...demo,
+      targets,
+      updatedAt: "2026-12-05T10:00:00.000Z",
+    });
+  });
+
+  it("danışan kendi profilini günceller; null alanı kaldırır", async () => {
+    const { app, mem } = setup();
+    await app.handle(post("/api/clients/clientX/profile", demo, "clientX", "PATCH"));
+    const res = await app.handle(
+      post("/api/clients/clientX/profile", { goal: "MUSCLE_GAIN", heightCm: null }, "clientX", "PATCH"),
+    );
+    expect(res.status).toBe(200);
+    const item = mem.getItem("TENANT#tenantA", "CLIENT#clientX");
+    expect(item).toMatchObject({ goal: "MUSCLE_GAIN", gender: "FEMALE" });
+    expect(item).not.toHaveProperty("heightCm");
+  });
+
+  it("danışan başkasının, diyetisyen başka kiracının profilini güncelleyemez (403)", async () => {
+    const { app, mem } = setup();
+    expect((await app.handle(post("/api/clients/clientY/profile", demo, "clientX", "PATCH"))).status).toBe(403);
+    expect((await app.handle(post("/api/clients/clientX/profile", demo, "dietitianB", "PATCH"))).status).toBe(
+      403,
+    );
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientY")).not.toHaveProperty("goal");
+  });
+
+  it("geçersiz gövde 400; hedefler/kiracı alanları bu uçtan değiştirilemez", async () => {
+    const { app, mem } = setup();
+    expect((await app.handle(post("/api/clients/clientX/profile", {}, "clientX", "PATCH"))).status).toBe(400);
+    expect(
+      (await app.handle(post("/api/clients/clientX/profile", { goal: "BULK" }, "clientX", "PATCH"))).status,
+    ).toBe(400);
+    await app.handle(
+      post("/api/clients/clientX/profile", { goal: "FAT_LOSS", tenantId: "tenantB", targets: {} }, "clientX", "PATCH"),
+    );
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).toMatchObject({ tenantId: "tenantA", targets });
+  });
+});
+
+describe("GET /api/clients/:clientId/clinical-targets", () => {
+  it("profil eksikse eksik alanları döner", async () => {
+    const { app } = setup();
+    const res = await app.handle(
+      request({ path: "/api/clients/clientX/clinical-targets", headers: bearer("dietitianA") }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      referenceDate: "2026-12-05",
+      measurement: null,
+      result: { ok: false, missing: expect.arrayContaining(["weightKg", "goal"]) },
+    });
+  });
+
+  it("güncel Tanita yağ oranıyla Katch-McArdle hesaplar; başka kiracı 403", async () => {
+    const { app, mem } = setup();
+    mem.seed({
+      PK: "CLIENT#clientX",
+      SK: "TANITA#2026-12-01#m1",
+      entity: "BODY_MEASUREMENT",
+      measurementId: "m1",
+      clientId: "clientX",
+      tenantId: "tenantA",
+      source: "TANITA",
+      measuredAt: "2026-12-01",
+      weightKg: 90,
+      bodyFatPct: 25,
+      muscleMassKg: 64,
+      createdAt: "2026-12-01T09:00:00.000Z",
+    });
+    await app.handle(
+      post("/api/clients/clientX/profile", { activityLevel: "ACTIVE", goal: "FAT_LOSS" }, "dietitianA", "PATCH"),
+    );
+    const res = await app.handle(
+      request({ path: "/api/clients/clientX/clinical-targets", headers: bearer("clientX") }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      measurement: { measuredAt: "2026-12-01", weightKg: 90, bodyFatPct: 25 },
+      result: { ok: true, targets: { formula: "KATCH_MCARDLE", bmrKcal: 1828, targetKcal: 2653 } },
+    });
+    expect(
+      (
+        await app.handle(
+          request({ path: "/api/clients/clientX/clinical-targets", headers: bearer("dietitianB") }),
+        )
+      ).status,
     ).toBe(403);
   });
 });

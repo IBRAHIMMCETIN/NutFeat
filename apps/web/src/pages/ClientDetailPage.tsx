@@ -5,6 +5,7 @@ import { CalendarDays, PenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ClientLabs } from "../components/ClientLabs";
+import { ClinicalSummaryCard, DemographicsCard } from "../components/ClinicalProfile";
 import { MealHistory } from "../components/MealHistory";
 import { MeasurementsPanel } from "../components/MeasurementsPanel";
 import { WeeklyWellness } from "../components/WeeklyWellness";
@@ -87,6 +88,8 @@ export function ClientDetailPage() {
             {save.isSuccess && <p className="text-sm text-status-success">Hedefler güncellendi.</p>}
             <ErrorNote error={save.error} />
           </Card>
+          <ClinicalSummaryCard clientId={clientId} />
+          {c && <DemographicsCard client={c} />}
           {c && (
             <Card className="p-6 text-sm">
               <SectionTitle>İletişim</SectionTitle>

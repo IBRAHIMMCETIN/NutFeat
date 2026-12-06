@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
+import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
@@ -99,6 +100,8 @@ export default function ProfileScreen() {
         {avatar.isPending && <Body className="text-xs">Fotoğraf yükleniyor…</Body>}
         <ErrorText error={avatar.error} />
       </Card>
+
+      <PersonalInfoCard profile={profile} />
 
       <Card className="gap-1">
         <Text className="mb-2 font-serif text-lg text-text-primary">Bildirimler</Text>

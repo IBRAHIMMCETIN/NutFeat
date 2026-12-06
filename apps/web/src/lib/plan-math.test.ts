@@ -3,6 +3,7 @@ import {
   draftItemName,
   effectiveGrams,
   mealTotals,
+  rescaleMealTargets,
   planTotals,
   targetKcalGap,
   type DraftItem,
@@ -59,5 +60,21 @@ describe("porsiyon", () => {
     expect(effectiveGrams(egg)).toBe(100);
     expect(draftItemName(egg)).toBe("2 Adet Yumurta (L · Çiğ)");
     expect(mealTotals({ items: [egg] }).kcal).toBe(143);
+  });
+});
+
+describe("rescaleMealTargets", () => {
+  it("öğün hedeflerini orantılı ölçekler, toplam yeni günlük hedefe eşittir", () => {
+    const out = rescaleMealTargets(
+      [{ targetKcal: 450 }, { targetKcal: 630 }, { targetKcal: 180 }, { targetKcal: 540 }],
+      2153,
+    );
+    expect(out.reduce((s, m) => s + m.targetKcal, 0)).toBe(2153);
+    expect(out[1]!.targetKcal).toBeGreaterThan(out[0]!.targetKcal);
+    expect(out[2]!.targetKcal).toBe(Math.round((180 * 2153) / 1800));
+  });
+  it("hedefler 0 ise eşit paylaştırır", () => {
+    const out = rescaleMealTargets([{ targetKcal: 0 }, { targetKcal: 0 }, { targetKcal: 0 }], 1000);
+    expect(out.map((m) => m.targetKcal).reduce((a, b) => a + b, 0)).toBe(1000);
   });
 });

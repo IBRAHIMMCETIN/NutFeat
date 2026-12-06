@@ -80,6 +80,24 @@ export function targetKcalGap(meals: readonly Pick<DraftMeal, "targetKcal">[], d
   return meals.reduce((sum, m) => sum + (Number.isFinite(m.targetKcal) ? m.targetKcal : 0), 0) - dailyKcal;
 }
 
+/**
+ * Öğün kalori hedeflerini yeni günlük kaloriye orantılı ölçekler; yuvarlama farkı en büyük öğüne
+ * yansıtılır, toplam yeni günlük hedefe birebir eşit olur. Öğün hedefleri toplamı 0 ise eşit paylaştırır.
+ */
+export function rescaleMealTargets<T extends Pick<DraftMeal, "targetKcal">>(meals: readonly T[], dailyKcal: number): T[] {
+  if (meals.length === 0) return [];
+  const current = meals.reduce((s, m) => s + (Number.isFinite(m.targetKcal) ? Math.max(0, m.targetKcal) : 0), 0);
+  const scaled = meals.map((m) =>
+    current > 0
+      ? Math.round(((Number.isFinite(m.targetKcal) ? Math.max(0, m.targetKcal) : 0) * dailyKcal) / current)
+      : Math.round(dailyKcal / meals.length),
+  );
+  const diff = dailyKcal - scaled.reduce((s, v) => s + v, 0);
+  const largest = scaled.indexOf(Math.max(...scaled));
+  scaled[largest] = Math.max(0, scaled[largest]! + diff);
+  return meals.map((m, i) => ({ ...m, targetKcal: scaled[i]! }));
+}
+
 export const DEFAULT_MEAL_TIMES: Record<MealType, string> = {
   BREAKFAST: "08:30",
   SNACK_1: "11:00",

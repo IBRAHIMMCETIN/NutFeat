@@ -67,3 +67,34 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 export const PUSH_PLATFORMS = ["ios", "android"] as const;
 export const PushPlatformSchema = z.enum(PUSH_PLATFORMS);
 export type PushPlatform = z.infer<typeof PushPlatformSchema>;
+
+/** Günlük aktivite düzeyi (TDEE çarpanı: 1.2 / 1.375 / 1.55 / 1.725 / 1.9). */
+export const ACTIVITY_LEVELS = ["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"] as const;
+export const ActivityLevelSchema = z.enum(ACTIVITY_LEVELS);
+export type ActivityLevel = z.infer<typeof ActivityLevelSchema>;
+
+export const ACTIVITY_LEVEL_LABELS_TR: Record<ActivityLevel, string> = {
+  SEDENTARY: "Hareketsiz (masa başı)",
+  LIGHT: "Hafif aktif (haftada 1–3 gün)",
+  MODERATE: "Orta aktif (haftada 3–5 gün)",
+  ACTIVE: "Çok aktif (haftada 6–7 gün)",
+  VERY_ACTIVE: "Aşırı aktif (ağır iş / günde 2 antrenman)",
+};
+
+/** Beslenme hedefi. */
+export const NUTRITION_GOALS = ["FAT_LOSS", "MAINTENANCE", "MUSCLE_GAIN", "WEIGHT_GAIN"] as const;
+export const NutritionGoalSchema = z.enum(NUTRITION_GOALS);
+export type NutritionGoal = z.infer<typeof NutritionGoalSchema>;
+
+export const NUTRITION_GOAL_LABELS_TR: Record<NutritionGoal, string> = {
+  FAT_LOSS: "Yağ kaybı",
+  MAINTENANCE: "Kilo koruma",
+  MUSCLE_GAIN: "Kas kazanımı",
+  WEIGHT_GAIN: "Kilo alma",
+};
+
+export const GENDER_LABELS_TR: Record<Gender, string> = {
+  FEMALE: "Kadın",
+  MALE: "Erkek",
+  OTHER: "Belirtilmemiş",
+};

@@ -1,8 +1,11 @@
 import {
   CreateClientInputSchema,
   ListClientsQuerySchema,
+  UpdateClientProfileInputSchema,
   UpdateClientTargetsInputSchema,
   SK_PREFIX,
+  calculateClinicalNutritionTargets,
+  selectClinicalMeasurement,
   isoDateInTimeZone,
   keys,
 } from "@nutfeat/shared";
@@ -12,6 +15,7 @@ import { AppError, notFound } from "../../shared/errors.js";
 import { parseWith, readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf, type AppDeps } from "../../shared/http/types.js";
+import { listMeasurements } from "../measurements/measurements.routes.js";
 import { avatarUrlOf } from "../profile/avatar.js";
 import { ClientsRepository, newClientProfile } from "./clients.repository.js";
 
@@ -92,13 +96,60 @@ export const clientsRoutes: Route[] = [
     });
   }),
 
-  /** `GET /api/clients/:clientId` — yalnızca kendi kiracısındaki danışan. */
-  protectedRoute("GET", "/api/clients/:clientId", ["DIETITIAN"], async ({ params, auth, deps }) => {
+  /** `GET /api/clients/:clientId` — diyetisyen kendi kiracısındaki danışanı, danışan yalnızca kendini okur. */
+  protectedRoute("GET", "/api/clients/:clientId", ["DIETITIAN", "CLIENT"], async ({ params, auth, deps }) => {
     const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
     const profile = await new ClientsRepository(deps.db).get(scope.tenantId, scope.clientId);
     if (!profile) throw notFound("Danışan bulunamadı");
     return json(200, { ...profile, avatarUrl: await avatarUrlOf(deps, profile.avatarKey) });
   }),
+
+  /**
+   * `PATCH /api/clients/:clientId/profile` — cinsiyet, doğum tarihi, boy, aktivite düzeyi, beslenme hedefi
+   * ve telefon. Danışan yalnızca kendi profilini, diyetisyen kendi kiracısındaki danışanı günceller.
+   */
+  protectedRoute(
+    "PATCH",
+    "/api/clients/:clientId/profile",
+    ["DIETITIAN", "CLIENT"],
+    async ({ req, params, auth, deps, log }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const input = readJsonBody(req, UpdateClientProfileInputSchema);
+      const profile = await new ClientsRepository(deps.db).updateProfile(
+        scope.tenantId,
+        scope.clientId,
+        input,
+        nowOf(deps).toISOString(),
+      );
+      log.info("client_profile_updated", { clientId: scope.clientId, by: auth.role, fields: Object.keys(input) });
+      return json(200, { ...profile, avatarUrl: await avatarUrlOf(deps, profile.avatarKey) });
+    },
+  ),
+
+  /**
+   * `GET /api/clients/:clientId/clinical-targets` — profil + güncel ölçümden (Tanita/ev) klinik ihtiyaç:
+   * BMR (Katch-McArdle / Mifflin-St Jeor), TDEE, önerilen kalori ve P/K/Y gramları.
+   */
+  protectedRoute(
+    "GET",
+    "/api/clients/:clientId/clinical-targets",
+    ["DIETITIAN", "CLIENT"],
+    async ({ params, auth, deps }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const [profile, measurements] = await Promise.all([
+        new ClientsRepository(deps.db).get(scope.tenantId, scope.clientId),
+        listMeasurements(deps.db, scope),
+      ]);
+      if (!profile) throw notFound("Danışan bulunamadı");
+      const referenceDate = isoDateInTimeZone(nowOf(deps));
+      const measurement = selectClinicalMeasurement(measurements);
+      return json(200, {
+        referenceDate,
+        measurement,
+        result: calculateClinicalNutritionTargets(profile, measurement, referenceDate),
+      });
+    },
+  ),
 
   /** `PATCH /api/clients/:clientId/targets` — günlük kalori/makro/su/uyku hedefleri. */
   protectedRoute(

@@ -12,6 +12,7 @@ import { Clock, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AmountInput } from "../components/AmountInput";
+import { ClinicalTargetBand } from "../components/ClinicalProfile";
 import { FoodSearch } from "../components/FoodSearch";
 import { NoteField } from "../components/NoteField";
 import { FoodStateBadge } from "../components/FoodStateBadge";
@@ -27,6 +28,7 @@ import {
   effectiveGrams,
   mealTotals,
   planTotals,
+  rescaleMealTargets,
   targetKcalGap,
   type DraftFood,
   type DraftMeal,
@@ -290,6 +292,16 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
               />
             </Field>
           </Card>
+
+          <ClinicalTargetBand
+            clientId={clientId}
+            onApply={(t) => {
+              setTargets((prev) =>
+                prev && { ...prev, kcal: t.targetKcal, protein: t.proteinG, carbs: t.carbsG, fat: t.fatG },
+              );
+              setMeals((ms) => rescaleMealTargets(ms, t.targetKcal));
+            }}
+          />
 
           <Card className="p-6">
             <SectionTitle>Günlük Hedefler</SectionTitle>

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { AccountStatusSchema, GenderSchema } from "../domain/enums.js";
+import {
+  AccountStatusSchema,
+  ActivityLevelSchema,
+  GenderSchema,
+  NutritionGoalSchema,
+} from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, TimeOfDaySchema } from "./common.js";
 import { DailyTargetsSchema } from "./nutrition.js";
 
@@ -31,6 +36,8 @@ export const ClientProfileSchema = z.object({
   birthDate: IsoDateSchema.optional(),
   gender: GenderSchema.optional(),
   heightCm: z.number().positive().max(260).optional(),
+  activityLevel: ActivityLevelSchema.optional(),
+  goal: NutritionGoalSchema.optional(),
   targets: DailyTargetsSchema,
   notificationPrefs: NotificationPrefsSchema,
   status: AccountStatusSchema,
@@ -50,6 +57,8 @@ export const CreateClientInputSchema = z.object({
   birthDate: IsoDateSchema.optional(),
   gender: GenderSchema.optional(),
   heightCm: z.number().positive().max(260).optional(),
+  activityLevel: ActivityLevelSchema.optional(),
+  goal: NutritionGoalSchema.optional(),
   targets: DailyTargetsSchema,
 });
 export type CreateClientInput = z.infer<typeof CreateClientInputSchema>;
@@ -68,6 +77,34 @@ export const UpdateClientTargetsInputSchema = DailyTargetsSchema.partial().refin
   { message: "En az bir hedef alanı gönderilmeli" },
 );
 export type UpdateClientTargetsInput = z.infer<typeof UpdateClientTargetsInputSchema>;
+
+/** Danışan doğum tarihi: bugünden ileride olamaz, 5–110 yaş aralığında olmalı. */
+export const BirthDateSchema = IsoDateSchema.refine(
+  (d) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const age = Number(today.slice(0, 4)) - Number(d.slice(0, 4));
+    return d <= today && age >= 5 && age <= 110;
+  },
+  { message: "Geçerli bir doğum tarihi girin" },
+);
+
+/**
+ * `PATCH /api/clients/:clientId/profile` — danışanın demografik & hedef bilgileri.
+ * Danışan kendi profilini, diyetisyen kendi kiracısındaki danışanı günceller.
+ * `null` gönderilen alan profilden kaldırılır.
+ */
+export const UpdateClientProfileInputSchema = z
+  .object({
+    gender: GenderSchema.nullable(),
+    birthDate: BirthDateSchema.nullable(),
+    heightCm: z.number().min(80).max(250).nullable(),
+    activityLevel: ActivityLevelSchema.nullable(),
+    goal: NutritionGoalSchema.nullable(),
+    phone: z.string().trim().max(32).nullable(),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: "En az bir alan gönderilmeli" });
+export type UpdateClientProfileInput = z.infer<typeof UpdateClientProfileInputSchema>;
 
 /** `PATCH /api/me/notification-prefs` */
 export const UpdateNotificationPrefsInputSchema = NotificationPrefsSchema.partial();

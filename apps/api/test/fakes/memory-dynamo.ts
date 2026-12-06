@@ -69,8 +69,13 @@ function evalCondition(
 }
 
 function applyUpdate(item: Item, expr: string, names: Names, values: Values): void {
-  const m = /^SET\s+(.+)$/.exec(expr.trim());
+  const m = /^SET\s+(.+?)(?:\s+REMOVE\s+(.+))?$/.exec(expr.trim());
   if (!m) throw new Error(`Desteklenmeyen güncelleme: ${expr}`);
+  for (const path of m[2]?.split(",") ?? []) {
+    const segs = resolvePath(path, names);
+    const parent = getPath(item, segs.slice(0, -1));
+    if (parent && typeof parent === "object") delete (parent as Item)[segs[segs.length - 1]!];
+  }
   for (const assignment of m[1]!.split(",")) {
     const [lhs, rhs] = assignment.split("=").map((s) => s.trim());
     if (!lhs || !rhs || !rhs.startsWith(":")) throw new Error(`Desteklenmeyen atama: ${assignment}`);

@@ -7,8 +7,10 @@ import type {
   ClientProfile,
   CreateClientInput,
   KvkkConsentInput,
+  UpdateClientProfileInput,
   UpdateClientTargetsInput,
 } from "../schemas/client.js";
+import type { ClinicalMeasurementInput, ClinicalNutritionResult } from "../engine/clinical.js";
 import type { CreateDietPlanInput, DietPlan } from "../schemas/diet-plan.js";
 import type { CreateFoodInput, Food, FoodScope } from "../schemas/nutrition.js";
 import type { DailySummaryMetrics } from "../schemas/summary.js";
@@ -46,6 +48,15 @@ import type { MeasurementDeltas } from "../engine/tanita.js";
 import type { ReviewStatus } from "../domain/enums.js";
 
 export type MeasurementView = BodyMeasurement & { delta: MeasurementDeltas };
+
+export type ClientDetail = ClientProfile & { avatarUrl?: string | null };
+
+/** `GET /api/clients/:clientId/clinical-targets` */
+export interface ClinicalTargetsResponse {
+  referenceDate: string;
+  measurement: (ClinicalMeasurementInput & { measuredAt: string; bodyFatMeasuredAt: string | null }) | null;
+  result: ClinicalNutritionResult;
+}
 
 export interface MeasurementsResponse {
   items: MeasurementView[];
@@ -230,9 +241,15 @@ export class ApiClient {
   listClients = (params: { date?: string; cursor?: string } = {}) =>
     this.request<ClientListResponse>("GET", "api/clients", { query: params });
   getClient = (clientId: string) =>
-    this.request<ClientProfile & { avatarUrl?: string | null }>(
+    this.request<ClientDetail>("GET", `api/clients/${encodeURIComponent(clientId)}`);
+  updateClientProfile = (clientId: string, input: UpdateClientProfileInput) =>
+    this.request<ClientDetail>("PATCH", `api/clients/${encodeURIComponent(clientId)}/profile`, {
+      body: input,
+    });
+  clinicalTargets = (clientId: string) =>
+    this.request<ClinicalTargetsResponse>(
       "GET",
-      `api/clients/${encodeURIComponent(clientId)}`,
+      `api/clients/${encodeURIComponent(clientId)}/clinical-targets`,
     );
   createClient = (input: CreateClientInput) =>
     this.request<ClientProfile>("POST", "api/clients", { body: input });
