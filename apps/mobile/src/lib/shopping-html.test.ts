@@ -19,5 +19,8 @@ describe("shoppingListHtml", () => {
     expect(html).toContain("700 g");
     expect(html).toContain("<h2>Yumurta</h2>");
     expect(html).toContain("Dyt. Ayşe");
+    expect(html).toMatch(
+      /<header>\s*<div class="head"><img class="mark" src="data:image\/png;base64,iVBORw0KGgo/,
+    );
   });
 });

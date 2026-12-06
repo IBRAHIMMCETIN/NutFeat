@@ -23,6 +23,9 @@ export interface PdfBranding {
   clinicName?: string | null;
 }
 
+/** pdfmake `images` sözlüğünde marka amblemi anahtarı; görsel `downloadPdf` anında gömülür. */
+export const PDF_LOGO_IMAGE = "nutfeatMark";
+
 const C = {
   gold: "#9C7A47",
   goldLight: "#C5A87C",
@@ -101,7 +104,10 @@ function chrome(rawBranding: PdfBranding, subtitle: string) {
       stack: [
         {
           columns: [
+            { image: PDF_LOGO_IMAGE, width: 34, height: 34, margin: [0, -6, 0, 0] },
             {
+              width: "*",
+              margin: [10, 0, 0, 0],
               stack: [
                 {
                   text: branding.clinicName || branding.dietitianName,
@@ -359,7 +365,13 @@ async function loadPdfMake() {
   return pdfMake;
 }
 
+/** Antet amblemini (`PDF_LOGO_IMAGE`) belge tanımına ekler; mevcut `images` korunur. */
+export function withBrandImages<T extends object>(definition: T, logoDataUrl: string): T {
+  const images = (definition as { images?: Record<string, string> }).images ?? {};
+  return { ...definition, images: { [PDF_LOGO_IMAGE]: logoDataUrl, ...images } };
+}
+
 export async function downloadPdf(definition: object, fileName: string): Promise<void> {
-  const pdfMake = await loadPdfMake();
-  await pdfMake.createPdf(definition).download(fileName);
+  const [pdfMake, { NUTFEAT_MARK_PNG_DATA_URL }] = await Promise.all([loadPdfMake(), import("./brand-logo")]);
+  await pdfMake.createPdf(withBrandImages(definition, NUTFEAT_MARK_PNG_DATA_URL)).download(fileName);
 }

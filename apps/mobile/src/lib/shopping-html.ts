@@ -4,6 +4,7 @@ import {
   stripEmoji,
   type ShoppingList,
 } from "@nutfeat/shared";
+import { NUTFEAT_MARK_PNG_DATA_URL } from "./brand-logo";
 
 /** HTML kaçışı + emoji temizliği (PDF fontunda `⊠` kutucuğu basılmasın). */
 const esc = (s: string) =>
@@ -38,7 +39,9 @@ export function shoppingListHtml(input: {
 <style>
   @page { size: A4; margin: 18mm 16mm; }
   body { font-family: -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif; color: #2B241E; font-size: 12px; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #C5A87C; padding-bottom: 8px; margin-bottom: 14px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #C5A87C; padding-bottom: 8px; margin-bottom: 14px; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 44px; height: 44px; flex: none; }
   .brand { color: #9C7A47; font-weight: 700; font-size: 16px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .meta { color: #6B6056; }
@@ -52,8 +55,9 @@ export function shoppingListHtml(input: {
 </style></head>
 <body>
 <header>
+  <div class="head"><img class="mark" src="${NUTFEAT_MARK_PNG_DATA_URL}" alt="NutFeat" />
   <div><h1>Haftalık Alışveriş Listesi</h1>
-  <div class="meta">${esc(input.clientName)} · ${esc(planTitleWithoutClient(input.planTitle, input.clientName))} · ${input.list.days} günlük toplam</div></div>
+  <div class="meta">${esc(input.clientName)} · ${esc(planTitleWithoutClient(input.planTitle, input.clientName))} · ${input.list.days} günlük toplam</div></div></div>
   <div class="brand">NutFeat</div>
 </header>
 ${groups || '<p class="meta">Planda listelenecek besin yok.</p>'}

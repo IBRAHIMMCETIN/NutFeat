@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BrandLogo } from "../components/Brand";
 import { MeshBackground } from "../components/MeshBackground";
 import { Body, ErrorText, Field, PrimaryButton } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { errorHaptic, successHaptic } from "../lib/haptics";
 
 /**
- * Giriş: üstte geniş boşlukta sade altın NutFeat logosu, arkada yavaş hareket eden fildişi/şampanya
+ * Giriş: üstte geniş boşlukta resmi NutFeat marka logosu (tam logo, şeffaf), arkada yavaş hareket eden fildişi/şampanya
  * ışıltı; alt yarıya sabitlenmiş ince kenarlıklı minimalist kart. Yalnızca davetli e-posta/şifre girişi.
  */
 export default function LoginScreen() {
@@ -45,14 +46,7 @@ export default function LoginScreen() {
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View className="flex-1 items-center justify-center px-8">
-            <Text className="font-serif text-6xl">
-              <Text className="text-accent-gold">Nut</Text>
-              <Text className="text-champagne-gold">Feat</Text>
-            </Text>
-            <View className="my-4 h-px w-12 bg-champagne-gold/60" />
-            <Text className="font-sans text-[11px] uppercase tracking-[3px] text-text-secondary">
-              Beslenme, Dönüşüm & Başarı
-            </Text>
+            <BrandLogo width={220} />
           </View>
 
           <View className="mx-4 mb-4 gap-4 rounded-[28px] border border-hairline bg-offwhite/90 px-6 pb-6 pt-7">

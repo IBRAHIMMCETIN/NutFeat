@@ -49,15 +49,17 @@ export function LoginPage() {
           Diyetisyen Yönetim Paneli
         </p>
         <div className="relative">
-          <p className="font-serif text-7xl leading-none">
-            <span className="text-accent-gold">Nut</span>
-            <span className="text-champagne-gold">Feat</span>
-          </p>
-          <div className="mt-5 h-px w-16 bg-champagne-gold/60" />
-          <p className="mt-5 text-sm uppercase tracking-[0.3em] text-text-secondary">
-            Beslenme, Dönüşüm & Başarı
-          </p>
-          <p className="mt-10 max-w-md font-serif text-2xl leading-snug text-text-primary">
+          <h2 className="sr-only">NutFeat — Beslenme, Dönüşüm & Başarı</h2>
+          <img
+            src="/brand/logo-full.png"
+            alt=""
+            width={296}
+            height={288}
+            className="h-72 w-auto select-none"
+            draggable={false}
+          />
+          <div className="mt-8 h-px w-16 bg-champagne-gold/60" />
+          <p className="mt-8 max-w-md font-serif text-2xl leading-snug text-text-primary">
             Danışan takibinde zarif ve bütüncül yeni nesil deneyim.
           </p>
         </div>
@@ -73,6 +75,14 @@ export function LoginPage() {
           className="glow-card relative w-full max-w-md space-y-5 rounded-3xl border border-hairline bg-offwhite/60 px-8 py-10 [-webkit-backdrop-filter:blur(16px)] [backdrop-filter:blur(16px)]"
         >
           <div>
+            <img
+              src="/brand/logo-full.png"
+              alt="NutFeat — Beslenme, Dönüşüm & Başarı"
+              width={164}
+              height={160}
+              className="mx-auto mb-6 h-40 w-auto select-none lg:hidden"
+              draggable={false}
+            />
             <h1 className="font-serif text-3xl text-text-primary">
               {step === "credentials" ? "Hoş geldiniz" : "Yeni şifre belirleyin"}
             </h1>

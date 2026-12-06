@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
+import { BrandMark } from "../components/Brand";
 import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
@@ -78,10 +79,11 @@ export default function ProfileScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} className="rounded-full p-1">
           <Feather name="chevron-left" size={24} color="#2B241E" />
         </Pressable>
-        <View className="gap-1">
+        <View className="flex-1 gap-1">
           <Eyebrow>Hesabım</Eyebrow>
           <Heading className="text-3xl">Profilim</Heading>
         </View>
+        <BrandMark size={44} />
       </View>
 
       <Card className="items-center gap-3 py-8">
@@ -153,8 +155,8 @@ function HealthLinkCard() {
           </Text>
           <Body className="text-xs">
             {Platform.OS === "android" ? "Google Health Connect" : "Apple Health"} bağlantısıyla günlük
-            adımınız ve dün geceki uyku süreniz ana ekran açıldığında ve yenilediğinizde otomatik alınır.
-            Elle girdiğiniz daha yüksek adım ve kendi uyku değeriniz korunur.
+            adımınız ve dün geceki uyku süreniz ana ekran açıldığında ve yenilediğinizde otomatik alınır. Elle
+            girdiğiniz daha yüksek adım ve kendi uyku değeriniz korunur.
           </Body>
         </View>
         <Switch

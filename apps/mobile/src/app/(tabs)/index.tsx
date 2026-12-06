@@ -14,7 +14,13 @@ import { GaugeCardSkeleton, MealRowSkeleton } from "../../components/Skeleton";
 import { SwipeMealRow } from "../../components/SwipeMealRow";
 import { Body, Card, ErrorText, MacroBar, ProgressBar, Screen } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
-import { catalogItems, useAddWater, useQuickPlanLog, useSetSleep, useSetSteps } from "../../lib/day-mutations";
+import {
+  catalogItems,
+  useAddWater,
+  useQuickPlanLog,
+  useSetSleep,
+  useSetSteps,
+} from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
 import {
   useActivePlan,
@@ -27,6 +33,7 @@ import {
 import { useHealthSync } from "../../lib/health";
 import { NextAppointmentCard } from "../../components/NextAppointmentCard";
 import { Avatar } from "../../components/Avatar";
+import { BrandBar } from "../../components/Brand";
 
 const WATER_STEPS = [200, 250, 500] as const;
 const stepsFmt = (n: number) => n.toLocaleString("tr-TR");
@@ -87,7 +94,8 @@ export default function HomeScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={() => void onRefresh()}>
-      <View className="flex-row items-center gap-3 pt-2">
+      <BrandBar />
+      <View className="flex-row items-center gap-3">
         <Pressable onPress={() => router.push("/profile")} accessibilityLabel="Profilim">
           <Avatar name={profile?.fullName ?? firstName ?? "N"} uri={me.data?.avatarUrl} size="md" />
         </Pressable>

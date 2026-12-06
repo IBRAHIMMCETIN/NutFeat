@@ -18,7 +18,15 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-hairline bg-gradient-to-b from-offwhite to-champagne/70">
-        <div className="px-7 pb-8 pt-9">
+        <div className="px-6 pb-7 pt-7">
+          <img
+            src="/brand/logo-horizontal.png"
+            alt="NutFeat"
+            width={155}
+            height={56}
+            className="mb-5 h-14 w-auto select-none"
+            draggable={false}
+          />
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-gold-dark">
             Super Admin
           </p>
@@ -49,7 +57,6 @@ export function AdminLayout() {
           ))}
         </nav>
         <div className="border-t border-hairline px-7 py-6">
-          <p className="font-serif text-lg text-accent-gold-dark">NutFeat</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-text-secondary">
             Beslenme, Dönüşüm & Başarı
           </p>

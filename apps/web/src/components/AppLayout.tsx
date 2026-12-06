@@ -45,11 +45,19 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-hairline bg-gradient-to-b from-offwhite to-champagne/70">
-        <div className="px-7 pb-8 pt-9">
-          <p className="font-serif text-[26px] leading-tight text-text-primary">
-            Diyetisyen
-            <br />
-            Yönetim Paneli
+        <div className="px-6 pb-7 pt-7">
+          <Link to="/" aria-label="NutFeat — Genel bakış" className="block w-fit">
+            <img
+              src="/brand/logo-horizontal.png"
+              alt="NutFeat"
+              width={155}
+              height={56}
+              className="h-14 w-auto select-none"
+              draggable={false}
+            />
+          </Link>
+          <p className="mt-5 font-serif text-[22px] leading-tight text-text-primary">
+            Diyetisyen Yönetim Paneli
           </p>
           <div className="mt-4 h-px w-12 bg-accent-gold" />
         </div>
@@ -89,7 +97,6 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="border-t border-hairline px-7 py-6">
-          <p className="font-serif text-lg text-accent-gold-dark">NutFeat</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-text-secondary">
             Beslenme, Dönüşüm & Başarı
           </p>

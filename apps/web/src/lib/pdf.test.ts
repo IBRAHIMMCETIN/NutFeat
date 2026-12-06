@@ -1,6 +1,15 @@
 import { buildWeeklyShoppingList, type DietPlan } from "@nutfeat/shared";
 import { describe, expect, it } from "vitest";
-import { dietPlanDocDefinition, fileSlug, plannedItemAmount, shoppingListDocDefinition } from "./pdf";
+import { existsSync } from "node:fs";
+import { NUTFEAT_MARK_PNG_DATA_URL } from "./brand-logo";
+import {
+  PDF_LOGO_IMAGE,
+  dietPlanDocDefinition,
+  fileSlug,
+  plannedItemAmount,
+  shoppingListDocDefinition,
+  withBrandImages,
+} from "./pdf";
 
 const plan: DietPlan = {
   planId: "p1",
@@ -105,6 +114,36 @@ describe("PDF belge tanımları", () => {
     );
     expect(shop).toContain("Beslenme Planı  ·  7 günlük");
     expect(shop.match(/Danışan 1/g)).toHaveLength(1);
+  });
+
+  it("iki PDF'in sol üst antetine marka amblemini yerleştirir", () => {
+    const list = buildWeeklyShoppingList(plan);
+    for (const doc of [
+      dietPlanDocDefinition({ plan, clientName: "Ali", branding }),
+      shoppingListDocDefinition({ list, clientName: "Ali", planTitle: plan.title, branding }),
+    ]) {
+      const header = doc.header() as unknown as { stack: [{ columns: Record<string, unknown>[] }] };
+      expect(header.stack[0].columns[0]).toMatchObject({ image: PDF_LOGO_IMAGE, width: 34 });
+      const withLogo = withBrandImages(doc, NUTFEAT_MARK_PNG_DATA_URL) as unknown as {
+        images: Record<string, string>;
+      };
+      expect(withLogo.images[PDF_LOGO_IMAGE]).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+    }
+  });
+
+  it("logo varlıkları public klasöründe mevcut", () => {
+    const pub = new URL("../../public/", import.meta.url);
+    for (const p of [
+      "favicon.ico",
+      "favicon-32.png",
+      "apple-touch-icon.png",
+      "og-image.png",
+      "brand/logo-full.png",
+      "brand/logo-horizontal.png",
+      "brand/logo-mark.png",
+    ]) {
+      expect(existsSync(new URL(p, pub)), p).toBe(true);
+    }
   });
 
   it("dosya adını Türkçe karakterlerden arındırır", () => {
