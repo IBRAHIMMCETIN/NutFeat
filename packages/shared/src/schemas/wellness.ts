@@ -20,15 +20,27 @@ export const SLEEP_QUALITY_LABELS_TR: Record<number, string> = {
   5: "Çok İyi",
 };
 
-/** `PUT .../days/:date/sleep` */
+/** Uyku kaydının kaynağı: danışanın elle girdiği değer sağlık uygulaması senkronuyla ezilmez. */
+export const SLEEP_SOURCES = ["MANUAL", "HEALTH_SYNC"] as const;
+export const SleepSourceSchema = z.enum(SLEEP_SOURCES);
+export type SleepSource = z.infer<typeof SleepSourceSchema>;
+
+/**
+ * `PUT .../days/:date/sleep` — süre zorunlu; kalite girilmezse kayıttaki mevcut kalite korunur
+ * (ana ekrandaki ±0,5 sa hızlı butonları yalnızca süre gönderir).
+ */
 export const UpsertSleepInputSchema = z.object({
   durationHours: z.number().min(0).max(24),
-  quality: SleepQualitySchema,
+  quality: SleepQualitySchema.optional(),
+  source: SleepSourceSchema.default("MANUAL"),
   bedTime: TimeOfDaySchema.optional(),
   wakeTime: TimeOfDaySchema.optional(),
   note: noteSchema(300).optional(),
 });
-export type UpsertSleepInput = z.infer<typeof UpsertSleepInputSchema>;
+export type UpsertSleepInput = z.input<typeof UpsertSleepInputSchema>;
+
+/** Ana ekran uyku kartındaki hızlı artış/azalış adımı (saat). */
+export const SLEEP_QUICK_STEP_HOURS = 0.5;
 
 /** `PUT .../days/:date/steps` — günün toplam adım sayısı (hızlı artış butonları da toplamı gönderir). */
 export const UpsertStepsInputSchema = z.object({

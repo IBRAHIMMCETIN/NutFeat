@@ -11,7 +11,7 @@ import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/u
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
 import { useMe, useToday } from "../lib/queries";
-import { healthProvider, useHealthLinkEnabled, useHealthStepsSync, useToggleHealthLink } from "../lib/health";
+import { healthProvider, useHealthLinkEnabled, useHealthSync, useToggleHealthLink } from "../lib/health";
 import { fileSize, putFileToS3 } from "../lib/upload";
 
 const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
@@ -136,9 +136,11 @@ export default function ProfileScreen() {
 function HealthLinkCard() {
   const enabled = useHealthLinkEnabled();
   const toggle = useToggleHealthLink();
-  const { sync } = useHealthStepsSync();
+  const { sync } = useHealthSync();
   const today = useToday();
-  const recordedSteps = today.isSuccess ? (today.data?.summary?.steps ?? 0) : undefined;
+  const recorded = today.isSuccess
+    ? { steps: today.data?.summary?.steps ?? 0, sleep: today.data?.sleep ?? null }
+    : undefined;
   const on = enabled.data === true;
   return (
     <Card className="gap-1">
@@ -147,11 +149,12 @@ function HealthLinkCard() {
         <Feather name="activity" size={18} color="#9C7A47" />
         <View className="flex-1">
           <Text className="font-sans-medium text-sm text-text-primary">
-            {Platform.OS === "android" ? "Health Connect" : "Apple Health"} ile adım senkronu
+            Apple Health / Google Health Connect ile Adım & Uyku Senkronu
           </Text>
           <Body className="text-xs">
-            Günlük adımınız ana ekran açıldığında ve yenilediğinizde otomatik alınır; elle girdiğiniz daha
-            yüksek değer korunur.
+            {Platform.OS === "android" ? "Google Health Connect" : "Apple Health"} bağlantısıyla günlük
+            adımınız ve dün geceki uyku süreniz ana ekran açıldığında ve yenilediğinizde otomatik alınır.
+            Elle girdiğiniz daha yüksek adım ve kendi uyku değeriniz korunur.
           </Body>
         </View>
         <Switch
@@ -164,7 +167,7 @@ function HealthLinkCard() {
                 if (!isOn) return;
                 successHaptic();
                 // Bugünkü kayıtla karşılaştırılır: elle girilen daha yüksek değer ezilmez.
-                if (recordedSteps !== undefined) void sync(recordedSteps);
+                if (recorded !== undefined) void sync(recorded);
               },
             });
           }}

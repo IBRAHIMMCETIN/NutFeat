@@ -28,6 +28,9 @@ export const DailySummaryMetricsSchema = z.object({
   waterCompletionPct: pct,
   sleepDurationHours: z.number().nonnegative().nullable(),
   sleepQuality: z.number().int().min(1).max(5).nullable(),
+  // Uyku hedefi sonradan eklendi: eski SUMMARY kayıtları varsayılanla okunur (API güncel hedefle tamamlar).
+  targetSleepHours: z.number().nonnegative().default(7.5),
+  sleepCompletionPct: pct.default(null),
   // Adım alanları sonradan eklendi: eski SUMMARY kayıtları varsayılanlarla okunur.
   steps: z.number().int().nonnegative().default(0),
   targetSteps: z.number().int().nonnegative().default(0),

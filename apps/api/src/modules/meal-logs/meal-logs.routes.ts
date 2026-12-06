@@ -49,6 +49,9 @@ async function dayView(deps: AppDeps, scope: ClientScope, date: string) {
       steps: computed.steps,
       targetSteps: computed.targetSteps,
       stepsCompletionPct: computed.stepsCompletionPct,
+      // Uyku hedefi de sonradan eklendi; hedef her zaman güncel diyetisyen hedefinden gelir.
+      targetSleepHours: computed.targetSleepHours,
+      sleepCompletionPct: computed.sleepCompletionPct,
     },
     meals: await Promise.all(day.meals.map((m) => withPhotoUrl(deps, m))),
     water: day.waterLogs.map((w) => ({ amountMl: w.amountMl, loggedAt: w.loggedAt })),
@@ -164,7 +167,7 @@ export const mealLogsRoutes: Route[] = [
     "PUT",
     "/api/clients/:clientId/days/:date/sleep",
     ["CLIENT"],
-    async ({ req, params, auth, deps }) => {
+    async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const date = dateParam(params.date);
       const input = readJsonBody(req, UpsertSleepInputSchema);
@@ -174,7 +177,14 @@ export const mealLogsRoutes: Route[] = [
         repo.load(scope.clientId, date),
         repo.targets(scope.tenantId, scope.clientId),
       ]);
-      const metrics = DayRepository.compute({ ...day, sleep: input }, targets);
+      // Kalite girilmediyse (±0,5 sa hızlı butonları / sağlık senkronu) mevcut kalite korunur.
+      const sleep = {
+        ...(day.sleep?.bedTime ? { bedTime: day.sleep.bedTime } : {}),
+        ...(day.sleep?.wakeTime ? { wakeTime: day.sleep.wakeTime } : {}),
+        ...input,
+        quality: input.quality ?? day.sleep?.quality ?? null,
+      };
+      const metrics = DayRepository.compute({ ...day, sleep }, targets);
       await repo.writeWithSummary({
         ...scope,
         date,
@@ -185,7 +195,7 @@ export const mealLogsRoutes: Route[] = [
                 PK: keys.clientDay(scope.clientId, date),
                 SK: keys.sleepSk(),
                 entity: "SLEEP_LOG",
-                ...input,
+                ...Object.fromEntries(Object.entries(sleep).filter(([, v]) => v !== null && v !== undefined)),
                 updatedAt: now,
               },
             },
@@ -195,6 +205,7 @@ export const mealLogsRoutes: Route[] = [
         metrics,
         now,
       });
+      log.info("sleep_logged", { clientId: scope.clientId, source: sleep.source });
       return json(200, { summary: metrics });
     },
   ),

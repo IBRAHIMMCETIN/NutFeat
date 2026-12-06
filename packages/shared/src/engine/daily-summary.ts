@@ -1,7 +1,7 @@
 import type { MealType } from "../domain/enums.js";
 import type { MacroTotals } from "../schemas/nutrition.js";
 import type { DailySummaryMetrics } from "../schemas/summary.js";
-import { DEFAULT_STEPS_TARGET } from "../constants.js";
+import { DEFAULT_SLEEP_TARGET_HOURS, DEFAULT_STEPS_TARGET } from "../constants.js";
 import { calculateAdherenceScore } from "./adherence.js";
 import { sumMacroTotals } from "./macros.js";
 import { roundKcal, roundMacro, roundPct } from "./rounding.js";
@@ -16,6 +16,8 @@ export interface DailySummaryInput {
     waterMl: number;
     /** Günlük adım hedefi; verilmezse `DEFAULT_STEPS_TARGET`. */
     steps?: number;
+    /** Günlük uyku hedefi (saat); verilmezse `DEFAULT_SLEEP_TARGET_HOURS`. */
+    sleepHours?: number;
   };
   /** Aktif plandaki öğün sayısı. */
   plannedMealsCount: number;
@@ -23,7 +25,8 @@ export interface DailySummaryInput {
   meals: readonly { mealType: MealType; totals: MacroTotals }[];
   /** O günün su loglarının toplamı (ml). */
   waterConsumedMl: number;
-  sleep?: { durationHours: number; quality: number } | null;
+  /** Kalite girilmeden (yalnızca süre) kaydedilmiş uyku da olabilir. */
+  sleep?: { durationHours: number; quality?: number | null } | null;
   /** Günün toplam adım sayısı (kayıt yoksa 0). */
   steps?: number | null;
   supplementsTakenCount: number;
@@ -63,6 +66,8 @@ export function calculateDailySummary(input: DailySummaryInput): DailySummaryMet
   const waterTargetMl = Math.max(0, Math.round(input.targets.waterMl));
   const steps = Math.max(0, Math.round(input.steps ?? 0));
   const targetSteps = Math.max(0, Math.round(input.targets.steps ?? DEFAULT_STEPS_TARGET));
+  const sleepDurationHours = input.sleep ? roundMacro(Math.max(0, input.sleep.durationHours)) : null;
+  const targetSleepHours = roundMacro(Math.max(0, input.targets.sleepHours ?? DEFAULT_SLEEP_TARGET_HOURS));
   const supplementsPlannedCount = Math.max(0, Math.trunc(input.supplementsPlannedCount));
   const supplementsTakenCount = Math.min(
     Math.max(0, Math.trunc(input.supplementsTakenCount)),
@@ -90,8 +95,10 @@ export function calculateDailySummary(input: DailySummaryInput): DailySummaryMet
     waterConsumedMl,
     waterTargetMl,
     waterCompletionPct: calculateCompletionPct(waterConsumedMl, waterTargetMl),
-    sleepDurationHours: input.sleep ? roundMacro(input.sleep.durationHours) : null,
-    sleepQuality: input.sleep ? input.sleep.quality : null,
+    sleepDurationHours,
+    sleepQuality: input.sleep?.quality ?? null,
+    targetSleepHours,
+    sleepCompletionPct: calculateCompletionPct(sleepDurationHours ?? 0, targetSleepHours),
     steps,
     targetSteps,
     stepsCompletionPct: calculateCompletionPct(steps, targetSteps),

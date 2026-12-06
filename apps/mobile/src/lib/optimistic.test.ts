@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayView } from "@nutfeat/shared/client";
-import { withOptimisticMeal, withOptimisticSteps, withOptimisticWater } from "./optimistic";
+import { withOptimisticMeal, withOptimisticSleep, withOptimisticSteps, withOptimisticWater } from "./optimistic";
 
 const day = {
   date: "2026-12-05",
@@ -31,6 +31,8 @@ const day = {
     waterCompletionPct: 40,
     sleepDurationHours: null,
     sleepQuality: null,
+    targetSleepHours: 7.5,
+    sleepCompletionPct: 0,
     steps: 0,
     targetSteps: 8000,
     stepsCompletionPct: 0,
@@ -41,6 +43,13 @@ const day = {
 } satisfies DayView;
 
 describe("optimistic gün güncellemeleri", () => {
+  it("uyku süresini elle girilmiş olarak yazar ve hedef yüzdesini günceller", () => {
+    const next = withOptimisticSleep(day, 7.54);
+    expect(next.sleep).toMatchObject({ durationHours: 7.5, source: "MANUAL", quality: null });
+    expect(next.summary).toMatchObject({ sleepDurationHours: 7.5, sleepCompletionPct: 100 });
+    expect(withOptimisticSleep(day, -1).summary.sleepDurationHours).toBe(0);
+  });
+
   it("öğünü ekler ve tüketilen kalori/makroyu anında artırır", () => {
     const next = withOptimisticMeal(day, {
       mealId: "tmp",

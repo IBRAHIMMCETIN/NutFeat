@@ -106,7 +106,14 @@ export interface DayView {
   summary: DailySummaryMetrics;
   meals: MealLogView[];
   water: { amountMl: number; loggedAt: string }[];
-  sleep: { durationHours: number; quality: number; bedTime?: string; wakeTime?: string } | null;
+  sleep: {
+    durationHours: number;
+    quality: number | null;
+    bedTime?: string;
+    wakeTime?: string;
+    /** `HEALTH_SYNC`: Apple Health / Health Connect'ten otomatik geldi; `MANUAL`: danışan girdi. */
+    source?: "MANUAL" | "HEALTH_SYNC";
+  } | null;
   /** Günün toplam adım sayısı (kayıt yoksa `null`). */
   steps: number | null;
 }

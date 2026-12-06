@@ -9,4 +9,5 @@ export const healthProvider: HealthProvider = {
   availability: async () => ({ ok: false, reason: "UNSUPPORTED_PLATFORM" }),
   requestPermission: async () => false,
   readTodaySteps: async () => null,
+  readLastNightSleepHours: async () => null,
 };

@@ -1,6 +1,6 @@
 import type { AppleHealthKit, HealthKitPermissions } from "react-native-health";
 import { isExpoGo } from "./env";
-import { todayRange } from "./sync";
+import { lastNightRange, mergedSleepHours, todayRange } from "./sync";
 import type { HealthProvider } from "./types";
 
 /**
@@ -20,12 +20,24 @@ function loadHealthKit(): Promise<AppleHealthKit | null> {
 }
 
 const PERMISSIONS: HealthKitPermissions = {
-  // "StepCount" = AppleHealthKit.Constants.Permissions.StepCount (sabitlere modül yüklenmeden erişilmez).
+  // "StepCount" / "SleepAnalysis" = AppleHealthKit.Constants.Permissions.* (sabitlere modül yüklenmeden erişilmez).
   permissions: {
-    read: ["StepCount"] as unknown as HealthKitPermissions["permissions"]["read"],
+    read: ["StepCount", "SleepAnalysis"] as unknown as HealthKitPermissions["permissions"]["read"],
     write: [],
   },
 };
+
+/** HealthKit uyku örneği değerleri: gerçek uyku evreleri ve (evre yoksa) yatakta geçen süre. */
+const ASLEEP_VALUES = new Set(["ASLEEP", "CORE", "DEEP", "REM"]);
+type SleepSample = { value?: unknown; startDate?: string; endDate?: string };
+
+/** Uyku örneklerinden süre: evre kaydı (Apple Watch) varsa yalnızca uyku evreleri, yoksa INBED. */
+export function healthKitSleepHours(samples: readonly SleepSample[], window: { start: Date; end: Date }): number {
+  const toInterval = (s: SleepSample) => ({ start: s.startDate ?? "", end: s.endDate ?? "" });
+  const asleep = samples.filter((s) => ASLEEP_VALUES.has(String(s.value)));
+  const source = asleep.length > 0 ? asleep : samples.filter((s) => String(s.value) === "INBED");
+  return mergedSleepHours(source.map(toInterval), window);
+}
 
 export const healthProvider: HealthProvider = {
   name: "Apple Health",
@@ -64,6 +76,26 @@ export const healthProvider: HealthProvider = {
       try {
         hk.getStepCount({ date: start.toISOString(), includeManuallyAdded: true }, (err, res) =>
           resolve(err || typeof res?.value !== "number" ? null : res.value),
+        );
+      } catch {
+        resolve(null);
+      }
+    });
+  },
+
+  async readLastNightSleepHours() {
+    const hk = await loadHealthKit();
+    if (!hk) return null;
+    const window = lastNightRange();
+    return new Promise<number | null>((resolve) => {
+      try {
+        hk.getSleepSamples(
+          { startDate: window.start.toISOString(), endDate: window.end.toISOString(), limit: 200 },
+          (err, res) => {
+            if (err || !Array.isArray(res)) return resolve(null);
+            const hours = healthKitSleepHours(res as unknown as SleepSample[], window);
+            resolve(hours > 0 ? hours : null);
+          },
         );
       } catch {
         resolve(null);

@@ -1,5 +1,10 @@
 import { Feather } from "@expo/vector-icons";
-import { DEFAULT_STEPS_TARGET, STEPS_QUICK_ADD } from "@nutfeat/shared";
+import {
+  DEFAULT_SLEEP_TARGET_HOURS,
+  DEFAULT_STEPS_TARGET,
+  SLEEP_QUICK_STEP_HOURS,
+  STEPS_QUICK_ADD,
+} from "@nutfeat/shared";
 import { Link, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
@@ -9,7 +14,7 @@ import { GaugeCardSkeleton, MealRowSkeleton } from "../../components/Skeleton";
 import { SwipeMealRow } from "../../components/SwipeMealRow";
 import { Body, Card, ErrorText, MacroBar, ProgressBar, Screen } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
-import { catalogItems, useAddWater, useQuickPlanLog, useSetSteps } from "../../lib/day-mutations";
+import { catalogItems, useAddWater, useQuickPlanLog, useSetSleep, useSetSteps } from "../../lib/day-mutations";
 import { greetingFor, longDateTr, mealLabel, nextMeal } from "../../lib/day";
 import {
   useActivePlan,
@@ -19,12 +24,13 @@ import {
   useToday,
   useUnreadMessages,
 } from "../../lib/queries";
-import { useHealthStepsSync } from "../../lib/health";
+import { useHealthSync } from "../../lib/health";
 import { NextAppointmentCard } from "../../components/NextAppointmentCard";
 import { Avatar } from "../../components/Avatar";
 
 const WATER_STEPS = [200, 250, 500] as const;
 const stepsFmt = (n: number) => n.toLocaleString("tr-TR");
+const hoursFmt = (h: number) => h.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
 const liters = (ml: number) =>
   (ml / 1000).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -45,18 +51,18 @@ export default function HomeScreen() {
   const nextAppointment = appointments.data?.next ?? null;
   const unreadMessages = useUnreadMessages();
   const unreadMsg = unreadMessages.data ?? 0;
-  const health = useHealthStepsSync();
+  const health = useHealthSync();
   const [refreshing, setRefreshing] = useState(false);
 
-  // Ana ekran açıldığında (bağlantı aktifse) cihazdaki adımı bir kez senkronize et.
+  // Ana ekran açıldığında (bağlantı aktifse) cihazdaki adım ve uykuyu bir kez senkronize et.
   const syncedOnOpen = useRef(false);
-  const recordedSteps = today.data?.summary?.steps;
+  const todayData = today.data;
   const todayLoaded = today.isSuccess;
   useEffect(() => {
     if (!health.enabled || !todayLoaded || syncedOnOpen.current) return;
     syncedOnOpen.current = true;
-    void health.sync(recordedSteps);
-  }, [health, todayLoaded, recordedSteps]);
+    void health.sync({ steps: todayData?.summary?.steps, sleep: todayData?.sleep });
+  }, [health, todayLoaded, todayData]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -68,8 +74,8 @@ export default function HomeScreen() {
         appointments.refetch(),
         unreadMessages.refetch(),
       ]);
-      // Yenilemede de cihaz adımı okunur; büyük olan korunur.
-      await health.sync(day.data?.summary?.steps);
+      // Yenilemede de cihaz adımı/uykusu okunur; büyük adım ve elle girilen uyku korunur.
+      await health.sync({ steps: day.data?.summary?.steps, sleep: day.data?.sleep });
     } finally {
       setRefreshing(false);
     }
@@ -271,7 +277,98 @@ export default function HomeScreen() {
         target={summary?.targetSteps || DEFAULT_STEPS_TARGET}
         syncedFrom={health.enabled ? health.providerName : null}
       />
+
+      <SleepCard
+        hours={summary?.sleepDurationHours ?? null}
+        target={summary?.targetSleepHours || DEFAULT_SLEEP_TARGET_HOURS}
+        syncedFrom={
+          health.enabled && today.data?.sleep?.source === "HEALTH_SYNC" ? health.providerName : null
+        }
+      />
     </Screen>
+  );
+}
+
+/**
+ * Uyku takibi: diyetisyen hedefi (varsayılan 7,5 sa) ve gerçekleşen süre düz ilerleme çubuğuyla
+ * (hedefe ulaşınca yeşil); −0,5 / +0,5 sa hızlı butonları ve manuel saat girişi.
+ */
+function SleepCard({
+  hours,
+  target,
+  syncedFrom,
+}: {
+  hours: number | null;
+  target: number;
+  /** Bu gecenin değeri sağlık uygulamasından geldiyse adı. */
+  syncedFrom: string | null;
+}) {
+  const setSleep = useSetSleep();
+  const [draft, setDraft] = useState("");
+  const current = hours ?? 0;
+  const step = (delta: number) => setSleep.mutate(Math.min(24, Math.max(0, current + delta)));
+  const save = () => {
+    const n = Number(draft.replace(",", ".").replace(/[^\d.]/g, ""));
+    if (!draft.trim() || !Number.isFinite(n) || n < 0 || n > 24) return;
+    Keyboard.dismiss();
+    setSleep.mutate(Math.round(n * 10) / 10);
+    setDraft("");
+  };
+  const reached = hours !== null && hours >= target;
+  return (
+    <Card className="gap-4">
+      <View className="flex-row items-end justify-between">
+        <Text className="font-serif text-lg text-text-primary">Uyku Takibi</Text>
+        <Text className="font-sans text-xs tabular-nums text-text-secondary">
+          {hours === null ? "—" : hoursFmt(hours)} / {hoursFmt(target)} sa
+        </Text>
+      </View>
+      <ProgressBar current={current} target={target} accessibilityLabel="Uyku hedefi ilerlemesi" />
+      <Body className="text-[11px]">
+        {reached
+          ? "Uyku hedefinize ulaştınız, harika!"
+          : syncedFrom
+            ? `Dün geceki uykunuz ${syncedFrom} üzerinden alındı. Düzeltirseniz sizin değeriniz korunur.`
+            : "Dün gece kaç saat uyuduğunuzu girin."}
+      </Body>
+      <View className="flex-row gap-2">
+        {[-SLEEP_QUICK_STEP_HOURS, SLEEP_QUICK_STEP_HOURS].map((d) => (
+          <Pressable
+            key={d}
+            onPress={() => step(d)}
+            disabled={d < 0 && current <= 0}
+            accessibilityLabel={`Uykuyu ${hoursFmt(Math.abs(d))} saat ${d < 0 ? "azalt" : "artır"}`}
+            className={`flex-1 items-center rounded-full border border-hairline bg-ivory py-2.5 active:bg-champagne ${d < 0 && current <= 0 ? "opacity-40" : ""}`}
+          >
+            <Text className="font-sans-medium text-sm tabular-nums text-champagne-gold">
+              {d < 0 ? "−" : "+"}
+              {hoursFmt(Math.abs(d))} sa
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <View className="flex-row items-center gap-2">
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          onSubmitEditing={save}
+          keyboardType="decimal-pad"
+          returnKeyType="done"
+          maxLength={4}
+          placeholder="Uyku süresi (ör. 7,5)"
+          placeholderTextColor="#6B605680"
+          accessibilityLabel="Dün geceki uyku süresi (saat)"
+          className="flex-1 rounded-full border border-hairline bg-offwhite px-4 py-2.5 font-sans text-sm tabular-nums text-text-primary"
+        />
+        <Pressable
+          onPress={save}
+          disabled={!draft.trim()}
+          className={`rounded-full bg-accent-gold-dark px-5 py-2.5 ${draft.trim() ? "active:opacity-80" : "opacity-40"}`}
+        >
+          <Text className="font-sans-medium text-sm text-white">Kaydet</Text>
+        </Pressable>
+      </View>
+    </Card>
   );
 }
 

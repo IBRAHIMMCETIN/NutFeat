@@ -279,6 +279,38 @@ describe("Su, uyku ve gün görünümü", () => {
     expect((res.body as { meals: unknown[] }).meals).toHaveLength(1);
   });
 
+  it("uyku: kalitesiz süre güncellemesi mevcut kaliteyi korur, kaynak ve uyku hedefi döner", async () => {
+    const { call } = setup();
+    await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", { durationHours: 6, quality: 4 });
+    const upd = await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", { durationHours: 6.5 });
+    expect(upd.status).toBe(200);
+    const res = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
+    expect(res.body).toMatchObject({
+      summary: { sleepDurationHours: 6.5, sleepQuality: 4, targetSleepHours: 7.5, sleepCompletionPct: 87 },
+      sleep: { durationHours: 6.5, quality: 4, source: "MANUAL" },
+    });
+
+    await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", {
+      durationHours: 7.5,
+      source: "HEALTH_SYNC",
+    });
+    const synced = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
+    expect(synced.body).toMatchObject({
+      summary: { sleepDurationHours: 7.5, sleepCompletionPct: 100 },
+      sleep: { durationHours: 7.5, quality: 4, source: "HEALTH_SYNC" },
+    });
+  });
+
+  it("uyku: kalite girilmemiş ilk kayıt null kaliteyle yazılır; Y danışanı X'e uyku yazamaz", async () => {
+    const { call } = setup();
+    await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientX", { durationHours: 8 });
+    const res = await call("GET", `/api/clients/clientX/days/${DATE}`, "clientX");
+    expect(res.body).toMatchObject({ summary: { sleepQuality: null }, sleep: { quality: null } });
+    expect(
+      (await call("PUT", `/api/clients/clientX/days/${DATE}/sleep`, "clientY", { durationHours: 5 })).status,
+    ).toBe(403);
+  });
+
   it("kayıt yokken hedeflerle boş gün özeti döner", async () => {
     const { call } = setup();
     const res = await call("GET", `/api/clients/clientX/days/${DATE}`, "dietitianA");

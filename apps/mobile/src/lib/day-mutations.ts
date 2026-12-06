@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
 import { useAuth } from "./auth";
 import { errorHaptic, successHaptic, tapHaptic } from "./haptics";
-import { withOptimisticMeal, withOptimisticSteps, withOptimisticWater } from "./optimistic";
+import { withOptimisticMeal, withOptimisticSleep, withOptimisticSteps, withOptimisticWater } from "./optimistic";
 import { todayIso, useClientId } from "./queries";
 
 /** Plandaki öğünün katalog besinleri (foodId'li kalemler) — hızlı onayla kaydedilebilecek olanlar. */
@@ -116,6 +116,29 @@ export function useSetSteps() {
       cache.restore(ctx?.previous);
       errorHaptic();
       Alert.alert("Adım kaydedilemedi", err instanceof Error ? err.message : "Lütfen tekrar deneyin.");
+    },
+    onSettled: () => cache.settle(),
+  });
+}
+
+/** Uyku süresini (saat) kaydeder (optimistic); kalite gönderilmez, sunucu mevcut kaliteyi korur. */
+export function useSetSleep() {
+  const { api } = useAuth();
+  const clientId = useClientId();
+  const cache = useDayCache();
+  return useMutation({
+    mutationFn: (durationHours: number) =>
+      api.upsertSleep(clientId, todayIso(), { durationHours, source: "MANUAL" }),
+    onMutate: async (durationHours) => {
+      const previous = await cache.snapshot();
+      cache.set((day) => withOptimisticSleep(day, durationHours));
+      tapHaptic();
+      return { previous };
+    },
+    onError: (err, _hours, ctx) => {
+      cache.restore(ctx?.previous);
+      errorHaptic();
+      Alert.alert("Uyku kaydedilemedi", err instanceof Error ? err.message : "Lütfen tekrar deneyin.");
     },
     onSettled: () => cache.settle(),
   });

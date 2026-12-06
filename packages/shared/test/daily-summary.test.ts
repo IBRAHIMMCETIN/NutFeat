@@ -61,6 +61,26 @@ describe("calculateDailySummary", () => {
     });
   });
 
+  it("uyku hedefi varsayılan 7,5 sa; özel hedef ve kalitesiz uyku desteklenir", () => {
+    expect(summary).toMatchObject({ targetSleepHours: 7.5, sleepCompletionPct: 100 });
+    const custom = calculateDailySummary({
+      targets: { ...targets, sleepHours: 8 },
+      plannedMealsCount: 0,
+      meals: [],
+      waterConsumedMl: 0,
+      sleep: { durationHours: 6 },
+      supplementsTakenCount: 0,
+      supplementsPlannedCount: 0,
+    });
+    expect(custom).toMatchObject({
+      sleepDurationHours: 6,
+      sleepQuality: null,
+      targetSleepHours: 8,
+      sleepCompletionPct: 75,
+    });
+    expect(DailySummaryMetricsSchema.safeParse(custom).success).toBe(true);
+  });
+
   it("çıktı DailySummaryMetrics şemasına uyar", () => {
     expect(DailySummaryMetricsSchema.safeParse(summary).success).toBe(true);
   });

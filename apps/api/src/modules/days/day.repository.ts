@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SLEEP_TARGET_HOURS,
   DEFAULT_STEPS_TARGET,
   DailySummaryMetricsSchema,
   MealLogSchema,
@@ -16,7 +17,13 @@ import { DietPlansRepository } from "../diet-plans/diet-plans.repository.js";
 export interface DayRecords {
   meals: MealLog[];
   waterLogs: { sk: string; amountMl: number; loggedAt: string }[];
-  sleep: { durationHours: number; quality: number; bedTime?: string; wakeTime?: string } | null;
+  sleep: {
+    durationHours: number;
+    quality: number | null;
+    bedTime?: string;
+    wakeTime?: string;
+    source?: "MANUAL" | "HEALTH_SYNC";
+  } | null;
   supplementsTaken: number;
   /** Günün toplam adım sayısı (`STEPS` kaydı); kayıt yoksa `null`. */
   steps: number | null;
@@ -30,6 +37,8 @@ export interface DayTargets {
   fat: number;
   waterMl: number;
   steps: number;
+  /** Günlük uyku hedefi (saat). */
+  sleepHours: number;
   plannedMealsCount: number;
 }
 
@@ -77,7 +86,8 @@ export class DayRepository {
         } else if (sk === "SLEEP") {
           records.sleep = {
             durationHours: Number(item.durationHours ?? 0),
-            quality: Number(item.quality ?? 0),
+            quality: typeof item.quality === "number" ? item.quality : null,
+            ...(item.source === "HEALTH_SYNC" || item.source === "MANUAL" ? { source: item.source } : {}),
             ...(typeof item.bedTime === "string" ? { bedTime: item.bedTime } : {}),
             ...(typeof item.wakeTime === "string" ? { wakeTime: item.wakeTime } : {}),
           };
@@ -105,6 +115,8 @@ export class DayRepository {
     const steps = p?.steps ?? DEFAULT_STEPS_TARGET;
     if (plan && plan.tenantId === tenantId) {
       const t = plan.dailyTargets;
+      // Uyku hedefi de adım gibi önce danışan profilindeki hedeften, yoksa plandan gelir.
+      const sleepHours = p?.sleepHours ?? t.sleepHours ?? DEFAULT_SLEEP_TARGET_HOURS;
       return {
         kcal: t.kcal,
         protein: t.protein,
@@ -112,6 +124,7 @@ export class DayRepository {
         fat: t.fat,
         waterMl: t.waterMl,
         steps: p?.steps ?? t.steps ?? DEFAULT_STEPS_TARGET,
+        sleepHours,
         plannedMealsCount: plan.meals.length,
       };
     }
@@ -122,6 +135,7 @@ export class DayRepository {
       fat: p?.fat ?? 0,
       waterMl: p?.waterMl ?? 0,
       steps,
+      sleepHours: p?.sleepHours ?? DEFAULT_SLEEP_TARGET_HOURS,
       plannedMealsCount: 0,
     };
   }

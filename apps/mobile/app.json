@@ -12,7 +12,7 @@
       "bundleIdentifier": "app.nutfeat.client",
       "supportsTablet": false,
       "infoPlist": {
-        "NSHealthShareUsageDescription": "NutFeat, günlük adım sayınızı diyetisyeninizle paylaşılan günlük kaydınıza otomatik eklemek için Apple Sağlık verilerinizi okur.",
+        "NSHealthShareUsageDescription": "NutFeat, günlük adım sayınızı ve uyku sürenizi (uyku analizi) diyetisyeninizle paylaşılan günlük kaydınıza otomatik eklemek için Apple Sağlık verilerinizi okur.",
         "NSHealthUpdateUsageDescription": "NutFeat, Apple Sağlık uygulamasına veri yazmaz; bu izin yalnızca sistem gereği tanımlıdır."
       }
     },
@@ -23,7 +23,11 @@
         "foregroundImage": "./assets/icon.png"
       },
       "softwareKeyboardLayoutMode": "resize",
-      "permissions": ["android.permission.CAMERA", "android.permission.health.READ_STEPS"],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP"
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_VIDEO",
@@ -59,7 +63,7 @@
       [
         "react-native-health",
         {
-          "healthSharePermission": "NutFeat, günlük adım sayınızı diyetisyeninizle paylaşılan günlük kaydınıza otomatik eklemek için Apple Sağlık verilerinizi okur.",
+          "healthSharePermission": "NutFeat, günlük adım sayınızı ve uyku sürenizi (uyku analizi) diyetisyeninizle paylaşılan günlük kaydınıza otomatik eklemek için Apple Sağlık verilerinizi okur.",
           "healthUpdatePermission": "NutFeat, Apple Sağlık uygulamasına veri yazmaz; bu izin yalnızca sistem gereği tanımlıdır."
         }
       ],

@@ -62,6 +62,20 @@ export function withOptimisticWater(day: DayView, amountMl: number): DayView {
   };
 }
 
+/** Uyku süresini anında yazar (±0,5 sa veya manuel giriş); elle girilen değer `MANUAL` olur. */
+export function withOptimisticSleep(day: DayView, durationHours: number): DayView {
+  const value = Math.min(24, Math.max(0, Math.round(durationHours * 10) / 10));
+  return {
+    ...day,
+    sleep: { ...(day.sleep ?? { quality: null }), durationHours: value, source: "MANUAL" },
+    summary: {
+      ...day.summary,
+      sleepDurationHours: value,
+      sleepCompletionPct: calculateCompletionPct(value, day.summary.targetSleepHours),
+    },
+  };
+}
+
 /** Günün toplam adımını anında yazar (hızlı artış veya manuel giriş). */
 export function withOptimisticSteps(day: DayView, steps: number): DayView {
   const value = Math.max(0, Math.round(steps));
