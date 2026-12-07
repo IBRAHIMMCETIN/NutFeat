@@ -7,3 +7,4 @@ export * from "./clinical.js";
 export * from "./appointments.js";
 export * from "./shopping-list.js";
 export * from "./dietary.js";
+export * from "./consent.js";

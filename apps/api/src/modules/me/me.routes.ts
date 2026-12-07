@@ -1,8 +1,19 @@
-import { KvkkConsentInputSchema, USER_ROLES, keys } from "@nutfeat/shared";
+import {
+  CONSENT_POLICY_VERSION,
+  KvkkConsentInputSchema,
+  USER_ROLES,
+  hasActiveConsent,
+  isOnboardingConsentComplete,
+  isoDateInTimeZone,
+  keys,
+  progressPhotoEligibility,
+} from "@nutfeat/shared";
 import { readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
+import { notFound } from "../../shared/errors.js";
 import { json, nowOf } from "../../shared/http/types.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
+import { buildConsentWrites, consentStateOf } from "../consents/consent.service.js";
 import { avatarUrlOf } from "../profile/avatar.js";
 
 const TENANT_PROFILE_FIELDS = [
@@ -41,7 +52,17 @@ export const meRoutes: Route[] = [
         displayName: str(profile?.fullName),
         profile,
         avatarUrl: await avatarUrlOf(deps, profile?.avatarKey),
-        kvkkConsentRequired: !profile?.kvkkAcceptedAt,
+        /** Genel aydınlatma + sağlık verisi açık rızası yürürlükteki metin sürümüyle verilmemişse true. */
+        kvkkConsentRequired: !isOnboardingConsentComplete(profile),
+        consents: consentStateOf(profile),
+        consentPolicyVersion: CONSENT_POLICY_VERSION,
+        progressPhotos: {
+          consentGranted: hasActiveConsent(consentStateOf(profile), "PROGRESS_PHOTOS_EXPLICIT"),
+          eligibility: progressPhotoEligibility(
+            typeof profile?.birthDate === "string" ? profile.birthDate : null,
+            isoDateInTimeZone(nowOf(deps)),
+          ),
+        },
         /** İlk kurulum: danışan beslenme tercihleri adımını henüz kaydetmedi/atlamadı. */
         dietaryOnboardingRequired: !!profile && !profile.dietaryCompletedAt,
         dietitian: tenant
@@ -65,6 +86,12 @@ export const meRoutes: Route[] = [
         ...identity,
         displayName: str(item?.name),
         profile,
+        /** Danışan fotoğraflarını ilk kez görüntülemeden önce tek seferlik gizlilik taahhüdü gerekir. */
+        photoPledgeRequired: !hasActiveConsent(
+          consentStateOf(item),
+          "DIETITIAN_PHOTO_CONFIDENTIALITY",
+          CONSENT_POLICY_VERSION,
+        ),
         avatarUrl: await avatarUrlOf(deps, item?.avatarKey),
       });
     }
@@ -79,24 +106,49 @@ export const meRoutes: Route[] = [
   protectedRoute("POST", "/api/me/kvkk-consent", ["CLIENT"], async ({ req, auth, deps, log }) => {
     if (auth.role !== "CLIENT") throw new Error("unreachable");
     const input = readJsonBody(req, KvkkConsentInputSchema);
-    const now = nowOf(deps).toISOString();
-    await deps.db.update({
-      Key: keys.clientProfile(auth.tenantId, auth.clientId),
-      UpdateExpression:
-        "SET kvkkAcceptedAt = :now, kvkkDisclosureVersion = :dv, kvkkExplicitConsentVersion = :ev, #status = :active, updatedAt = :now",
-      ConditionExpression: "attribute_exists(PK)",
-      ExpressionAttributeNames: { "#status": "status" },
-      ExpressionAttributeValues: {
-        ":now": now,
-        ":dv": input.disclosureVersion,
-        ":ev": input.explicitConsentVersion,
-        ":active": "ACTIVE",
-      },
+    const profileKey = keys.clientProfile(auth.tenantId, auth.clientId);
+    const profile = await deps.db.get(profileKey);
+    if (!profile) throw notFound("Danışan bulunamadı");
+    // Ayrıştırılmış onay defteri: genel aydınlatma/kullanım koşulları ve sağlık verisi açık rızası ayrı kayıtlardır.
+    const {
+      state,
+      at: now,
+      writes,
+    } = buildConsentWrites({
+      deps,
+      ledgerPk: keys.clientRoot(auth.clientId),
+      tenantId: auth.tenantId,
+      clientId: auth.clientId,
+      actor: { sub: auth.sub, role: "CLIENT" },
+      current: consentStateOf(profile),
+      decisions: [
+        { type: "KVKK_GENERAL", status: "GRANTED", policyVersion: input.disclosureVersion },
+        { type: "HEALTH_DATA_EXPLICIT", status: "GRANTED", policyVersion: input.explicitConsentVersion },
+      ],
     });
+    await deps.db.transactWrite([
+      ...writes,
+      {
+        Update: {
+          Key: profileKey,
+          UpdateExpression:
+            "SET kvkkAcceptedAt = :now, kvkkDisclosureVersion = :dv, kvkkExplicitConsentVersion = :ev, consents = :c, #status = :active, updatedAt = :now",
+          ConditionExpression: "attribute_exists(PK)",
+          ExpressionAttributeNames: { "#status": "status" },
+          ExpressionAttributeValues: {
+            ":now": now,
+            ":dv": input.disclosureVersion,
+            ":ev": input.explicitConsentVersion,
+            ":c": state,
+            ":active": "ACTIVE",
+          },
+        },
+      },
+    ]);
     log.info("kvkk_consent_recorded", {
       clientId: auth.clientId,
       disclosureVersion: input.disclosureVersion,
     });
-    return json(200, { kvkkAcceptedAt: now });
+    return json(200, { kvkkAcceptedAt: now, consents: state });
   }),
 ];

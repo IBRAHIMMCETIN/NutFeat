@@ -53,8 +53,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "NutFeat, öğün fotoğraflarınızı diyetisyeninizle paylaşabilmeniz için galerinize erişir.",
-          "cameraPermission": "NutFeat, tabağınızın fotoğrafını çekebilmeniz için kameranızı kullanır.",
+          "photosPermission": "NutFeat, yalnızca sizin seçtiğiniz öğün, tahlil ve vücut gelişim fotoğraflarını diyetisyeninizle paylaşabilmeniz için galerinize erişir. Fotoğraflardaki konum (GPS) ve EXIF bilgileri yüklemeden önce silinir; görseller KVKK kapsamında şifreli olarak saklanır ve yalnızca diyetisyeniniz görüntüleyebilir.",
+          "cameraPermission": "NutFeat, tabağınızın ve (açık rızanızla) vücut gelişim fotoğraflarınızın çekilmesi için kameranızı kullanır. Fotoğraflar konum bilgisi içermeden, KVKK kapsamında şifreli olarak saklanır ve yalnızca diyetisyeniniz görüntüleyebilir.",
           "microphonePermission": false
         }
       ],

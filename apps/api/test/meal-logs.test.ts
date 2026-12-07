@@ -22,6 +22,8 @@ const profile = (tenantId: string, clientId: string, fullName: string) => ({
   targets,
   notificationPrefs: prefs,
   status: "ACTIVE",
+  kvkkAcceptedAt: "2026-12-01T08:00:00.000Z",
+  kvkkExplicitConsentVersion: "1.0",
   createdAt: "2026-12-01T08:00:00.000Z",
   updatedAt: "2026-12-01T08:00:00.000Z",
 });

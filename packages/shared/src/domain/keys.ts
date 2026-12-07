@@ -30,7 +30,10 @@ export const keys = {
   sleepSk: () => "SLEEP",
   stepsSk: () => "STEPS",
   tanitaSk: (date: string, measurementId: string) => `TANITA#${date}#${measurementId}`,
-  photoSk: (month: string, angle: PhotoAngle) => `PHOTO#${month}#${angle}`,
+  /** Gelişim fotoğrafı (PK = CLIENT#<cId>): tarih başına her açı için tek slot (yeniden yükleme eskisinin yerini alır). */
+  photoSk: (date: string, angle: PhotoAngle) => `PHOTO#${date}#${angle}`,
+  /** KVKK onay defteri (PK = CLIENT#<cId> veya TENANT#<tId>): değiştirilemez, zaman sıralı olay kaydı. */
+  consentSk: (type: string, at: string, id: string) => `CONSENT#${type}#${at}#${id}`,
   labSk: (date: string, labId: string) => `LAB#${date}#${labId}`,
   supplementSk: (supplementId: string) => `SUPP#${supplementId}`,
   supplementLogSk: (supplementId: string) => `SUPP_LOG#${supplementId}`,
@@ -75,6 +78,7 @@ export const SK_PREFIX = {
   water: "WATER#",
   tanita: "TANITA#",
   photo: "PHOTO#",
+  consent: "CONSENT#",
   lab: "LAB#",
   supplement: "SUPP#",
   supplementLog: "SUPP_LOG#",

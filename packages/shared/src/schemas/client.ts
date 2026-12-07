@@ -13,6 +13,7 @@ import {
   NutritionGoalSchema,
 } from "../domain/enums.js";
 import { IdSchema, IsoDateSchema, IsoDateTimeSchema, TimeOfDaySchema } from "./common.js";
+import { ConsentStateSchema } from "./consent.js";
 import { DailyTargetsSchema } from "./nutrition.js";
 
 export const NotificationPrefsSchema = z.object({
@@ -95,6 +96,8 @@ export const ClientProfileSchema = z.object({
   notificationPrefs: NotificationPrefsSchema,
   status: AccountStatusSchema,
   kvkkAcceptedAt: IsoDateTimeSchema.optional(),
+  /** KVKK onay defterinin profildeki özeti: her rıza türü için son karar (bkz. CONSENT#… kayıtları). */
+  consents: ConsentStateSchema.optional(),
   /** Profil fotoğrafının S3 anahtarı (görüntüleme için kısa ömürlü presigned URL üretilir). */
   avatarKey: z.string().max(512).nullable().optional(),
   ...DietaryProfileSchema.shape,
@@ -177,5 +180,12 @@ export const KvkkConsentInputSchema = z.object({
   disclosureVersion: z.string().trim().min(1).max(20),
   explicitConsentVersion: z.string().trim().min(1).max(20),
   accepted: z.literal(true),
+  /** Kullanım Koşulları onayı (Aydınlatma Metni ile birlikte KVKK_GENERAL olarak kaydedilir). */
+  termsAccepted: z.literal(true).optional(),
+  /**
+   * Ön işaretsiz, ayrı "Özel Nitelikli Sağlık Verilerinin İşlenmesi ve Bulut Altyapısında Barındırılması"
+   * açık rızası. Eski istemciler göndermez; o durumda explicitConsentVersion onayı açık rıza sayılır.
+   */
+  healthDataExplicit: z.literal(true).optional(),
 });
 export type KvkkConsentInput = z.infer<typeof KvkkConsentInputSchema>;

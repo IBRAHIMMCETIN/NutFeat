@@ -3,11 +3,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Body, Card, ErrorText, Eyebrow, Heading, PrimaryButton, Screen } from "../components/ui";
+import { CONSENT_POLICY_VERSION } from "@nutfeat/shared";
 import { useAuth } from "../lib/auth";
 
-/** Metinler taslaktır; canlıya çıkmadan önce hukuk danışmanı tarafından güncellenecektir. */
-const DISCLOSURE_VERSION = "1.0-taslak";
-const EXPLICIT_CONSENT_VERSION = "1.0-taslak";
+/**
+ * Onay metni sürümü (API onay defterine her rıza ayrı kayıt olarak işlenir).
+ * Metinler canlıya çıkmadan önce hukuk danışmanı tarafından gözden geçirilmelidir.
+ */
+const POLICY_VERSION = CONSENT_POLICY_VERSION;
 
 function Check({
   checked,
@@ -38,15 +41,19 @@ function Check({
 export default function KvkkScreen() {
   const { api, signOut } = useAuth();
   const qc = useQueryClient();
+  // Hiçbir kutu ön işaretli değildir; kullanıcı her birini bilerek işaretler.
   const [disclosure, setDisclosure] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [healthConsent, setHealthConsent] = useState(false);
 
   const accept = useMutation({
     mutationFn: () =>
       api.kvkkConsent({
-        disclosureVersion: DISCLOSURE_VERSION,
-        explicitConsentVersion: EXPLICIT_CONSENT_VERSION,
+        disclosureVersion: POLICY_VERSION,
+        explicitConsentVersion: POLICY_VERSION,
         accepted: true,
+        termsAccepted: true,
+        healthDataExplicit: true,
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
@@ -70,9 +77,24 @@ export default function KvkkScreen() {
         <Check checked={disclosure} onToggle={() => setDisclosure((v) => !v)}>
           Aydınlatma Metni'ni okudum ve anladım.
         </Check>
-        <Check checked={consent} onToggle={() => setConsent((v) => !v)}>
-          Sağlık verilerimin beslenme danışmanlığı hizmeti kapsamında diyetisyenim tarafından işlenmesine açık
-          rıza veriyorum.
+        <Check checked={terms} onToggle={() => setTerms((v) => !v)}>
+          Kullanım Koşulları'nı kabul ediyorum.
+        </Check>
+      </Card>
+      <Card className="gap-3">
+        <Text className="font-serif text-lg text-text-primary">
+          Özel Nitelikli Sağlık Verilerinin İşlenmesi ve Bulut Altyapısında Barındırılmasına İlişkin Açık Rıza
+        </Text>
+        <Body className="leading-5">
+          Öğün kayıtlarınız, ölçümleriniz, uyku/su/takviye bilgileriniz ve tahlilleriniz KVKK m.6 kapsamında
+          özel nitelikli sağlık verisidir. Bu veriler, beslenme danışmanlığı hizmetinin yürütülmesi amacıyla
+          diyetisyeniniz tarafından işlenir ve Amazon Web Services (AWS) Avrupa Birliği - Stockholm
+          bölgesindeki şifreli sunucularda barındırılır. Bu onay ayrı ve isteğe bağlıdır; ancak onay
+          verilmeden hiçbir sağlık verisi kaydedilemez.
+        </Body>
+        <Check checked={healthConsent} onToggle={() => setHealthConsent((v) => !v)}>
+          Özel nitelikli sağlık verilerimin yukarıda açıklanan amaçla işlenmesine ve bulut altyapısında
+          barındırılmasına açık rıza veriyorum.
         </Check>
       </Card>
       <ErrorText error={accept.error} />
@@ -80,7 +102,7 @@ export default function KvkkScreen() {
         title="Onayla ve Devam Et"
         onPress={() => accept.mutate()}
         loading={accept.isPending}
-        disabled={!disclosure || !consent}
+        disabled={!disclosure || !terms || !healthConsent}
       />
       <Pressable onPress={() => void signOut()} className="items-center py-2">
         <Text className="font-sans text-sm text-text-secondary">Çıkış yap</Text>

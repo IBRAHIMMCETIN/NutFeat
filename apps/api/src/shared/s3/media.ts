@@ -1,4 +1,11 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import {
   MAX_UPLOAD_BYTES,
@@ -24,6 +31,8 @@ export function extensionForMime(mimeType: string): string {
 }
 
 const clientPrefix = (tenantId: string, clientId: string) => `tenants/${tenantId}/clients/${clientId}/`;
+const progressPhotoPrefix = (tenantId: string, clientId: string) =>
+  `progress-photos/${tenantId}/${clientId}/`;
 
 /** S3 anahtar düzeni (bkz. spec §4.4). */
 export const mediaKeys = {
@@ -32,8 +41,13 @@ export const mediaKeys = {
     `${clientPrefix(t, c)}meals/${date}/${mealId}/original.${ext}`,
   mealOptimized: (t: string, c: string, date: string, mealId: string) =>
     `${clientPrefix(t, c)}meals/${date}/${mealId}/optimized.webp`,
-  progressOriginal: (t: string, c: string, month: string, angle: PhotoAngle, photoId: string, ext: string) =>
-    `${clientPrefix(t, c)}progress-photos/${month}/${angle}_${photoId}/original.${ext}`,
+  /**
+   * Gelişim fotoğrafı: `progress-photos/{dietitianId=tenantId}/{clientId}/{date}_{angle}_{uuid}.{ext}`.
+   * Ayrı önek sayesinde IAM/bucket politikası (SSE-S3 zorunluluğu) ve toplu silme yalnızca bu alana uygulanır.
+   */
+  progressPhoto: (t: string, c: string, date: string, angle: PhotoAngle, photoId: string, ext: string) =>
+    `${progressPhotoPrefix(t, c)}${date}_${angle}_${photoId}.${ext}`,
+  progressPhotoPrefix: (t: string, c: string) => progressPhotoPrefix(t, c),
   labDocument: (t: string, c: string, month: string, labId: string, ext: string) =>
     `${clientPrefix(t, c)}lab-results/${month}/${labId}/document.${ext}`,
   /** Danışan profil fotoğrafı (danışan klasörü altında; KVKK silme talebinde birlikte silinir). */
@@ -59,7 +73,7 @@ export function assertKeyBelongsToClient(key: string, tenantId: string, clientId
   }
 }
 
-/** Görüntüleme süreleri: öğün 15 dk, form fotoğrafı ve tahlil en fazla 5 dk. */
+/** Görüntüleme süreleri: öğün 15 dk, gelişim fotoğrafı 10 dk, tahlil en fazla 5 dk. */
 export const DOWNLOAD_TTL_BY_KIND: Record<UploadKind, number> = {
   MEAL_PHOTO: PRESIGN_TTL_SECONDS.mealPhotoGet,
   PROGRESS_PHOTO: PRESIGN_TTL_SECONDS.progressPhotoGet,
@@ -82,6 +96,8 @@ export interface PresignedDownload {
 
 type Presigner = typeof getSignedUrl;
 
+const SSE_HEADER = "x-amz-server-side-encryption";
+
 /**
  * S3 medya sarmalayıcısı. Dosyalar Lambda'dan geçmez: yalnızca kısa ömürlü presigned URL üretilir.
  */
@@ -92,7 +108,7 @@ export class MediaStorage {
     private readonly presigner: Presigner = getSignedUrl,
   ) {}
 
-  /** 60 sn geçerli PUT URL; Content-Type ve Content-Length imzaya dahildir (boyut/MIME atlatılamaz). */
+  /** 60 sn (gelişim fotoğrafında 5 dk) geçerli PUT URL; Content-Type ve Content-Length imzaya dahildir (boyut/MIME atlatılamaz). */
   async presignUpload(input: {
     key: string;
     kind: UploadKind;
@@ -109,7 +125,9 @@ export class MediaStorage {
     ) {
       throw badRequest("Dosya boyutu limiti aşıldı");
     }
-    const expiresIn = PRESIGN_TTL_SECONDS.upload;
+    // Gelişim fotoğrafları: 5 dk PUT + SSE-S3 (AES256) başlığı imzaya dahil (bucket politikası da zorunlu kılar).
+    const progress = input.kind === "PROGRESS_PHOTO";
+    const expiresIn = progress ? PRESIGN_TTL_SECONDS.progressPhotoUpload : PRESIGN_TTL_SECONDS.upload;
     const url = await this.presigner(
       this.s3,
       new PutObjectCommand({
@@ -117,10 +135,21 @@ export class MediaStorage {
         Key: input.key,
         ContentType: input.contentType,
         ContentLength: input.contentLength,
+        ...(progress ? { ServerSideEncryption: "AES256" as const } : {}),
       }),
-      { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) },
+      {
+        expiresIn,
+        signableHeaders: new Set(["content-type", "content-length", ...(progress ? [SSE_HEADER] : [])]),
+        // SSE başlığı sorgu dizesine taşınmaz; istemci başlık olarak göndermek zorundadır.
+        ...(progress ? { unhoistableHeaders: new Set([SSE_HEADER]) } : {}),
+      },
     );
-    return { url, key: input.key, expiresIn, headers: { "Content-Type": input.contentType } };
+    return {
+      url,
+      key: input.key,
+      expiresIn,
+      headers: { "Content-Type": input.contentType, ...(progress ? { [SSE_HEADER]: "AES256" } : {}) },
+    };
   }
 
   /** Eski profil fotoğrafı gibi artık bağlı olmayan nesneyi siler. */
@@ -128,7 +157,39 @@ export class MediaStorage {
     await this.s3.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
-  /** Türüne göre en fazla 15 dk (öğün) veya 5 dk (form fotoğrafı/tahlil) geçerli GET URL. */
+  /**
+   * Bir önekteki tüm nesneleri kalıcı olarak siler (unutulma hakkı / rıza geri çekme).
+   * Sayfalı ListObjectsV2 + 1000'lik DeleteObjects; silinen nesne sayısını döner.
+   */
+  async deletePrefix(prefix: string): Promise<number> {
+    if (!prefix.endsWith("/") || prefix.split("/").filter(Boolean).length < 3) {
+      throw new Error("Toplu silme için güvensiz önek");
+    }
+    let deleted = 0;
+    let token: string | undefined;
+    do {
+      const page = await this.s3.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: prefix,
+          ContinuationToken: token,
+          MaxKeys: 1000,
+        }),
+      );
+      const objects = (page.Contents ?? []).flatMap((o) => (o.Key ? [{ Key: o.Key }] : []));
+      if (objects.length > 0) {
+        const res = await this.s3.send(
+          new DeleteObjectsCommand({ Bucket: this.bucket, Delete: { Objects: objects, Quiet: true } }),
+        );
+        if (res.Errors && res.Errors.length > 0) throw new Error("Bazı dosyalar silinemedi");
+        deleted += objects.length;
+      }
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
+    return deleted;
+  }
+
+  /** Türüne göre en fazla 15 dk (öğün), 10 dk (gelişim fotoğrafı) veya 5 dk (tahlil) geçerli GET URL. */
   async presignDownload(input: {
     key: string;
     kind: UploadKind;

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ClientLabs } from "../components/ClientLabs";
 import { ClientMessages } from "../components/ClientMessages";
+import { ClientProgressPhotos } from "../components/ClientProgressPhotos";
 import { DietaryProfileCard } from "../components/DietaryInfo";
 import { ClinicalSummaryCard, DemographicsCard } from "../components/ClinicalProfile";
 import { MealHistory } from "../components/MealHistory";
@@ -19,6 +20,15 @@ import { TargetsFields } from "../components/TargetsFields";
 import { Avatar, Button, Card, EmptyState, ErrorNote, PageHeader, SectionTitle } from "../components/ui";
 import { useApi } from "../lib/auth";
 import { fmtDateLong } from "../lib/format";
+
+const consentLabel = (status: string | undefined, legacy: boolean) =>
+  status === "GRANTED"
+    ? "Açık rıza verildi"
+    : status === "WITHDRAWN"
+      ? "Geri çekildi"
+      : legacy
+        ? "Onaylandı"
+        : "Verilmedi";
 
 export function ClientDetailPage() {
   const { clientId = "" } = useParams();
@@ -107,6 +117,14 @@ export function ClientDetailPage() {
                 <dd className="text-text-primary">{c.phone ?? "—"}</dd>
                 <dt>KVKK onayı</dt>
                 <dd className="text-text-primary">{c.kvkkAcceptedAt ? "Onaylandı" : "Bekleniyor"}</dd>
+                <dt>Sağlık verisi rızası</dt>
+                <dd className="text-text-primary">
+                  {consentLabel(c.consents?.HEALTH_DATA_EXPLICIT?.status, !!c.kvkkAcceptedAt)}
+                </dd>
+                <dt>Fotoğraf rızası</dt>
+                <dd className="text-text-primary">
+                  {consentLabel(c.consents?.PROGRESS_PHOTOS_EXPLICIT?.status, false)}
+                </dd>
               </dl>
             </Card>
           )}
@@ -165,6 +183,11 @@ export function ClientDetailPage() {
       {plan.data && c && (
         <div className="mt-6">
           <ShoppingListPanel plan={plan.data} clientName={c.fullName} />
+        </div>
+      )}
+      {c && (
+        <div className="mt-6">
+          <ClientProgressPhotos clientId={clientId} clientName={c.fullName} />
         </div>
       )}
       <div className="mt-6">

@@ -1,10 +1,15 @@
 import { Feather } from "@expo/vector-icons";
-import type { ClientProfile, NotificationPrefs } from "@nutfeat/shared";
+import {
+  CONSENT_LABELS_TR,
+  type ClientConsentType,
+  type ClientProfile,
+  type NotificationPrefs,
+} from "@nutfeat/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { Platform, Pressable, Switch, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
 import { BrandMark } from "../components/Brand";
 import { DietaryPreferencesForm } from "../components/DietaryPreferencesForm";
@@ -12,7 +17,7 @@ import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
-import { useMe, useToday } from "../lib/queries";
+import { useClientId, useMe, useToday } from "../lib/queries";
 import { healthProvider, useHealthLinkEnabled, useHealthSync, useToggleHealthLink } from "../lib/health";
 import { fileSize, putFileToS3 } from "../lib/upload";
 
@@ -138,6 +143,8 @@ export default function ProfileScreen() {
 
       <HealthLinkCard />
 
+      <PrivacyCard />
+
       <Pressable onPress={() => void signOut()} className="items-center py-3">
         <Text className="font-sans text-sm text-status-danger">Çıkış yap</Text>
       </Pressable>
@@ -191,6 +198,114 @@ function HealthLinkCard() {
       </View>
       {toggle.isPending && <Body className="text-xs">İzin isteniyor…</Body>}
       <ErrorText error={toggle.error} />
+    </Card>
+  );
+}
+
+const PRIVACY_ROWS: ClientConsentType[] = [
+  "KVKK_GENERAL",
+  "HEALTH_DATA_EXPLICIT",
+  "PROGRESS_PHOTOS_EXPLICIT",
+];
+
+const shortDateTime = (iso: string) =>
+  new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+
+/** Gizlilik & KVKK: rıza durumları, gelişim fotoğrafı rızasını geri çekme ve toplu kalıcı silme. */
+function PrivacyCard() {
+  const { api } = useAuth();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const me = useMe();
+  const clientId = useClientId();
+  const consents = me.data?.consents ?? {};
+  const photosGranted = me.data?.progressPhotos?.consentGranted === true;
+
+  const done = (title: string, n: number) => {
+    successHaptic();
+    void qc.invalidateQueries({ queryKey: ["me"] });
+    void qc.invalidateQueries({ queryKey: ["progressPhotos"] });
+    Alert.alert(title, n > 0 ? `${n} fotoğraf kalıcı olarak silindi.` : "Silinecek fotoğraf bulunmuyordu.");
+  };
+  const withdraw = useMutation({
+    mutationFn: () => api.withdrawConsent({ type: "PROGRESS_PHOTOS_EXPLICIT" }),
+    onSuccess: (r) => done("Açık rızanız geri çekildi", r.deletedRecords),
+  });
+  const purge = useMutation({
+    mutationFn: () => api.deleteAllProgressPhotos(clientId),
+    onSuccess: (r) => done("Fotoğraflarınız silindi", r.deletedRecords),
+  });
+
+  return (
+    <Card className="gap-1">
+      <Text className="font-serif text-lg text-text-primary">Gizlilik & KVKK</Text>
+      <Body className="mb-2 text-xs">Verdiğiniz onaylar tarih ve metin sürümüyle kayıt altındadır.</Body>
+      {PRIVACY_ROWS.map((type) => {
+        const entry = consents[type];
+        const on = entry?.status === "GRANTED";
+        return (
+          <View key={type} className="flex-row items-center gap-3 border-t border-hairline py-3">
+            <Feather name={on ? "check-circle" : "circle"} size={16} color={on ? "#7A9178" : "#6B6056"} />
+            <View className="flex-1">
+              <Text className="font-sans-medium text-sm text-text-primary">{CONSENT_LABELS_TR[type]}</Text>
+              <Body className="text-xs">
+                {entry
+                  ? `${on ? "Onaylandı" : "Geri çekildi"} · ${shortDateTime(entry.at)} · ${entry.policyVersion}`
+                  : "Onay verilmedi"}
+              </Body>
+            </View>
+          </View>
+        );
+      })}
+      <Pressable
+        onPress={() => router.push("/progress-photos")}
+        className="flex-row items-center gap-3 border-t border-hairline py-3"
+      >
+        <Feather name="image" size={16} color="#9C7A47" />
+        <Text className="flex-1 font-sans-medium text-sm text-text-primary">Vücut Gelişim Fotoğraflarım</Text>
+        <Feather name="chevron-right" size={16} color="#6B6056" />
+      </Pressable>
+      <Pressable
+        disabled={purge.isPending}
+        onPress={() =>
+          Alert.alert(
+            "Tüm gelişim fotoğrafları silinsin mi?",
+            "Tüm fotoğraflarınız sunucudan ve veritabanından kalıcı olarak silinir. Bu işlem geri alınamaz.",
+            [
+              { text: "Vazgeç", style: "cancel" },
+              { text: "Tümünü Kalıcı Sil", style: "destructive", onPress: () => purge.mutate() },
+            ],
+          )
+        }
+        className="flex-row items-center gap-3 border-t border-hairline py-3"
+      >
+        <Feather name="trash-2" size={16} color="#B86B63" />
+        <Text className="flex-1 font-sans-medium text-sm text-status-danger">
+          {purge.isPending ? "Siliniyor…" : "Tüm Fotoğraflarımı Sil"}
+        </Text>
+      </Pressable>
+      {photosGranted && (
+        <Pressable
+          disabled={withdraw.isPending}
+          onPress={() =>
+            Alert.alert(
+              "Açık rızanızı geri çekmek istiyor musunuz?",
+              "Gelişim fotoğrafı rızanız geri çekilir ve tüm fotoğraflarınız kalıcı olarak silinir. Diyetisyeniniz de artık fotoğraf göremez. Bu işlem geri alınamaz.",
+              [
+                { text: "Vazgeç", style: "cancel" },
+                { text: "Geri Çek ve Sil", style: "destructive", onPress: () => withdraw.mutate() },
+              ],
+            )
+          }
+          className="flex-row items-center gap-3 border-t border-hairline py-3"
+        >
+          <Feather name="slash" size={16} color="#B86B63" />
+          <Text className="flex-1 font-sans-medium text-sm text-status-danger">
+            {withdraw.isPending ? "İşleniyor…" : "Açık Rızayı Geri Çek ve Tüm Fotoğraflarımı Sil"}
+          </Text>
+        </Pressable>
+      )}
+      <ErrorText error={withdraw.error ?? purge.error} />
     </Card>
   );
 }

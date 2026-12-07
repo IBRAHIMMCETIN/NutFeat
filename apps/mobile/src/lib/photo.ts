@@ -35,6 +35,7 @@ export async function pickMealPhoto(source: "camera" | "library"): Promise<Picke
     quality: 1,
     allowsEditing: true,
     aspect: [1, 1],
+    exif: false,
   };
   const result =
     source === "camera"
@@ -57,6 +58,49 @@ export async function pickMealPhoto(source: "camera" | "library"): Promise<Picke
     width: saved.width,
     height: saved.height,
   };
+}
+
+async function ensurePickerPermission(source: "camera" | "library") {
+  const needsPermission = source === "camera" || Platform.OS === "ios";
+  if (!needsPermission) return;
+  const permission =
+    source === "camera"
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error(
+      source === "camera"
+        ? "Kamera izni verilmedi. Ayarlardan NutFeat için kamera iznini açabilirsiniz."
+        : "Fotoğraf erişim izni verilmedi.",
+    );
+  }
+}
+
+/**
+ * Vücut gelişim fotoğrafı (KVKK): seçici EXIF döndürmez (`exif: false`) ve görsel her durumda
+ * ImageManipulator ile yeniden kodlanır; böylece GPS/konum, cihaz ve tarih metadata'sı tamamen sıyrılır.
+ * 3:4 dikey kırpma, en fazla 1080 px genişlik, ~0.8 kalite JPEG.
+ */
+export async function pickProgressPhoto(source: "camera" | "library"): Promise<PickedPhoto | null> {
+  await ensurePickerPermission(source);
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images"],
+    quality: 1,
+    allowsEditing: true,
+    aspect: [3, 4],
+    exif: false,
+  };
+  const result =
+    source === "camera"
+      ? await ImagePicker.launchCameraAsync(options)
+      : await ImagePicker.launchImageLibraryAsync(options);
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return null;
+  const context = ImageManipulator.manipulate(asset.uri);
+  context.resize({ width: Math.min(asset.width || 1080, 1080) });
+  const rendered = await context.renderAsync();
+  const saved = await rendered.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+  return { uri: saved.uri, mimeType: "image/jpeg", width: saved.width, height: saved.height };
 }
 
 /** Yerel dosyayı Blob olarak okur (S3 presigned PUT gövdesi). */

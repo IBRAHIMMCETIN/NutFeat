@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { MEAL_TYPE_LABELS_TR } from "@nutfeat/shared";
-import { Image, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Image, Pressable, Text, View } from "react-native";
 import { DietitianComment, ReviewBadge } from "../../components/Review";
 import { GalleryTileSkeleton } from "../../components/Skeleton";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../../components/ui";
@@ -16,6 +17,7 @@ function dateLabel(iso: string) {
 export default function GalleryScreen() {
   const history = useMealHistory();
   const meals = history.data?.items ?? [];
+  const router = useRouter();
 
   return (
     <Screen>
@@ -26,6 +28,19 @@ export default function GalleryScreen() {
           Son 30 gün · fotoğraflar yalnızca siz ve diyetisyeniniz için 15 dk geçerli bağlantıyla açılır.
         </Body>
       </View>
+      <Pressable onPress={() => router.push("/progress-photos")} accessibilityRole="button">
+        <Card className="flex-row items-center gap-4 p-4">
+          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-champagne">
+            <Feather name="user" size={20} color="#8C6D46" />
+          </View>
+          <View className="flex-1 gap-0.5">
+            <Text className="font-serif text-base text-text-primary">Vücut Gelişim Fotoğrafları</Text>
+            <Body className="text-xs">Önden · Yandan · Arkadan, önce / sonra karşılaştırma</Body>
+          </View>
+          <Feather name="lock" size={14} color="#8C6D46" />
+          <Feather name="chevron-right" size={18} color="#6B6056" />
+        </Card>
+      </Pressable>
       <ErrorText error={history.error} />
       {history.isLoading && (
         <View className="flex-row flex-wrap justify-between gap-y-4">

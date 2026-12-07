@@ -51,7 +51,7 @@ utfeat-tfstate-dev-204957732942 (key = "dev/terraform.tfstate")
    - Her besin: (per100g * grams) / 100 (makrolar 1 ondalık, kalori tam sayı yuvarlanır).
    - dherencePct = round(0.40 * mealCompletionPct + 0.60 * macroProximityPct).
    - Tüm hesaplamalar packages/shared içindeki saf fonksiyonlarda yer alır ve Vitest ile test edilir.
-5. **Medya ve Sağlık Verisi Güvenliği (KVKK):** Dosyalar Lambda üzerinden geçmez; S3 Presigned PUT (60 sn, MIME whitelist: image/jpeg, image/png, image/webp, pplication/pdf ve boyut limitli) ile yüklenir. Öğün fotoğrafları için 15 dk, aylık form fotoğrafları ve tahliller için en fazla **5 dk** geçerli Presigned GET URL üretilir.
+5. **Medya ve Sağlık Verisi Güvenliği (KVKK):** Dosyalar Lambda üzerinden geçmez; S3 Presigned PUT (60 sn, MIME whitelist: image/jpeg, image/png, image/webp, pplication/pdf ve boyut limitli) ile yüklenir. Öğün fotoğrafları için 15 dk, tahliller için en fazla **5 dk** geçerli Presigned GET URL üretilir. **Vücut gelişim fotoğrafları** (`progress-photos/{tenantId}/{clientId}/{date}_{angle}_{uuid}.jpg`) 5 dk PUT (SSE-S3 başlığı zorunlu) ve 10 dk GET ile çalışır; yükleme için HEALTH_DATA_EXPLICIT + PROGRESS_PHOTOS_EXPLICIT açık rızası ve 18 yaş kontrolü, diyetisyen görüntülemesi için DIETITIAN_PHOTO_CONFIDENTIALITY taahhüdü gerekir. Rızalar `CONSENT#<type>#<ts>#<id>` onay defterine değiştirilemez olay olarak yazılır.
 6. **ESM & TypeScript Standardı:** Tüm workspace'lerde strict: true ve NodeNext ESM çözünürlüğü kullanılır; packages/shared ve pps/api göreli importlarında .js uzantısı zorunludur.
 7. **Log & Test Zorunluluğu:** Yalnızca AWS SDK v3 kullanılır. Loglar PII-maskeli yapısal JSON formatındadır. Her yeni domain servisi ve yetki sınırı için Vitest birim/izolasyon testi yazılır.
 

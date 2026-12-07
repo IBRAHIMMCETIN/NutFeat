@@ -319,12 +319,39 @@ describe("MediaStorage (S3 presigned URL)", () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
-  it("tahlil ve form fotoğrafı GET URL'i en fazla 5 dk, öğün 15 dk", async () => {
+  it("tahlil GET URL'i en fazla 5 dk, gelişim fotoğrafı 10 dk, öğün 15 dk", async () => {
     const lab = await media.presignDownload({ key, kind: "LAB_RESULT", expiresIn: 3600 });
     expect(lab.expiresIn).toBe(300);
     expect(new URL(lab.url).searchParams.get("X-Amz-Expires")).toBe("300");
-    expect((await media.presignDownload({ key, kind: "PROGRESS_PHOTO" })).expiresIn).toBe(300);
+    expect((await media.presignDownload({ key, kind: "PROGRESS_PHOTO", expiresIn: 3600 })).expiresIn).toBe(
+      600,
+    );
     expect((await media.presignDownload({ key, kind: "MEAL_PHOTO" })).expiresIn).toBe(900);
+  });
+
+  it("gelişim fotoğrafı PUT'u 5 dk geçerli ve SSE-S3 (AES256) başlığı imzaya dahil", async () => {
+    const up = await media.presignUpload({
+      key: mediaKeys.progressPhoto("tA", "cX", "2026-12-05", "FRONT", "p1", "jpg"),
+      kind: "PROGRESS_PHOTO",
+      contentType: "image/jpeg",
+      contentLength: 2048,
+    });
+    const url = new URL(up.url);
+    expect(up.expiresIn).toBe(300);
+    expect(url.pathname).toContain("/progress-photos/tA/cX/2026-12-05_FRONT_p1.jpg");
+    expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toContain("x-amz-server-side-encryption");
+    expect(url.searchParams.get("x-amz-server-side-encryption")).toBeNull();
+    expect(up.headers).toEqual({ "Content-Type": "image/jpeg", "x-amz-server-side-encryption": "AES256" });
+    // Diğer türler eski davranışını korur (60 sn, SSE başlığı yok).
+    const meal = await media.presignUpload({
+      key,
+      kind: "MEAL_PHOTO",
+      contentType: "image/jpeg",
+      contentLength: 10,
+    });
+    expect(meal.expiresIn).toBe(60);
+    expect(meal.headers).toEqual({ "Content-Type": "image/jpeg" });
   });
 
   it("S3 anahtarı spec düzenindedir ve başka danışanın anahtarı reddedilir", () => {

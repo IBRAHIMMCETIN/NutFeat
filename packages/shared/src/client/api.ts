@@ -2,7 +2,21 @@
  * Web paneli ve mobil uygulamanın ortak, tipli NutFeat API istemcisi (yalnızca `fetch`).
  * Kimlik: her istekte `Authorization: Bearer <ID token>`; kiracı/danışan kapsamı API'de JWT'den çözülür.
  */
-import type { UserRole } from "../domain/enums.js";
+import type { PhotoAngle, UserRole } from "../domain/enums.js";
+import type { ProgressPhotoEligibility } from "../engine/consent.js";
+import type {
+  ConsentRecord,
+  ConsentState,
+  GrantConsentInput,
+  PhotoPrivacyPledgeInput,
+  WithdrawConsentInput,
+} from "../schemas/consent.js";
+import type {
+  CreateProgressPhotoInput,
+  ProgressPhotoSession,
+  ProgressPhotoUploadInput,
+  ProgressPhotoView,
+} from "../schemas/progress-photo.js";
 import type {
   ClientProfile,
   CreateClientInput,
@@ -186,6 +200,32 @@ export interface MeResponse {
   avatarUrl?: string | null;
   /** Yalnızca CLIENT: bağlı diyetisyenin kartı. */
   dietitian?: DietitianCard | null;
+  /** Yalnızca CLIENT: KVKK onay defterinin güncel özeti. */
+  consents?: ConsentState;
+  consentPolicyVersion?: string;
+  /** Yalnızca CLIENT: gelişim fotoğrafı modülü durumu (ayrı açık rıza + 18 yaş kontrolü). */
+  progressPhotos?: { consentGranted: boolean; eligibility: ProgressPhotoEligibility };
+  /** Yalnızca DIETITIAN: danışan fotoğraflarını ilk görüntülemeden önce gizlilik taahhüdü gerekli mi? */
+  photoPledgeRequired?: boolean;
+}
+
+export interface ProgressPhotoUploadTicket {
+  photoId: string;
+  key: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
+  expiresIn: number;
+}
+
+export interface ProgressPhotosResponse {
+  consentActive: boolean;
+  sessions: ProgressPhotoSession[];
+}
+
+export interface ConsentsResponse {
+  policyVersion: string;
+  state: ConsentState;
+  history: ConsentRecord[];
 }
 
 export interface DashboardOverview {
@@ -282,6 +322,45 @@ export class ApiClient {
   me = () => this.request<MeResponse>("GET", "api/me");
   kvkkConsent = (input: KvkkConsentInput) =>
     this.request<{ kvkkAcceptedAt: string }>("POST", "api/me/kvkk-consent", { body: input });
+  consents = () => this.request<ConsentsResponse>("GET", "api/me/consents");
+  grantConsent = (input: GrantConsentInput) =>
+    this.request<{ state: ConsentState }>("POST", "api/me/consents", { body: input });
+  /** Gelişim fotoğrafı rızasını geri çeker; tüm fotoğraflar kalıcı olarak silinir. */
+  withdrawConsent = (input: WithdrawConsentInput) =>
+    this.request<{ state: ConsentState; deletedRecords: number; deletedObjects: number }>(
+      "POST",
+      "api/me/consents/withdraw",
+      { body: input },
+    );
+  photoPrivacyPledge = (input: PhotoPrivacyPledgeInput) =>
+    this.request<{ acceptedAt: string }>("POST", "api/me/photo-privacy-pledge", { body: input });
+
+  // --- Gelişim fotoğrafları (Önden / Yandan / Arkadan) ---
+  progressPhotos = (clientId: string) =>
+    this.request<ProgressPhotosResponse>(
+      "GET",
+      `api/clients/${encodeURIComponent(clientId)}/progress-photos`,
+    );
+  progressPhotoUploadUrl = (clientId: string, input: ProgressPhotoUploadInput) =>
+    this.request<ProgressPhotoUploadTicket>(
+      "POST",
+      `api/clients/${encodeURIComponent(clientId)}/progress-photos/upload-url`,
+      { body: input },
+    );
+  createProgressPhoto = (clientId: string, input: CreateProgressPhotoInput) =>
+    this.request<ProgressPhotoView>("POST", `api/clients/${encodeURIComponent(clientId)}/progress-photos`, {
+      body: input,
+    });
+  deleteProgressPhoto = (clientId: string, date: string, angle: PhotoAngle) =>
+    this.request<{ deleted: true }>(
+      "DELETE",
+      `api/clients/${encodeURIComponent(clientId)}/progress-photos/${date}/${angle}`,
+    );
+  deleteAllProgressPhotos = (clientId: string) =>
+    this.request<{ deletedRecords: number; deletedObjects: number }>(
+      "DELETE",
+      `api/clients/${encodeURIComponent(clientId)}/progress-photos`,
+    );
 
   dashboard = (date?: string) =>
     this.request<DashboardOverview>("GET", "api/dashboard/overview", { query: { date } });

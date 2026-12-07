@@ -24,6 +24,7 @@ import { extensionForMime, mediaKeys } from "../../shared/s3/media.js";
 import { DayRepository } from "../days/day.repository.js";
 import { notifyClient } from "../notifications/notifications.service.js";
 import { avatarUrlOf } from "../profile/avatar.js";
+import { requireHealthDataConsent } from "../consents/consent.service.js";
 import { toMealItem, upsertMealLog, withPhotoUrl } from "./meal-logs.service.js";
 
 /** CLIENT için kapsam her zaman JWT'deki kendi clientId'sidir. */
@@ -64,6 +65,7 @@ export const mealLogsRoutes: Route[] = [
   protectedRoute("POST", "/api/meal-logs/upload-url", ["CLIENT"], async ({ req, auth, deps }) => {
     const scope = ownClientScope(auth);
     const input = readJsonBody(req, MealPhotoUploadInputSchema);
+    await requireHealthDataConsent(deps, scope);
     const mealId = newIdOf(deps);
     const key = mediaKeys.mealOriginal(
       scope.tenantId,
@@ -91,6 +93,7 @@ export const mealLogsRoutes: Route[] = [
   protectedRoute("POST", "/api/meal-logs", ["CLIENT"], async ({ req, auth, deps, log }) => {
     const scope = ownClientScope(auth);
     const input = readJsonBody(req, UpsertMealLogInputSchema);
+    await requireHealthDataConsent(deps, scope);
     const { meal, summary } = await upsertMealLog(deps, scope, input, {
       newId: () => newIdOf(deps),
       now: nowOf(deps).toISOString(),

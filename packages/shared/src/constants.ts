@@ -18,7 +18,10 @@ export const ADHERENCE_WEIGHTS = {
 export const PRESIGN_TTL_SECONDS = {
   upload: 60,
   mealPhotoGet: 15 * 60,
-  progressPhotoGet: 5 * 60,
+  /** Gelişim fotoğrafı görüntüleme: yalnızca danışan veya atanmış diyetisyen için 10 dk. */
+  progressPhotoGet: 10 * 60,
+  /** Gelişim fotoğrafı yüklemesi 5 dk geçerli PUT (kamera/sıkıştırma süresi payı). */
+  progressPhotoUpload: 5 * 60,
   labResultGet: 5 * 60,
   avatarGet: 15 * 60,
 } as const;

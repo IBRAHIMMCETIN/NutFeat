@@ -13,6 +13,8 @@ import { labResultsRoutes } from "./lab-results/lab-results.routes.js";
 import { messagesRoutes } from "./messages/messages.routes.js";
 import { measurementsRoutes } from "./measurements/measurements.routes.js";
 import { profileRoutes } from "./profile/profile.routes.js";
+import { consentsRoutes } from "./consents/consents.routes.js";
+import { progressPhotosRoutes } from "./progress-photos/progress-photos.routes.js";
 
 /**
  * Modüler monolit rota kaydı. Yeni modüller (meal-logs, wellness, tanita, progress-photos,
@@ -30,6 +32,8 @@ export const allRoutes: Route[] = [
   ...measurementsRoutes,
   ...labResultsRoutes,
   ...profileRoutes,
+  ...consentsRoutes,
+  ...progressPhotosRoutes,
   ...appointmentsRoutes,
   ...messagesRoutes,
   ...adminRoutes,

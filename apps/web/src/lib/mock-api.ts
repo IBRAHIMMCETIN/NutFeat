@@ -42,6 +42,8 @@ export type ApiLike = Pick<
   | "addTanita"
   | "deleteMeasurement"
   | "labResults"
+  | "progressPhotos"
+  | "photoPrivacyPledge"
   | "labQueue"
   | "reviewLabResult"
   | "avatarUploadUrl"
@@ -434,6 +436,8 @@ export function createMockApi(): ApiLike {
     addTanita: notInDemo,
     deleteMeasurement: notInDemo,
     labResults: async () => delay({ items: [] }),
+    progressPhotos: async () => delay({ consentActive: true, sessions: [] }),
+    photoPrivacyPledge: async () => delay({ acceptedAt: now() }),
     labQueue: async () => delay({ items: [], nextCursor: null }),
     reviewLabResult: notInDemo,
     avatarUploadUrl: notInDemo,

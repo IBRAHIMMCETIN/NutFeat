@@ -17,6 +17,7 @@ import { parseWith, readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf, type AppDeps } from "../../shared/http/types.js";
 import { assertKeyBelongsToClient, extensionForMime, mediaKeys } from "../../shared/s3/media.js";
+import { requireHealthDataConsent } from "../consents/consent.service.js";
 import { notifyClient } from "../notifications/notifications.service.js";
 import { avatarUrlOf } from "../profile/avatar.js";
 
@@ -63,6 +64,7 @@ export const labResultsRoutes: Route[] = [
     async ({ req, params, auth, deps }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const input = readJsonBody(req, LabUploadInputSchema);
+      await requireHealthDataConsent(deps, scope);
       const labId = newIdOf(deps);
       const key = mediaKeys.labDocument(
         scope.tenantId,
@@ -95,6 +97,7 @@ export const labResultsRoutes: Route[] = [
     async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const input = readJsonBody(req, CreateLabResultInputSchema);
+      await requireHealthDataConsent(deps, scope);
       assertKeyBelongsToClient(input.fileKey, scope.tenantId, scope.clientId);
       if (!input.fileKey.includes(`/lab-results/`) || !input.fileKey.includes(`/${input.labId}/`)) {
         throw new AppError(400, "BAD_REQUEST", "Dosya anahtarı bu tahlile ait değil");
