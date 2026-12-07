@@ -111,6 +111,7 @@ export function ClientDetailPage() {
             </Card>
           )}
           <WeeklyWellness clientId={clientId} />
+          {c && <DietaryProfileCard client={c} />}
         </div>
 
         <div className="min-w-0 space-y-6">
@@ -155,9 +156,8 @@ export function ClientDetailPage() {
             )}
             {!noPlan && <ErrorNote error={plan.error} />}
           </Card>
-          {/* Sağ sütun: … → Ölçümler → Beslenme Tercihleri & Alerjenler → Demografik Bilgiler. */}
+          {/* Sağ sütun: Klinik İhtiyaç Özeti → Aktif Diyet Planı → Ölçümler → Demografik Bilgiler. */}
           <MeasurementsPanel clientId={clientId} />
-          {c && <DietaryProfileCard client={c} />}
           {c && <DemographicsCard client={c} />}
         </div>
       </div>
