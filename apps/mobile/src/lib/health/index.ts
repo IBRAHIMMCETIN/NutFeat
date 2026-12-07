@@ -66,7 +66,9 @@ export function useHealthSync() {
   const running = useRef(false);
 
   const sync = useCallback(
-    async (recorded: RecordedDay | null | undefined): Promise<{ steps: number | null; sleepHours: number | null }> => {
+    async (
+      recorded: RecordedDay | null | undefined,
+    ): Promise<{ steps: number | null; sleepHours: number | null }> => {
       const none = { steps: null, sleepHours: null };
       if (!enabled || !clientId || running.current) return none;
       running.current = true;

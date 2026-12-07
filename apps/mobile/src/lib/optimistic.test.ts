@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { DayView } from "@nutfeat/shared/client";
-import { withOptimisticMeal, withOptimisticSleep, withOptimisticSteps, withOptimisticWater } from "./optimistic";
+import {
+  withOptimisticMeal,
+  withOptimisticSleep,
+  withOptimisticSteps,
+  withOptimisticWater,
+} from "./optimistic";
 
 const day = {
   date: "2026-12-05",

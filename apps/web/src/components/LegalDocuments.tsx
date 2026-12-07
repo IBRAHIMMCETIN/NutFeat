@@ -70,7 +70,7 @@ export function LegalLinks({ className = "" }: { className?: string }) {
           <button
             type="button"
             onClick={() => setOpen(doc as LegalDocument)}
-            className="inline-flex items-center gap-1 underline decoration-champagne-gold/60 underline-offset-2 hover:text-accent-gold-dark"
+            className="inline-flex min-h-11 items-center gap-1 underline decoration-champagne-gold/60 underline-offset-2 hover:text-accent-gold-dark lg:min-h-0"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden />
             {label as string}

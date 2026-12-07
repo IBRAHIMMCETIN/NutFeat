@@ -199,7 +199,17 @@ function formOf(c: ClientDetail) {
   };
 }
 
-function Stat({ label, value, unit, strong }: { label: string; value: number; unit: string; strong?: boolean }) {
+function Stat({
+  label,
+  value,
+  unit,
+  strong,
+}: {
+  label: string;
+  value: number;
+  unit: string;
+  strong?: boolean;
+}) {
   return (
     <div className={`rounded-xl px-4 py-3 ${strong ? "bg-accent-gold/15" : "bg-bg-elevated"}`}>
       <p className="text-xs text-text-secondary">{label}</p>
@@ -243,7 +253,9 @@ export function ClinicalSummaryCard({ clientId }: { clientId: string }) {
   const data = clinical.data;
   return (
     <Card className="space-y-4 p-6">
-      <SectionTitle action={data?.result.ok ? <FormulaBadge formula={data.result.targets.formula} /> : undefined}>
+      <SectionTitle
+        action={data?.result.ok ? <FormulaBadge formula={data.result.targets.formula} /> : undefined}
+      >
         Klinik İhtiyaç Özeti
       </SectionTitle>
       <ErrorNote error={clinical.error} />
@@ -294,7 +306,9 @@ export function ClinicalTargetBand({
         {data.result.ok ? (
           <>
             <p className="num text-sm text-text-secondary">
-              <span className="font-serif text-2xl text-text-primary">{fmtInt(data.result.targets.targetKcal)}</span>{" "}
+              <span className="font-serif text-2xl text-text-primary">
+                {fmtInt(data.result.targets.targetKcal)}
+              </span>{" "}
               kcal · Protein <strong className="text-text-primary">{data.result.targets.proteinG} g</strong> ·
               Karbonhidrat <strong className="text-text-primary">{data.result.targets.carbsG} g</strong> · Yağ{" "}
               <strong className="text-text-primary">{data.result.targets.fatG} g</strong>
@@ -322,8 +336,8 @@ export function ClinicalTargetBand({
       </div>
       {applied && (
         <p className="mt-2 text-xs text-status-success">
-          Günlük kalori ve makro hedefleri plana aktarıldı; öğün kalori hedefleri orantılı güncellendi. İsterseniz
-          rakamları elle düzenleyebilirsiniz.
+          Günlük kalori ve makro hedefleri plana aktarıldı; öğün kalori hedefleri orantılı güncellendi.
+          İsterseniz rakamları elle düzenleyebilirsiniz.
         </p>
       )}
     </div>

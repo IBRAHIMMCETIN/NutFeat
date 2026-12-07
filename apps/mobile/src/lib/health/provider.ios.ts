@@ -32,7 +32,10 @@ const ASLEEP_VALUES = new Set(["ASLEEP", "CORE", "DEEP", "REM"]);
 type SleepSample = { value?: unknown; startDate?: string; endDate?: string };
 
 /** Uyku örneklerinden süre: evre kaydı (Apple Watch) varsa yalnızca uyku evreleri, yoksa INBED. */
-export function healthKitSleepHours(samples: readonly SleepSample[], window: { start: Date; end: Date }): number {
+export function healthKitSleepHours(
+  samples: readonly SleepSample[],
+  window: { start: Date; end: Date },
+): number {
   const toInterval = (s: SleepSample) => ({ start: s.startDate ?? "", end: s.endDate ?? "" });
   const asleep = samples.filter((s) => ASLEEP_VALUES.has(String(s.value)));
   const source = asleep.length > 0 ? asleep : samples.filter((s) => String(s.value) === "INBED");

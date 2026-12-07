@@ -84,9 +84,15 @@ export function targetKcalGap(meals: readonly Pick<DraftMeal, "targetKcal">[], d
  * Öğün kalori hedeflerini yeni günlük kaloriye orantılı ölçekler; yuvarlama farkı en büyük öğüne
  * yansıtılır, toplam yeni günlük hedefe birebir eşit olur. Öğün hedefleri toplamı 0 ise eşit paylaştırır.
  */
-export function rescaleMealTargets<T extends Pick<DraftMeal, "targetKcal">>(meals: readonly T[], dailyKcal: number): T[] {
+export function rescaleMealTargets<T extends Pick<DraftMeal, "targetKcal">>(
+  meals: readonly T[],
+  dailyKcal: number,
+): T[] {
   if (meals.length === 0) return [];
-  const current = meals.reduce((s, m) => s + (Number.isFinite(m.targetKcal) ? Math.max(0, m.targetKcal) : 0), 0);
+  const current = meals.reduce(
+    (s, m) => s + (Number.isFinite(m.targetKcal) ? Math.max(0, m.targetKcal) : 0),
+    0,
+  );
   const scaled = meals.map((m) =>
     current > 0
       ? Math.round(((Number.isFinite(m.targetKcal) ? Math.max(0, m.targetKcal) : 0) * dailyKcal) / current)

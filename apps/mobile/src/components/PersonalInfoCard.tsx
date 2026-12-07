@@ -30,7 +30,9 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       }}
       className={`rounded-full border px-4 py-2 ${selected ? "border-accent-gold-dark bg-accent-gold-dark" : "border-hairline bg-offwhite"}`}
     >
-      <Text className={`font-sans-medium text-sm ${selected ? "text-white" : "text-text-primary"}`}>{label}</Text>
+      <Text className={`font-sans-medium text-sm ${selected ? "text-white" : "text-text-primary"}`}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -65,7 +67,8 @@ export function PersonalInfoCard({ profile }: { profile: ClientProfile | null | 
   }, [profile]);
 
   const save = useMutation({
-    mutationFn: (input: Parameters<typeof api.updateClientProfile>[1]) => api.updateClientProfile(clientId, input),
+    mutationFn: (input: Parameters<typeof api.updateClientProfile>[1]) =>
+      api.updateClientProfile(clientId, input),
     onSuccess: () => {
       successHaptic();
       setSaved(true);
@@ -118,7 +121,13 @@ export function PersonalInfoCard({ profile }: { profile: ClientProfile | null | 
           />
         </View>
         <View className="w-28">
-          <Field label="Boy (cm)" placeholder="170" keyboardType="decimal-pad" value={height} onChangeText={setHeight} />
+          <Field
+            label="Boy (cm)"
+            placeholder="170"
+            keyboardType="decimal-pad"
+            value={height}
+            onChangeText={setHeight}
+          />
         </View>
       </View>
 
@@ -139,7 +148,9 @@ export function PersonalInfoCard({ profile }: { profile: ClientProfile | null | 
               <View
                 className={`h-4 w-4 rounded-full border-2 ${activity === a ? "border-accent-gold-dark bg-accent-gold-dark" : "border-hairline"}`}
               />
-              <Text className="flex-1 font-sans text-sm text-text-primary">{ACTIVITY_LEVEL_LABELS_TR[a]}</Text>
+              <Text className="flex-1 font-sans text-sm text-text-primary">
+                {ACTIVITY_LEVEL_LABELS_TR[a]}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -149,14 +160,21 @@ export function PersonalInfoCard({ profile }: { profile: ClientProfile | null | 
         <Label>Beslenme hedefi</Label>
         <View className="flex-row flex-wrap gap-2">
           {NUTRITION_GOALS.map((g) => (
-            <Chip key={g} label={NUTRITION_GOAL_LABELS_TR[g]} selected={goal === g} onPress={() => setGoal(g)} />
+            <Chip
+              key={g}
+              label={NUTRITION_GOAL_LABELS_TR[g]}
+              selected={goal === g}
+              onPress={() => setGoal(g)}
+            />
           ))}
         </View>
       </View>
 
       {formError && <ErrorText error={new Error(formError)} />}
       <ErrorText error={save.error} />
-      {saved && !save.isPending && <Body className="text-xs text-status-success">Bilgileriniz kaydedildi.</Body>}
+      {saved && !save.isPending && (
+        <Body className="text-xs text-status-success">Bilgileriniz kaydedildi.</Body>
+      )}
       <PrimaryButton title="Bilgilerimi Kaydet" onPress={submit} loading={save.isPending} />
     </Card>
   );

@@ -1,0 +1,30 @@
+{
+  "name": "NutFeat — Diyetisyen Yönetim Paneli",
+  "short_name": "NutFeat",
+  "description": "Beslenme, Dönüşüm & Başarı. Diyetisyenler için reklamsız, KVKK uyumlu danışan takip paneli.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FAF4EC",
+  "theme_color": "#FAF4EC",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["health", "medical", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Danışanlar", "url": "/clients", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    {
+      "name": "Randevular",
+      "url": "/appointments",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    { "name": "Mesajlar", "url": "/messages", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

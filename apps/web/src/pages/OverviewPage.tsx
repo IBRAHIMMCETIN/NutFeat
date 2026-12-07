@@ -147,7 +147,7 @@ export function OverviewPage() {
         </Card>
       </div>
 
-      <Card className="mt-6 p-6">
+      <Card className="mt-6 p-4 sm:p-6">
         <SectionTitle
           action={
             <Link to="/clients" className="text-sm text-accent-gold-dark hover:underline">
@@ -157,7 +157,54 @@ export function OverviewPage() {
         >
           Danışan Bazlı Günlük Uyum
         </SectionTitle>
-        <div className="overflow-x-auto">
+        {/* Telefon: tablo yerine dikey kart akışı. */}
+        <ul className="space-y-3 md:hidden">
+          {isLoading && <li className="h-24 animate-pulse rounded-2xl bg-champagne/60" />}
+          {(data?.clients ?? []).map((c) => (
+            <li key={c.clientId}>
+              <Link
+                to={`/clients/${c.clientId}`}
+                className="block space-y-3 rounded-2xl border border-hairline bg-bg-surface p-4 transition active:bg-bg-elevated"
+              >
+                <div className="flex items-center gap-3">
+                  <Avatar name={c.fullName} size="sm" src={c.avatarUrl} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{c.fullName}</span>
+                  <span className="num font-serif text-lg text-accent-gold-dark">
+                    {fmtPct(c.day?.adherencePct)}
+                  </span>
+                </div>
+                <ProgressBar
+                  value={c.day?.adherencePct}
+                  tone={adherenceTone(c.day?.adherencePct)}
+                  label="Uyum"
+                />
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-text-secondary">
+                  <div className="flex justify-between gap-2">
+                    <dt>Kalori</dt>
+                    <dd className="num text-text-primary">
+                      {c.day ? `${fmtInt(c.day.consumedKcal)} kcal` : "—"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Su</dt>
+                    <dd className="num text-text-primary">
+                      {c.day ? fmtLiters(c.day.waterConsumedMl) : "—"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Uyku</dt>
+                    <dd className="text-text-primary">{fmtSleep(c.day?.sleepDurationHours)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt>Adım</dt>
+                    <dd className="num text-text-primary">{c.day ? fmtInt(c.day.steps ?? 0) : "—"}</dd>
+                  </div>
+                </dl>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-border-soft text-left text-xs uppercase tracking-wider text-text-secondary">

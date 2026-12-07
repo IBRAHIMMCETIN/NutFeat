@@ -72,13 +72,13 @@ export function AppointmentsPage() {
       )}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-border-soft bg-bg-surface p-1">
+        <div className="grid w-full grid-cols-3 rounded-xl border border-border-soft bg-bg-surface p-1 sm:inline-flex sm:w-auto">
           {RANGES.map((r) => (
             <button
               key={r.key}
               type="button"
               onClick={() => setRange(r.key)}
-              className={`rounded-lg px-4 py-1.5 text-sm transition ${
+              className={`min-h-11 rounded-lg px-4 py-1.5 text-sm transition lg:min-h-0 ${
                 range === r.key
                   ? "bg-champagne font-medium text-text-primary ring-1 ring-hairline"
                   : "text-text-secondary hover:text-text-primary"
@@ -88,14 +88,14 @@ export function AppointmentsPage() {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-4 text-sm text-text-secondary">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary">
           <span className="num">{scheduledCount} planlı randevu</span>
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 lg:min-h-0">
             <input
               type="checkbox"
               checked={showClosed}
               onChange={(e) => setShowClosed(e.target.checked)}
-              className="accent-[#9C7A47]"
+              className="h-5 w-5 accent-[#9C7A47] lg:h-4 lg:w-4"
             />
             Tamamlanan/iptal edilenleri göster
           </label>

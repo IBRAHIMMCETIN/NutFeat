@@ -76,7 +76,7 @@ export function EmojiPicker({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-offwhite text-champagne-gold transition hover:bg-champagne"
+        className="flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-offwhite text-champagne-gold transition hover:bg-champagne lg:h-9 lg:w-9"
         aria-label="Hızlı emoji ekle"
         aria-expanded={open}
       >

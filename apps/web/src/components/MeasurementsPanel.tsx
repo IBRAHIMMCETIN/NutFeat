@@ -253,7 +253,50 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
             )}
           </div>
 
-          <div className="mt-5 overflow-x-auto">
+          {/* Telefon: ölçüm geçmişi dikey kartlar halinde. */}
+          <ul className="mt-5 space-y-3 md:hidden">
+            {[...items].reverse().map((m) => (
+              <li
+                key={m.measurementId}
+                className="space-y-2 rounded-2xl border border-hairline bg-bg-surface p-4"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-text-primary">{shortDate(m.measuredAt)}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs ${
+                      m.source === "TANITA"
+                        ? "bg-champagne text-accent-gold-dark"
+                        : "bg-bg-elevated text-text-secondary"
+                    }`}
+                  >
+                    {m.source === "TANITA" ? "Tanita" : "Danışan"}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Ölçümü sil"
+                    className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-text-secondary hover:bg-bg-elevated hover:text-status-danger"
+                    onClick={() => {
+                      if (confirm("Bu ölçüm silinsin mi?")) remove.mutate(m);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  {METRICS.filter((k) => typeof m[k.key] === "number").map((k) => (
+                    <div key={k.key} className="flex justify-between gap-2">
+                      <dt className="text-text-secondary">{k.label}</dt>
+                      <dd className="num text-text-primary">
+                        {fmt1(m[k.key] as number)}
+                        <Delta value={m.delta[k.key]} goodWhenDown={k.goodWhenDown} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-text-secondary">

@@ -75,6 +75,10 @@
   }
   body {
     min-height: 100vh;
+    min-height: 100dvh;
+    /* Telefon tarayıcısında taşan tek bir öğe tüm sayfayı yatay kaydırmasın. */
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
     background:
       radial-gradient(1200px 600px at 100% -10%, rgb(239 232 220 / 0.9), transparent 60%), var(--color-ivory);
   }
@@ -102,6 +106,13 @@
   }
   .input {
     @apply w-full rounded-xl border border-border-soft bg-white/70 px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 transition focus:border-accent-gold focus:bg-white focus:outline-none;
+  }
+  /* Telefon: 44 px dokunma hedefi ve iOS'un odakta yakınlaştırmasını önleyen 16 px yazı. */
+  @media (max-width: 1023px) {
+    .input {
+      min-height: 44px;
+      font-size: 16px;
+    }
   }
   .label {
     @apply mb-1.5 block text-xs font-medium tracking-wide text-text-secondary;
@@ -185,5 +196,12 @@
     .spring-width {
       transition: none;
     }
+  }
+}
+
+/* Telefon (≤ 639 px): kart iç boşlukları biraz daralır; içerik 375 px genişlikte ferah kalır. */
+@media (max-width: 639px) {
+  .card.p-6 {
+    padding: 1.125rem;
   }
 }

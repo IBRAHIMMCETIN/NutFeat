@@ -28,7 +28,12 @@ export function sleepToSync(
   recorded: { durationHours: number; source?: SleepSource } | null | undefined,
   deviceHours: number | null | undefined,
 ): number | null {
-  if (deviceHours === null || deviceHours === undefined || !Number.isFinite(deviceHours) || deviceHours <= 0) {
+  if (
+    deviceHours === null ||
+    deviceHours === undefined ||
+    !Number.isFinite(deviceHours) ||
+    deviceHours <= 0
+  ) {
     return null;
   }
   const next = Math.min(24, Math.round(deviceHours * 10) / 10);

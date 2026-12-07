@@ -95,7 +95,7 @@ export function AppointmentRow({
             ? "WhatsApp hatırlatma mesajı gönder"
             : "Telefon kayıtlı değil — WhatsApp'ta kişi seçin"
         }
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366]/15 px-3 py-2 text-sm font-medium text-[#128C7E] transition hover:bg-[#25D366]/25"
+        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#25D366]/15 px-3 py-2 text-sm lg:min-h-0 font-medium text-[#128C7E] transition hover:bg-[#25D366]/25"
       >
         <MessageCircle className="h-4 w-4" /> WhatsApp Hatırlatma
       </a>

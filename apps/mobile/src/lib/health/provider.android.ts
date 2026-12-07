@@ -36,10 +36,17 @@ const hasStepsRead = (granted: Granted) => hasRead(granted, "Steps");
 
 /** Health Connect uyku evreleri: 2 uyuyor, 4 hafif, 5 derin, 6 REM (1/3/7 = uyanık / yataktan çıktı). */
 const ASLEEP_STAGES = new Set([2, 4, 5, 6]);
-type SleepSession = { startTime: string; endTime: string; stages?: { startTime: string; endTime: string; stage: number }[] };
+type SleepSession = {
+  startTime: string;
+  endTime: string;
+  stages?: { startTime: string; endTime: string; stage: number }[];
+};
 
 /** Oturumlardan süre: uyku evresi kaydı varsa yalnızca uyku evreleri, yoksa oturumun tamamı sayılır. */
-export function sleepSessionHours(sessions: readonly SleepSession[], window: { start: Date; end: Date }): number {
+export function sleepSessionHours(
+  sessions: readonly SleepSession[],
+  window: { start: Date; end: Date },
+): number {
   const intervals = sessions.flatMap((s) => {
     const asleep = (s.stages ?? []).filter((st) => ASLEEP_STAGES.has(st.stage));
     return asleep.length > 0

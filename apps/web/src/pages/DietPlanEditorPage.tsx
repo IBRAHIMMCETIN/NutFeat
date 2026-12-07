@@ -364,7 +364,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                   </div>
                   <button
                     type="button"
-                    className="rounded-full p-2 text-text-secondary transition hover:bg-bg-elevated hover:text-status-danger"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-text-secondary lg:min-h-0 lg:min-w-0 transition hover:bg-bg-elevated hover:text-status-danger"
                     aria-label="Öğünü kaldır"
                     onClick={() => setMeals((ms) => ms.filter((m) => m.key !== meal.key))}
                   >

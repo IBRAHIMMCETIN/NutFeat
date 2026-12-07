@@ -34,7 +34,7 @@ export function ReviewsPage() {
       role="tab"
       aria-selected={tab === key}
       onClick={() => setParams(key === "pending" ? {} : { tab: key })}
-      className={`rounded-xl px-4 py-2 text-sm transition ${
+      className={`min-h-11 rounded-xl px-4 py-2 text-sm transition lg:min-h-0 ${
         tab === key
           ? "bg-offwhite font-medium text-text-primary ring-1 ring-hairline"
           : "text-text-secondary hover:text-text-primary"

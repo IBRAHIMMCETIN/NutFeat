@@ -76,7 +76,7 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
                     <span className="num w-14 shrink-0 text-text-primary">
                       {d.waterConsumedMl ? fmtLiters(d.waterConsumedMl) : "—"}
                     </span>
-                    <div className="w-20">
+                    <div className="hidden w-20 sm:block">
                       <ProgressBar
                         value={d.waterCompletionPct}
                         tone={(d.waterCompletionPct ?? 0) >= 100 ? "success" : "gold"}
@@ -88,7 +88,9 @@ export function WeeklyWellness({ clientId }: { clientId: string }) {
                 <td className="py-2.5 text-text-secondary">
                   {fmtSleep(d.sleepDurationHours)}
                   {d.sleepQuality ? (
-                    <span className="ml-1 text-xs">· {SLEEP_QUALITY_LABELS_TR[d.sleepQuality]}</span>
+                    <span className="ml-1 hidden text-xs sm:inline">
+                      · {SLEEP_QUALITY_LABELS_TR[d.sleepQuality]}
+                    </span>
                   ) : null}
                 </td>
                 <td className="num py-2.5 text-text-secondary">{d.steps ? fmtInt(d.steps) : "—"}</td>

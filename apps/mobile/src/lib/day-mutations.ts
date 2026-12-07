@@ -4,7 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "react-native";
 import { useAuth } from "./auth";
 import { errorHaptic, successHaptic, tapHaptic } from "./haptics";
-import { withOptimisticMeal, withOptimisticSleep, withOptimisticSteps, withOptimisticWater } from "./optimistic";
+import {
+  withOptimisticMeal,
+  withOptimisticSleep,
+  withOptimisticSteps,
+  withOptimisticWater,
+} from "./optimistic";
 import { todayIso, useClientId } from "./queries";
 
 /** Plandaki öğünün katalog besinleri (foodId'li kalemler) — hızlı onayla kaydedilebilecek olanlar. */
