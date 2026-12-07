@@ -2,6 +2,7 @@ import type { MeResponse } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Camera, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LegalLinks } from "../components/LegalDocuments";
 import { Avatar, Button, Card, ErrorNote, Field, PageHeader, SectionTitle } from "../components/ui";
 import { useApi, useAuth } from "../lib/auth";
 import { ME_QUERY_KEY, applyProfileUpdate, useDisplayName, useMe } from "../lib/me";
@@ -130,6 +131,15 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="mt-6 space-y-3 p-6">
+        <SectionTitle>Yasal Metinler (KVKK)</SectionTitle>
+        <p className="text-sm text-text-secondary">
+          Danışanlarınızın onayladığı Aydınlatma Metni ve Özel Nitelikli Sağlık Verisi Açık Rıza Metni'nin
+          güncel tam hali. Danışan fotoğrafları için ayrıca KVKK & Danışan Mahremiyeti Taahhütnamesi istenir.
+        </p>
+        <LegalLinks className="text-sm text-text-primary" />
+      </Card>
     </>
   );
 }

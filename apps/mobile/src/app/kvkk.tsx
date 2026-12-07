@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Body, Card, ErrorText, Eyebrow, Heading, PrimaryButton, Screen } from "../components/ui";
 import { CONSENT_POLICY_VERSION } from "@nutfeat/shared";
+import { useRouter } from "expo-router";
 import { useAuth } from "../lib/auth";
 
 /**
@@ -40,6 +41,12 @@ function Check({
 
 export default function KvkkScreen() {
   const { api, signOut } = useAuth();
+  const router = useRouter();
+  const readFull = (doc: "disclosure" | "health") => (
+    <Pressable onPress={() => router.push(`/legal?doc=${doc}`)} hitSlop={8} className="self-start py-1">
+      <Text className="font-sans-medium text-sm text-accent-gold-dark underline">Tam metni oku</Text>
+    </Pressable>
+  );
   const qc = useQueryClient();
   // Hiçbir kutu ön işaretli değildir; kullanıcı her birini bilerek işaretler.
   const [disclosure, setDisclosure] = useState(false);
@@ -67,11 +74,14 @@ export default function KvkkScreen() {
       <Card className="gap-3">
         <Text className="font-serif text-lg text-text-primary">Aydınlatma Metni</Text>
         <Body className="leading-5">
-          Beslenme kayıtlarınız, öğün fotoğraflarınız, Tanita ölçümleriniz ve tahlilleriniz 6698 sayılı KVKK
-          kapsamında özel nitelikli kişisel veri (sağlık verisi) olarak işlenir. Verileriniz yalnızca
-          diyetisyeninizle paylaşılır, Avrupa Birliği'ndeki (Stockholm) şifreli sunucularda saklanır ve hiçbir
-          reklam amacıyla kullanılmaz. Fotoğraf ve tahlilleriniz herkese açık bağlantılarla paylaşılmaz.
+          Beslenme kayıtlarınız, öğün fotoğraflarınız, Tanita ölçümleriniz, beslenme
+          tercihleriniz/alerjenleriniz, Apple Health / Health Connect verileriniz ve sizin ya da
+          diyetisyeninizin paylaştığı laboratuvar/kan tahlili sonuçlarınız 6698 sayılı KVKK kapsamında özel
+          nitelikli kişisel veri (sağlık verisi) olarak işlenir. Verileriniz yalnızca diyetisyeninizle
+          paylaşılır, Avrupa Birliği'ndeki (Stockholm) şifreli sunucularda saklanır ve hiçbir reklam amacıyla
+          kullanılmaz. Fotoğraf ve tahlilleriniz herkese açık bağlantılarla paylaşılmaz.
         </Body>
+        {readFull("disclosure")}
       </Card>
       <Card className="gap-4">
         <Check checked={disclosure} onToggle={() => setDisclosure((v) => !v)}>
@@ -86,12 +96,14 @@ export default function KvkkScreen() {
           Özel Nitelikli Sağlık Verilerinin İşlenmesi ve Bulut Altyapısında Barındırılmasına İlişkin Açık Rıza
         </Text>
         <Body className="leading-5">
-          Öğün kayıtlarınız, ölçümleriniz, uyku/su/takviye bilgileriniz ve tahlilleriniz KVKK m.6 kapsamında
-          özel nitelikli sağlık verisidir. Bu veriler, beslenme danışmanlığı hizmetinin yürütülmesi amacıyla
-          diyetisyeniniz tarafından işlenir ve Amazon Web Services (AWS) Avrupa Birliği - Stockholm
-          bölgesindeki şifreli sunucularda barındırılır. Bu onay ayrı ve isteğe bağlıdır; ancak onay
-          verilmeden hiçbir sağlık verisi kaydedilemez.
+          Öğün kayıtlarınız, antropometrik/Tanita ölçümleriniz, laboratuvar/kan tahlili sonuçlarınız ve
+          biyokimyasal değerleriniz, beslenme tercihleriniz/alerjenleriniz, uyku/su/takviye bilgileriniz ve
+          Apple Health / Health Connect verileriniz KVKK m.6 kapsamında özel nitelikli sağlık verisidir. Bu
+          veriler, beslenme danışmanlığı hizmetinin yürütülmesi amacıyla diyetisyeniniz tarafından işlenir ve
+          Amazon Web Services (AWS) Avrupa Birliği - Stockholm bölgesindeki şifreli sunucularda barındırılır.
+          Bu onay ayrı ve isteğe bağlıdır; ancak onay verilmeden hiçbir sağlık verisi kaydedilemez.
         </Body>
+        {readFull("health")}
         <Check checked={healthConsent} onToggle={() => setHealthConsent((v) => !v)}>
           Özel nitelikli sağlık verilerimin yukarıda açıklanan amaçla işlenmesine ve bulut altyapısında
           barındırılmasına açık rıza veriyorum.

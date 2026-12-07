@@ -80,7 +80,8 @@ function AuthGate() {
     }
     if (!me.data) return;
     if (me.data.kvkkConsentRequired) {
-      if (first !== "kvkk") router.replace("/kvkk");
+      // Onay ekranından açılan tam metin (/legal) yönlendirmeyle kapatılmaz.
+      if (first !== "kvkk" && first !== "legal") router.replace("/kvkk");
     } else if (me.data.dietaryOnboardingRequired) {
       if (first !== "dietary-setup") router.replace("/dietary-setup");
     } else if (first === "login" || first === "kvkk" || first === "dietary-setup") {
@@ -123,6 +124,7 @@ export default function RootLayout() {
             <Stack.Screen name="profile" />
             <Stack.Screen name="messages" />
             <Stack.Screen name="progress-photos" />
+            <Stack.Screen name="legal" />
           </Stack>
         </AuthProvider>
       </QueryClientProvider>

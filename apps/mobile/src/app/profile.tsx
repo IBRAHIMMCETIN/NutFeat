@@ -257,6 +257,22 @@ function PrivacyCard() {
           </View>
         );
       })}
+      {(
+        [
+          ["disclosure", "file-text", "Aydınlatma Metni (tam metin)"],
+          ["health", "shield", "Sağlık Verisi Açık Rıza Metni (tam metin)"],
+        ] as const
+      ).map(([doc, icon, title]) => (
+        <Pressable
+          key={doc}
+          onPress={() => router.push(`/legal?doc=${doc}`)}
+          className="flex-row items-center gap-3 border-t border-hairline py-3"
+        >
+          <Feather name={icon} size={16} color="#9C7A47" />
+          <Text className="flex-1 font-sans-medium text-sm text-text-primary">{title}</Text>
+          <Feather name="chevron-right" size={16} color="#6B6056" />
+        </Pressable>
+      ))}
       <Pressable
         onPress={() => router.push("/progress-photos")}
         className="flex-row items-center gap-3 border-t border-hairline py-3"

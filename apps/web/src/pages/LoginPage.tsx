@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type MouseEvent } from "react";
 import { Button, ErrorNote, Field } from "../components/ui";
+import { LegalLinks } from "../components/LegalDocuments";
 import { useAuth } from "../lib/auth";
 
 /** İmleç kartın üzerindeyken kenarlıkta konumunu izleyen ince şampanya-altın parıltı. */
@@ -63,7 +64,10 @@ export function LoginPage() {
             Danışan takibinde zarif ve bütüncül yeni nesil deneyim.
           </p>
         </div>
-        <p className="text-xs text-text-secondary">%100 reklamsız · KVKK uyumlu sağlık verisi saklama</p>
+        <div className="space-y-1.5 text-xs text-text-secondary">
+          <p>%100 reklamsız · KVKK uyumlu sağlık verisi saklama</p>
+          <LegalLinks />
+        </div>
       </section>
 
       <section className="relative flex items-center justify-center overflow-hidden px-6 py-12">
@@ -134,6 +138,7 @@ export function LoginPage() {
           <Button type="submit" loading={loading} className="w-full py-3">
             {step === "credentials" ? "Giriş Yap" : "Şifreyi Kaydet ve Devam Et"}
           </Button>
+          <LegalLinks className="block text-center text-xs text-text-secondary lg:hidden" />
         </form>
       </section>
     </div>
