@@ -19,7 +19,7 @@ import { listMeasurements } from "../measurements/measurements.routes.js";
 import { avatarUrlOf } from "../profile/avatar.js";
 import { DayRepository } from "../days/day.repository.js";
 import { DietPlansRepository } from "../diet-plans/diet-plans.repository.js";
-import { ClientsRepository, newClientProfile } from "./clients.repository.js";
+import { ClientsRepository, newClientProfile, touchesDietary } from "./clients.repository.js";
 
 /**
  * Super Admin'in tanımladığı danışan kotası (`clientQuota`) doluysa yeni danışan eklenemez.
@@ -108,7 +108,7 @@ export const clientsRoutes: Route[] = [
 
   /**
    * `PATCH /api/clients/:clientId/profile` — cinsiyet, doğum tarihi, boy, aktivite düzeyi, beslenme hedefi
-   * ve telefon. Danışan yalnızca kendi profilini, diyetisyen kendi kiracısındaki danışanı günceller.
+   * telefon, beslenme tercihleri, alerjenler, tüketilmeyen besinler ve beslenme notu. Danışan yalnızca kendi profilini, diyetisyen kendi kiracısındaki danışanı günceller.
    */
   protectedRoute(
     "PATCH",
@@ -122,6 +122,8 @@ export const clientsRoutes: Route[] = [
         scope.clientId,
         input,
         nowOf(deps).toISOString(),
+        // Danışan beslenme tercihlerini kendisi kaydettiğinde ilk kurulum adımı tamamlanmış sayılır.
+        { markDietaryCompleted: auth.role === "CLIENT" && touchesDietary(input) },
       );
       log.info("client_profile_updated", {
         clientId: scope.clientId,

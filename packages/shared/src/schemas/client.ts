@@ -1,5 +1,12 @@
 import { z } from "zod";
 import {
+  AllergenSchema,
+  DietaryPreferenceSchema,
+  MAX_DIETARY_NOTES_LENGTH,
+  MAX_DISLIKED_FOODS,
+  MAX_DISLIKED_FOOD_LENGTH,
+} from "../domain/dietary.js";
+import {
   AccountStatusSchema,
   ActivityLevelSchema,
   GenderSchema,
@@ -27,6 +34,52 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   dietitianComments: true,
 };
 
+/** Aynı değerin tekrarını (Türkçe büyük/küçük harf duyarsız) ayıklar; ilk yazım korunur. */
+function dedupeTr<T extends string>(values: T[]): T[] {
+  const seen = new Set<string>();
+  return values.filter((v) => {
+    const k = v.toLocaleLowerCase("tr-TR");
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+export const DietaryPreferencesSchema = z.array(DietaryPreferenceSchema).max(10).transform(dedupeTr);
+export const AllergensSchema = z.array(AllergenSchema).max(20).transform(dedupeTr);
+export const DislikedFoodsSchema = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(1, { message: "Boş besin adı eklenemez" })
+      .max(MAX_DISLIKED_FOOD_LENGTH, {
+        message: `Besin adı en fazla ${MAX_DISLIKED_FOOD_LENGTH} karakter olabilir`,
+      }),
+  )
+  .max(MAX_DISLIKED_FOODS, { message: `En fazla ${MAX_DISLIKED_FOODS} besin eklenebilir` })
+  .transform(dedupeTr);
+export const DietaryNotesSchema = z.string().trim().max(MAX_DIETARY_NOTES_LENGTH);
+
+/**
+ * Beslenme tercihleri, alerjenler ve tüketilmek istenmeyen besinler (hepsi opsiyonel, geriye dönük uyumlu).
+ * Boş dizi "seçim yok" demektir; hiç beslenme tarzı yoksa "Standart" kabul edilir.
+ */
+export const DietaryProfileSchema = z.object({
+  dietaryPreferences: DietaryPreferencesSchema.optional(),
+  allergens: AllergensSchema.optional(),
+  dislikedFoods: DislikedFoodsSchema.optional(),
+  dietaryNotes: DietaryNotesSchema.optional(),
+});
+export type DietaryProfile = z.infer<typeof DietaryProfileSchema>;
+
+export const DIETARY_PROFILE_FIELDS = [
+  "dietaryPreferences",
+  "allergens",
+  "dislikedFoods",
+  "dietaryNotes",
+] as const;
+
 export const ClientProfileSchema = z.object({
   clientId: IdSchema,
   tenantId: IdSchema,
@@ -44,6 +97,9 @@ export const ClientProfileSchema = z.object({
   kvkkAcceptedAt: IsoDateTimeSchema.optional(),
   /** Profil fotoğrafının S3 anahtarı (görüntüleme için kısa ömürlü presigned URL üretilir). */
   avatarKey: z.string().max(512).nullable().optional(),
+  ...DietaryProfileSchema.shape,
+  /** Danışanın beslenme tercihleri adımını kendisi kaydettiği/atladığı an (ilk kurulum akışı). */
+  dietaryCompletedAt: IsoDateTimeSchema.optional(),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
 });
@@ -60,6 +116,7 @@ export const CreateClientInputSchema = z.object({
   activityLevel: ActivityLevelSchema.optional(),
   goal: NutritionGoalSchema.optional(),
   targets: DailyTargetsSchema,
+  ...DietaryProfileSchema.shape,
 });
 export type CreateClientInput = z.infer<typeof CreateClientInputSchema>;
 
@@ -101,6 +158,11 @@ export const UpdateClientProfileInputSchema = z
     activityLevel: ActivityLevelSchema.nullable(),
     goal: NutritionGoalSchema.nullable(),
     phone: z.string().trim().max(32).nullable(),
+    dietaryPreferences: DietaryPreferencesSchema,
+    allergens: AllergensSchema,
+    dislikedFoods: DislikedFoodsSchema,
+    /** `null` veya boş metin notu kaldırır. */
+    dietaryNotes: DietaryNotesSchema.nullable(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: "En az bir alan gönderilmeli" });

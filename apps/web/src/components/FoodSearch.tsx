@@ -1,9 +1,10 @@
-import type { Food } from "@nutfeat/shared";
+import type { DietaryConflict, Food } from "@nutfeat/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { foodMeasureOf, formatMacroLine } from "@nutfeat/shared";
 import { useApi } from "../lib/auth";
+import { DietaryConflictBadge } from "./DietaryInfo";
 import { FoodStateBadge } from "./FoodStateBadge";
 
 function useDebounced<T>(value: T, ms = 250): T {
@@ -16,7 +17,16 @@ function useDebounced<T>(value: T, ms = 250): T {
 }
 
 /** Besin arama kutusu: sonuçlar çiğ/hazır/pişmiş rozeti ve 100 g değerleriyle listelenir. */
-export function FoodSearch({ onSelect, autoFocus }: { onSelect: (food: Food) => void; autoFocus?: boolean }) {
+export function FoodSearch({
+  onSelect,
+  autoFocus,
+  conflictsOf,
+}: {
+  onSelect: (food: Food) => void;
+  autoFocus?: boolean;
+  /** Verilirse sonuçlarda danışanın alerjen/tercih/sevmediği besin eşleşmesi rozet olarak gösterilir. */
+  conflictsOf?: (food: Food) => DietaryConflict[];
+}) {
   const api = useApi();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -83,6 +93,7 @@ export function FoodSearch({ onSelect, autoFocus }: { onSelect: (food: Food) => 
                       {food.displayLabel}
                     </span>
                     <FoodStateBadge food={food} />
+                    {conflictsOf && <DietaryConflictBadge conflicts={conflictsOf(food)} />}
                     {food.scope === "TENANT" && (
                       <span className="text-[10px] uppercase tracking-wider text-text-secondary">Özel</span>
                     )}

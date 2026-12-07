@@ -382,3 +382,121 @@ describe("GET /api/me", () => {
     expect(res.body).toMatchObject({ displayName: "Ali Demir" });
   });
 });
+
+describe("Beslenme tercihleri, alerjenler ve tüketilmeyen besinler", () => {
+  const diet = {
+    dietaryPreferences: ["VEGETARIAN", "GLUTEN_FREE"],
+    allergens: ["MILK_LACTOSE", "SESAME"],
+    dislikedFoods: ["Brokoli", "  brokoli ", "Ciğer"],
+    dietaryNotes: "Akşam öğününde hafif tercih ediyor",
+  };
+
+  it("danışan kayıt (POST /api/clients) sırasında girilen beslenme bilgilerini saklar", async () => {
+    const { app, mem } = setup();
+    const res = await app.handle(
+      post(
+        "/api/clients",
+        { ...newClient("diet@example.com"), allergens: ["EGG"], dislikedFoods: ["Tarçın"] },
+        "dietitianA",
+      ),
+    );
+    expect(res.status).toBe(201);
+    const clientId = (res.body as { clientId: string }).clientId;
+    expect(mem.getItem("TENANT#tenantA", `CLIENT#${clientId}`)).toMatchObject({
+      allergens: ["EGG"],
+      dislikedFoods: ["Tarçın"],
+    });
+    // Diyetisyenin girdiği bilgi danışanın ilk kurulum adımını tamamlamaz.
+    expect(mem.getItem("TENANT#tenantA", `CLIENT#${clientId}`)).not.toHaveProperty("dietaryCompletedAt");
+  });
+
+  it("kayıtta geçersiz alerjen kodu 400 döner", async () => {
+    const { app } = setup();
+    const res = await app.handle(
+      post("/api/clients", { ...newClient("bad@example.com"), allergens: ["PEANUTS"] }, "dietitianA"),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("danışan kendi tercihlerini kaydeder; tekrarlar ayıklanır, ilk kurulum tamamlanır", async () => {
+    const { app, mem } = setup();
+    const before = await app.handle(request({ path: "/api/me", headers: bearer("clientX") }));
+    expect(before.body).toMatchObject({ dietaryOnboardingRequired: true });
+
+    const res = await app.handle(post("/api/clients/clientX/profile", diet, "clientX", "PATCH"));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      dietaryPreferences: ["VEGETARIAN", "GLUTEN_FREE"],
+      allergens: ["MILK_LACTOSE", "SESAME"],
+      dislikedFoods: ["Brokoli", "Ciğer"],
+      dietaryNotes: "Akşam öğününde hafif tercih ediyor",
+      dietaryCompletedAt: "2026-12-05T10:00:00.000Z",
+    });
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).toMatchObject({
+      dislikedFoods: ["Brokoli", "Ciğer"],
+    });
+
+    const after = await app.handle(request({ path: "/api/me", headers: bearer("clientX") }));
+    expect(after.body).toMatchObject({ dietaryOnboardingRequired: false });
+  });
+
+  it("boş dizi seçimi temizler, boş/null not kaldırılır", async () => {
+    const { app, mem } = setup();
+    await app.handle(post("/api/clients/clientX/profile", diet, "clientX", "PATCH"));
+    const res = await app.handle(
+      post("/api/clients/clientX/profile", { allergens: [], dietaryNotes: "" }, "clientX", "PATCH"),
+    );
+    expect(res.status).toBe(200);
+    const item = mem.getItem("TENANT#tenantA", "CLIENT#clientX");
+    expect(item).toMatchObject({ allergens: [], dietaryPreferences: ["VEGETARIAN", "GLUTEN_FREE"] });
+    expect(item).not.toHaveProperty("dietaryNotes");
+  });
+
+  it("diyetisyen günceller ama danışanın ilk kurulum adımını tamamlamaz", async () => {
+    const { app, mem } = setup();
+    const res = await app.handle(
+      post("/api/clients/clientX/profile", { allergens: ["SOY"] }, "dietitianA", "PATCH"),
+    );
+    expect(res.status).toBe(200);
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).not.toHaveProperty("dietaryCompletedAt");
+  });
+
+  it("geçersiz değerler 400; başka danışan/kiracı 403", async () => {
+    const { app } = setup();
+    for (const body of [
+      { dietaryPreferences: ["CARNIVORE"] },
+      { allergens: "MILK_LACTOSE" },
+      { dislikedFoods: [""] },
+      { dislikedFoods: Array.from({ length: 31 }, (_, i) => `B${i}`) },
+      { dietaryNotes: "x".repeat(501) },
+    ]) {
+      expect((await app.handle(post("/api/clients/clientX/profile", body, "clientX", "PATCH"))).status).toBe(
+        400,
+      );
+    }
+    expect(
+      (await app.handle(post("/api/clients/clientY/profile", { allergens: ["EGG"] }, "clientX", "PATCH")))
+        .status,
+    ).toBe(403);
+    expect(
+      (await app.handle(post("/api/clients/clientX/profile", { allergens: ["EGG"] }, "dietitianB", "PATCH")))
+        .status,
+    ).toBe(403);
+  });
+
+  it("diyetisyenin danışan detay ve liste yanıtlarında alanlar eksiksiz döner", async () => {
+    const { app } = setup();
+    await app.handle(post("/api/clients/clientX/profile", diet, "clientX", "PATCH"));
+    const expected = {
+      dietaryPreferences: ["VEGETARIAN", "GLUTEN_FREE"],
+      allergens: ["MILK_LACTOSE", "SESAME"],
+      dislikedFoods: ["Brokoli", "Ciğer"],
+      dietaryNotes: "Akşam öğününde hafif tercih ediyor",
+    };
+    const detail = await app.handle(request({ path: "/api/clients/clientX", headers: bearer("dietitianA") }));
+    expect(detail.body).toMatchObject(expected);
+    const list = await app.handle(request({ path: "/api/clients", headers: bearer("dietitianA") }));
+    const items = (list.body as { items: { clientId: string }[] }).items;
+    expect(items.find((c) => c.clientId === "clientX")).toMatchObject(expected);
+  });
+});

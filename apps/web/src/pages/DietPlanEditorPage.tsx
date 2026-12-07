@@ -2,9 +2,11 @@ import {
   CreateDietPlanInputSchema,
   MEAL_TYPES,
   MEAL_TYPE_LABELS_TR,
+  findDietaryConflicts,
   isoDateInTimeZone,
   type DailyTargets,
   type Food,
+  type FoodLike,
   type MealType,
 } from "@nutfeat/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +15,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AmountInput } from "../components/AmountInput";
 import { ClinicalTargetBand } from "../components/ClinicalProfile";
+import { DietaryAlertStrip, DietaryConflictBadge } from "../components/DietaryInfo";
 import { FoodSearch } from "../components/FoodSearch";
 import { NoteField } from "../components/NoteField";
 import { FoodStateBadge } from "../components/FoodStateBadge";
@@ -166,6 +169,8 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
   }, [mode, targets, active.data, planFoods.data, planFoodIds.length]);
 
   const totals = useMemo(() => planTotals(meals), [meals]);
+  // Danışanın alerjen / beslenme tarzı / tüketmediği besinleriyle eşleşme (bilgilendirici, engellemez).
+  const conflictsOf = (food: FoodLike) => findDietaryConflicts(food, client.data);
   const usedTypes = new Set(meals.map((m) => m.type));
   const freeTypes = MEAL_TYPES.filter((t) => !usedTypes.has(t));
 
@@ -268,6 +273,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="space-y-6">
+          {client.data && <DietaryAlertStrip client={client.data} />}
           <Card className="grid gap-4 p-6 md:grid-cols-3">
             <div className="md:col-span-3">
               <Field label="Plan başlığı">
@@ -369,6 +375,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                 <div className="mt-5 space-y-2">
                   {meal.items.map((item) => {
                     const it = mealTotals({ items: [item] });
+                    const conflicts = conflictsOf(item.food);
                     return (
                       <div
                         key={item.key}
@@ -383,6 +390,7 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                             {draftItemName(item)}
                           </span>
                           <FoodStateBadge food={item.food} />
+                          <DietaryConflictBadge conflicts={conflicts} />
                           <AmountInput
                             item={item}
                             onChange={(patch) =>
@@ -403,10 +411,16 @@ export function DietPlanEditorPage({ mode = "new" }: { mode?: "new" | "edit" }) 
                           </button>
                         </div>
                         <MacroLine macros={it} className="mt-1 text-xs text-text-secondary" />
+                        {conflicts.length > 0 && (
+                          <p className="mt-1 text-xs text-text-secondary">
+                            <span className="font-medium text-status-warning">Klinik bilgi:</span>{" "}
+                            {conflicts.map((c) => c.message).join(" · ")}
+                          </p>
+                        )}
                       </div>
                     );
                   })}
-                  <FoodSearch onSelect={(food) => addFood(meal.key, food)} />
+                  <FoodSearch onSelect={(food) => addFood(meal.key, food)} conflictsOf={conflictsOf} />
                 </div>
                 <div className="mt-4">
                   <NoteField

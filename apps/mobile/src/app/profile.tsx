@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
 import { BrandMark } from "../components/Brand";
+import { DietaryPreferencesForm } from "../components/DietaryPreferencesForm";
 import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
 import { useAuth } from "../lib/auth";
@@ -105,6 +106,16 @@ export default function ProfileScreen() {
       </Card>
 
       <PersonalInfoCard profile={profile} />
+
+      <Card className="gap-4">
+        <View className="gap-1">
+          <Text className="font-serif text-lg text-text-primary">Beslenme Tercihleri & Alerjenler</Text>
+          <Body className="text-xs">
+            Diyetisyeniniz diyet listenizi yazarken bu bilgileri görür ve dikkate alır.
+          </Body>
+        </View>
+        <DietaryPreferencesForm profile={profile} submitTitle="Tercihlerimi Kaydet" />
+      </Card>
 
       <Card className="gap-1">
         <Text className="mb-2 font-serif text-lg text-text-primary">Bildirimler</Text>

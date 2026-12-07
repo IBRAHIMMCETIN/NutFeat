@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ClientLabs } from "../components/ClientLabs";
 import { ClientMessages } from "../components/ClientMessages";
+import { DietaryProfileCard } from "../components/DietaryInfo";
 import { ClinicalSummaryCard, DemographicsCard } from "../components/ClinicalProfile";
 import { MealHistory } from "../components/MealHistory";
 import { NextAppointmentCard } from "../components/NextAppointmentCard";
@@ -154,8 +155,9 @@ export function ClientDetailPage() {
             )}
             {!noPlan && <ErrorNote error={plan.error} />}
           </Card>
-          {/* Sağ sütun: Klinik İhtiyaç Özeti → Aktif Diyet Planı → Ölçümler → Demografik Bilgiler. */}
+          {/* Sağ sütun: … → Ölçümler → Beslenme Tercihleri & Alerjenler → Demografik Bilgiler. */}
           <MeasurementsPanel clientId={clientId} />
+          {c && <DietaryProfileCard client={c} />}
           {c && <DemographicsCard client={c} />}
         </div>
       </div>

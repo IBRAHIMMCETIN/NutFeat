@@ -28,7 +28,7 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
 
-/** Oturum ve KVKK onayına göre yönlendirme: giriş → KVKK onayı → sekmeler. */
+/** Oturum, KVKK onayı ve ilk kuruluma göre yönlendirme: giriş → KVKK → beslenme tercihleri → sekmeler. */
 function AuthGate() {
   const { state, api } = useAuth();
   const segments = useSegments();
@@ -81,7 +81,9 @@ function AuthGate() {
     if (!me.data) return;
     if (me.data.kvkkConsentRequired) {
       if (first !== "kvkk") router.replace("/kvkk");
-    } else if (first === "login" || first === "kvkk") {
+    } else if (me.data.dietaryOnboardingRequired) {
+      if (first !== "dietary-setup") router.replace("/dietary-setup");
+    } else if (first === "login" || first === "kvkk" || first === "dietary-setup") {
       router.replace("/");
     }
   }, [state.status, signedIn, me.data, segments, router]);
@@ -114,6 +116,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="login" />
             <Stack.Screen name="kvkk" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="dietary-setup" options={{ gestureEnabled: false }} />
             <Stack.Screen name="meal-log" options={{ presentation: "modal" }} />
             <Stack.Screen name="notifications" />
             <Stack.Screen name="shopping-list" />

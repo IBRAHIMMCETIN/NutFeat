@@ -42,6 +42,8 @@ export const meRoutes: Route[] = [
         profile,
         avatarUrl: await avatarUrlOf(deps, profile?.avatarKey),
         kvkkConsentRequired: !profile?.kvkkAcceptedAt,
+        /** İlk kurulum: danışan beslenme tercihleri adımını henüz kaydetmedi/atlamadı. */
+        dietaryOnboardingRequired: !!profile && !profile.dietaryCompletedAt,
         dietitian: tenant
           ? {
               name: str(tenant.name) ?? "Diyetisyeniniz",

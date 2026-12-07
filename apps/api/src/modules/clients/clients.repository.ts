@@ -1,6 +1,7 @@
 import {
   ClientProfileSchema,
   DEFAULT_NOTIFICATION_PREFS,
+  DIETARY_PROFILE_FIELDS,
   DailySummaryMetricsSchema,
   SK_PREFIX,
   keys,
@@ -70,11 +71,27 @@ export function newClientProfile(
     ...(input.gender !== undefined ? { gender: input.gender } : {}),
     ...(input.heightCm !== undefined ? { heightCm: input.heightCm } : {}),
     targets: input.targets,
+    ...dietaryFieldsOf(input),
     notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
     status: "INVITED",
     createdAt: now,
     updatedAt: now,
   };
+}
+
+/** Kayıt sırasında girilen beslenme bilgileri: yalnızca dolu alanlar yazılır. */
+function dietaryFieldsOf(input: CreateClientInput): Partial<ClientProfile> {
+  const out: Partial<ClientProfile> = {};
+  if (input.dietaryPreferences?.length) out.dietaryPreferences = input.dietaryPreferences;
+  if (input.allergens?.length) out.allergens = input.allergens;
+  if (input.dislikedFoods?.length) out.dislikedFoods = input.dislikedFoods;
+  if (input.dietaryNotes) out.dietaryNotes = input.dietaryNotes;
+  return out;
+}
+
+/** Güncellemede beslenme bilgisi alanlarından biri var mı? */
+export function touchesDietary(input: UpdateClientProfileInput): boolean {
+  return DIETARY_PROFILE_FIELDS.some((f) => input[f] !== undefined);
 }
 
 export type DaySummarySnapshot = Pick<
@@ -173,12 +190,17 @@ export class ClientsRepository {
     clientId: string,
     input: UpdateClientProfileInput,
     now: string,
+    options: { markDietaryCompleted?: boolean } = {},
   ): Promise<ClientProfile> {
+    const fields: Record<string, unknown> = { ...input };
+    // Boş not, notu kaldırmak demektir.
+    if (fields.dietaryNotes === "") fields.dietaryNotes = null;
+    if (options.markDietaryCompleted) fields.dietaryCompletedAt = now;
     const names: Record<string, string> = { "#updatedAt": "updatedAt" };
     const values: Record<string, unknown> = { ":now": now };
     const sets = ["#updatedAt = :now"];
     const removes: string[] = [];
-    Object.entries(input).forEach(([key, value], i) => {
+    Object.entries(fields).forEach(([key, value], i) => {
       if (value === undefined) return;
       names[`#f${i}`] = key;
       if (value === null) {

@@ -180,6 +180,8 @@ export interface MeResponse {
   displayName?: string | null;
   profile: Record<string, unknown> | ClientProfile | null;
   kvkkConsentRequired?: boolean;
+  /** Yalnızca CLIENT: beslenme tercihleri & alerjenler ilk kurulum adımı bekleniyor. */
+  dietaryOnboardingRequired?: boolean;
   /** Oturumdaki kullanıcının profil fotoğrafı (kısa ömürlü URL). */
   avatarUrl?: string | null;
   /** Yalnızca CLIENT: bağlı diyetisyenin kartı. */
