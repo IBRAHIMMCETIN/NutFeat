@@ -7,13 +7,14 @@ import {
   MAX_DIETARY_NOTES_LENGTH,
   MAX_DISLIKED_FOODS,
   MAX_DISLIKED_FOOD_LENGTH,
+  dislikedFoodSuggestions,
   type Allergen,
   type ClientProfile,
   type DietaryPreference,
 } from "@nutfeat/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
 import { useClientId } from "../lib/queries";
@@ -59,6 +60,35 @@ function SectionLabel({ title, hint }: { title: string; hint?: string }) {
       {hint && <Body className="text-xs">{hint}</Body>}
     </View>
   );
+}
+
+function useDebounced<T>(value: T, ms = 250): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
+/**
+ * Katalogdan (baharatlar dahil) sevilmeyen besin önerileri: en az 2 harf, Türkçe karakter duyarsız
+ * sunucu araması ("tarcin" → "Tarçın"); listede olanlar ayıklanır.
+ */
+function useDislikedSuggestions(query: string, existing: string[]) {
+  const { api } = useAuth();
+  const q = useDebounced(query.trim());
+  const search = useQuery({
+    queryKey: ["foods", q, 20],
+    queryFn: () => api.searchFoods(q, 20),
+    enabled: q.length >= 2,
+    staleTime: 5 * 60_000,
+  });
+  const active = query.trim().length >= 2 && q.length >= 2;
+  return {
+    suggestions: active ? dislikedFoodSuggestions(search.data?.items ?? [], existing, 8) : [],
+    loading: active && search.isFetching,
+  };
 }
 
 const toggle = <T,>(list: T[], value: T): T[] =>
@@ -134,8 +164,8 @@ export function DietaryPreferencesForm({
     setDraft((d) => ({ ...d, ...p }));
   };
 
-  function addTag() {
-    const value = tagInput.trim().slice(0, MAX_DISLIKED_FOOD_LENGTH);
+  function addTag(raw: string = tagInput) {
+    const value = raw.trim().slice(0, MAX_DISLIKED_FOOD_LENGTH);
     if (!value) return;
     const exists = draft.dislikedFoods.some(
       (f) => f.toLocaleLowerCase("tr-TR") === value.toLocaleLowerCase("tr-TR"),
@@ -148,6 +178,7 @@ export function DietaryPreferencesForm({
   }
 
   const limitReached = draft.dislikedFoods.length >= MAX_DISLIKED_FOODS;
+  const { suggestions, loading } = useDislikedSuggestions(limitReached ? "" : tagInput, draft.dislikedFoods);
 
   return (
     <View className="gap-5">
@@ -186,13 +217,14 @@ export function DietaryPreferencesForm({
       <View className="gap-2.5">
         <SectionLabel
           title="Sevmediğim / Tüketmek İstemediğim Besinler"
-          hint="Besin adını yazıp ekleyin (ör. Ciğer, Tarçın, Brokoli)."
+          hint="Yazmaya başlayın, katalogdan seçin ya da kendi besininizi ekleyin (ör. Ciğer, Tarçın)."
         />
         <View className="flex-row items-center gap-2">
           <TextInput
             value={tagInput}
             onChangeText={setTagInput}
-            onSubmitEditing={addTag}
+            onSubmitEditing={() => addTag()}
+            autoCorrect={false}
             returnKeyType="done"
             blurOnSubmit={false}
             maxLength={MAX_DISLIKED_FOOD_LENGTH}
@@ -204,7 +236,7 @@ export function DietaryPreferencesForm({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Besini ekle"
-            onPress={addTag}
+            onPress={() => addTag()}
             disabled={!tagInput.trim() || limitReached}
             className={`h-12 flex-row items-center gap-1 rounded-2xl px-4 ${tagInput.trim() && !limitReached ? "bg-accent-gold-dark" : "bg-accent-gold-dark/50"}`}
           >
@@ -212,6 +244,35 @@ export function DietaryPreferencesForm({
             <Text className="font-sans-semibold text-sm text-white">Ekle</Text>
           </Pressable>
         </View>
+        {(suggestions.length > 0 || loading) && (
+          <View className="overflow-hidden rounded-2xl border border-hairline bg-offwhite">
+            <ScrollView
+              style={{ maxHeight: 220 }}
+              nestedScrollEnabled
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator
+            >
+              {suggestions.map((s, i) => (
+                <Pressable
+                  key={s}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${s} besinini ekle`}
+                  onPress={() => addTag(s)}
+                  className={`flex-row items-center gap-3 px-4 py-3 active:bg-champagne ${i > 0 ? "border-t border-hairline" : ""}`}
+                >
+                  <Feather name="search" size={14} color="#C5A87C" />
+                  <Text className="flex-1 font-sans text-sm text-text-primary">{s}</Text>
+                  <Feather name="plus-circle" size={16} color="#9C7A47" />
+                </Pressable>
+              ))}
+              {loading && suggestions.length === 0 && (
+                <View className="items-center py-3">
+                  <ActivityIndicator color="#C5A87C" />
+                </View>
+              )}
+            </ScrollView>
+          </View>
+        )}
         {draft.dislikedFoods.length > 0 && (
           <View className="flex-row flex-wrap gap-2">
             {draft.dislikedFoods.map((f) => (

@@ -26352,6 +26352,231 @@
     ]
   },
   {
+    "foodId": "kirmizi-toz-biber",
+    "name": "Kırmızı Toz Biber",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kırmızı Toz Biber",
+    "per100g": {
+      "kcal": 282,
+      "protein": 14.1,
+      "carbs": 54,
+      "fat": 12.9,
+      "fiber": 34.9
+    },
+    "defaultServingG": 2,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 2 g)",
+        "short": "",
+        "grams": 2
+      }
+    ]
+  },
+  {
+    "foodId": "isot",
+    "name": "İsot (Urfa Biberi)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "İsot (Urfa Biberi)",
+    "per100g": {
+      "kcal": 320,
+      "protein": 12,
+      "carbs": 50,
+      "fat": 14,
+      "fiber": 27
+    },
+    "defaultServingG": 2,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 2 g)",
+        "short": "",
+        "grams": 2
+      }
+    ]
+  },
+  {
+    "foodId": "kekik-kuru",
+    "name": "Kekik (Kuru)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Kekik (Kuru)",
+    "per100g": {
+      "kcal": 276,
+      "protein": 9.1,
+      "carbs": 63.9,
+      "fat": 7.4,
+      "fiber": 37
+    },
+    "defaultServingG": 1,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 1 g)",
+        "short": "",
+        "grams": 1
+      }
+    ]
+  },
+  {
+    "foodId": "nane-kuru",
+    "name": "Nane (Kuru)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Nane (Kuru)",
+    "per100g": {
+      "kcal": 285,
+      "protein": 19.9,
+      "carbs": 52,
+      "fat": 6,
+      "fiber": 29.8
+    },
+    "defaultServingG": 1,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 1 g)",
+        "short": "",
+        "grams": 1
+      }
+    ]
+  },
+  {
+    "foodId": "kori-toz",
+    "name": "Köri (Toz)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Köri (Toz)",
+    "per100g": {
+      "kcal": 325,
+      "protein": 14.3,
+      "carbs": 55.8,
+      "fat": 14,
+      "fiber": 53.2
+    },
+    "defaultServingG": 2,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 2 g)",
+        "short": "",
+        "grams": 2
+      }
+    ]
+  },
+  {
+    "foodId": "karanfil-toz",
+    "name": "Karanfil (Toz)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Karanfil (Toz)",
+    "per100g": {
+      "kcal": 274,
+      "protein": 6,
+      "carbs": 65.5,
+      "fat": 13,
+      "fiber": 33.9
+    },
+    "defaultServingG": 1,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 1 g)",
+        "short": "",
+        "grams": 1
+      }
+    ]
+  },
+  {
+    "foodId": "muskat-toz",
+    "name": "Muskat (Hindistan Cevizi Tozu)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Muskat (Hindistan Cevizi Tozu)",
+    "per100g": {
+      "kcal": 525,
+      "protein": 5.8,
+      "carbs": 49.3,
+      "fat": 36.3,
+      "fiber": 20.8
+    },
+    "defaultServingG": 1,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 1 g)",
+        "short": "",
+        "grams": 1
+      }
+    ]
+  },
+  {
+    "foodId": "vanilya-toz-vanilin",
+    "name": "Vanilya (Toz Vanilin)",
+    "category": "CONDIMENT",
+    "weightState": "RAW",
+    "requiresCooking": false,
+    "displayLabel": "Vanilya (Toz Vanilin)",
+    "per100g": {
+      "kcal": 395,
+      "protein": 0,
+      "carbs": 98.8,
+      "fat": 0.1,
+      "fiber": 0
+    },
+    "defaultServingG": 5,
+    "source": "TürKomp / USDA / Türkiye ürün ortalaması",
+    "unit": "Kaşık",
+    "portions": [
+      {
+        "key": "Kaşık",
+        "label": "1 Kaşık (≈ 5 g)",
+        "short": "",
+        "grams": 5
+      }
+    ]
+  },
+  {
+    "foodId": "taze-kisnis-cig",
+    "name": "Taze Kişniş",
+    "category": "VEGETABLE",
+    "weightState": "RAW",
+    "requiresCooking": true,
+    "displayLabel": "Taze Kişniş (Çiğ)",
+    "per100g": {
+      "kcal": 23,
+      "protein": 2.1,
+      "carbs": 3.7,
+      "fat": 0.5,
+      "fiber": 2.8
+    },
+    "defaultServingG": 5,
+    "source": "USDA SR Legacy"
+  },
+  {
     "foodId": "bira-light",
     "name": "Bira (Light)",
     "category": "ALCOHOL",

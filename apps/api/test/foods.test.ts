@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import {
+  dislikedFoodSuggestions,
+  searchFoodsByName,
   COOK_REQUIRED_CATEGORIES,
   FOOD_CATEGORIES,
   FoodSeedEntrySchema,
@@ -33,6 +35,8 @@ const ENERGY_CHECK_EXCEPTIONS = new Set([
   "elma-sirkesi",
   // Şeker alkolü: karbonhidrat sayılır ama enerji vermez.
   "eritritol",
+  // Karanfil: yüksek lif + uçucu yağ; USDA enerjisi Atwater tahmininin altında.
+  "karanfil-toz",
 ]);
 
 /** Ölçüsü ml olması gereken kategoriler. */
@@ -324,5 +328,54 @@ describe("İçeceklerde ml birimi", () => {
     });
     expect(resolveItemAmount(kola, { grams: 200 }).measure).toBe("ml");
     expect(resolveItemAmount(elma, { grams: 150 }).measure).toBeUndefined();
+  });
+});
+
+describe("Baharat & aromatik kapsamı", () => {
+  it("yaygın baharat ve aromatikler katalogda aranabilir", () => {
+    const names = entries.map((e) => normalizeFoodName(e.name));
+    for (const spice of [
+      "tarcin",
+      "karabiber",
+      "pul biber",
+      "kirmizi toz biber",
+      "kimyon",
+      "kekik",
+      "nane",
+      "zerdecal",
+      "zencefil",
+      "sumak",
+      "isot",
+      "kori",
+      "kisnis",
+      "karanfil",
+      "muskat",
+      "vanilya",
+      "hardal",
+      "sarimsak",
+      "sogan",
+      "maydanoz",
+      "dereotu",
+      "roka",
+      "feslegen",
+    ]) {
+      expect(
+        names.some((n) => n.includes(spice)),
+        spice,
+      ).toBe(true);
+    }
+  });
+});
+
+describe("Sevilmeyen besin otomatik tamamlama (katalog araması)", () => {
+  it("Türkçe karakter duyarsız arama baharatları bulur ve etiket önerir", () => {
+    const tarcin = searchFoodsByName(entries, "tarcin", 20);
+    expect(tarcin[0]?.name).toBe("Tarçın (Toz)");
+    expect(dislikedFoodSuggestions(tarcin, [])[0]).toBe("Tarçın");
+    expect(dislikedFoodSuggestions(searchFoodsByName(entries, "kisnis", 20), [])).toContain("Taze Kişniş");
+    expect(dislikedFoodSuggestions(searchFoodsByName(entries, "İSOT", 20), [])).toContain("İsot");
+    expect(dislikedFoodSuggestions(searchFoodsByName(entries, "tarçın", 20), ["Tarçın"])).not.toContain(
+      "Tarçın",
+    );
   });
 });

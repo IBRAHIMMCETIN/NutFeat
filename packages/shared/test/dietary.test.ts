@@ -8,6 +8,8 @@ import {
   DIETARY_PREFERENCE_LABELS_TR,
   UpdateClientProfileInputSchema,
   findDietaryConflicts,
+  dislikedFoodSuggestions,
+  dislikedTagOf,
   hasDietaryInfo,
   type FoodLike,
 } from "../src/index.js";
@@ -162,5 +164,33 @@ describe("findDietaryConflicts", () => {
     expect(hasDietaryInfo({ allergens: [], dislikedFoods: [] })).toBe(false);
     expect(hasDietaryInfo({ dietaryNotes: "  " })).toBe(false);
     expect(hasDietaryInfo({ dislikedFoods: ["Ciğer"] })).toBe(true);
+  });
+});
+
+describe("sevilmeyen besin önerileri", () => {
+  it("parantez içi ayrıntıyı atar", () => {
+    expect(dislikedTagOf("Tarçın (Toz)")).toBe("Tarçın");
+    expect(dislikedTagOf("İsot (Urfa Biberi)")).toBe("İsot");
+    expect(dislikedTagOf("Brokoli")).toBe("Brokoli");
+  });
+
+  it("tekrarları ve listede olanları Türkçe karakter duyarsız ayıklar", () => {
+    const foods = [
+      { name: "Tarçın (Toz)" },
+      { name: "Salep (Tarçınlı, Sütlü)" },
+      { name: "Tarcin" },
+      { name: "Ciğer" },
+    ];
+    expect(dislikedFoodSuggestions(foods, ["ciger"])).toEqual(["Tarçın", "Salep"]);
+    expect(dislikedFoodSuggestions(foods, [], 1)).toEqual(["Tarçın"]);
+  });
+
+  it("katalogdan seçilen baharat etiketleri katalog besinleriyle eşleşir", () => {
+    const p = { dislikedFoods: ["Tarçın", "Kişniş", "Muskat", "Köri"] };
+    expect(findDietaryConflicts(food("Tarçın (Toz)"), p)).toHaveLength(1);
+    expect(findDietaryConflicts(food("Taze Kişniş"), p)).toHaveLength(1);
+    expect(findDietaryConflicts(food("Muskat (Hindistan Cevizi Tozu)"), p)).toHaveLength(1);
+    expect(findDietaryConflicts(food("Köri Soslu Tavuk"), p)).toHaveLength(1);
+    expect(findDietaryConflicts(food("Karabiber"), p)).toHaveLength(0);
   });
 });

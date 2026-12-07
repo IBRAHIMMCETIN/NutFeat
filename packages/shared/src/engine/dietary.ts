@@ -363,3 +363,34 @@ export function hasDietaryInfo(
     !!profile.dietaryNotes?.trim()
   );
 }
+
+/** Katalog adından sevilmeyen besin etiketi: parantez içi ayrıntı atılır ("Tarçın (Toz)" → "Tarçın"). */
+export function dislikedTagOf(foodName: string): string {
+  const base = foodName
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return base || foodName.trim();
+}
+
+/**
+ * Sevilmeyen besin otomatik tamamlama önerileri: katalog sonuçlarından etiket üretir, Türkçe karakter
+ * duyarsız tekrarları ve listede zaten olanları ayıklar.
+ */
+export function dislikedFoodSuggestions(
+  foods: readonly { name: string }[],
+  existing: readonly string[],
+  limit = 8,
+): string[] {
+  const seen = new Set(existing.map((e) => normalizeFoodName(e)));
+  const out: string[] = [];
+  for (const f of foods) {
+    const tag = dislikedTagOf(f.name);
+    const key = normalizeFoodName(tag);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length >= limit) break;
+  }
+  return out;
+}

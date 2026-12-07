@@ -14,7 +14,7 @@ değerleri **çiğ (pişmemiş) 100 g** içindir ve adlarında `(Çiğ)` ibaresi
 Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenmiş referans değerlerdir; pilot
 öncesi diyetisyen tarafından doğrulanmalıdır. Sütunlar: 100 g başına kcal, Protein, Karbonhidrat, Yağ ve Lif (g). Adetli besinlerde porsiyon seçenekleri (Adet / Boyut) gram karşılıklarıyla verilmiştir; içeceklerde 1 ml ≈ 1 g kabul edilir ve değerler 100 ml içindir.
 
-**Toplam:** 1052 besin
+**Toplam:** 1061 besin
 
 ## Kırmızı Et & Şarküteri (9)
 
@@ -134,7 +134,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Tam Buğday Erişte (Çiğ) | Çiğ | 329 | 13 | 68 | 2,5 | 9 | 80 | 1 Porsiyon 80 g | TürKomp / USDA / Türkiye ürün ortalaması |
 | Sebzeli Erişte (Çiğ) | Çiğ | 346 | 12 | 72 | 2 | 4 | 80 | 1 Porsiyon 80 g | TürKomp / USDA / Türkiye ürün ortalaması |
 
-## Sebzeler (76)
+## Sebzeler (77)
 
 | Besin | Durum | kcal | Protein (g) | Karbonhidrat (g) | Yağ (g) | Lif (g) | Varsayılan Porsiyon (g) | Adet / Boyut | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -214,6 +214,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Kuru Bamya (Çiçek Bamya) (Çiğ) | Çiğ | 258 | 13 | 62 | 1,5 | 28 | 100 | — | TürKomp / USDA / Türkiye ürün ortalaması |
 | Kurutulmuş Domates (Yağsız) | Hazır | 282 | 14 | 55,8 | 3 | 12,3 | 5 | 1 Adet 5 g | TürKomp / USDA / Türkiye ürün ortalaması |
 | Kurutulmuş Domates (Zeytinyağlı) | Hazır | 229 | 5 | 23,3 | 14,1 | 5,8 | 8 | 1 Adet 8 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Taze Kişniş (Çiğ) | Çiğ | 23 | 2,1 | 3,7 | 0,5 | 2,8 | 5 | — | USDA SR Legacy |
 
 ## Meyveler (64)
 
@@ -657,7 +658,7 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Aperol Spritz | Hazır | 70 | 0 | 7 | 0 | 0 | 250 | 1 Kadeh 250 ml | TürKomp / USDA / Türkiye ürün ortalaması |
 | Sangria | Hazır | 85 | 0,1 | 9 | 0 | 0 | 250 | 1 Bardak 250 ml | TürKomp / USDA / Türkiye ürün ortalaması |
 
-## Sos & Çeşni (42)
+## Sos & Çeşni (50)
 
 | Besin | Durum | kcal | Protein (g) | Karbonhidrat (g) | Yağ (g) | Lif (g) | Varsayılan Porsiyon (g) | Adet / Boyut | Kaynak |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -703,6 +704,14 @@ Değerler USDA SR Legacy ve TürKomp / Türkiye ürün ortalamalarından derlenm
 | Karabiber | Hazır | 276 | 10 | 64 | 3,3 | 25 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
 | Sumak | Hazır | 287 | 4 | 60 | 9 | 25 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
 | Pul Biber | Hazır | 320 | 12 | 50 | 14 | 27 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Kırmızı Toz Biber | Hazır | 282 | 14,1 | 54 | 12,9 | 34,9 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| İsot (Urfa Biberi) | Hazır | 320 | 12 | 50 | 14 | 27 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Kekik (Kuru) | Hazır | 276 | 9,1 | 63,9 | 7,4 | 37 | 1 | 1 Kaşık 1 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Nane (Kuru) | Hazır | 285 | 19,9 | 52 | 6 | 29,8 | 1 | 1 Kaşık 1 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Köri (Toz) | Hazır | 325 | 14,3 | 55,8 | 14 | 53,2 | 2 | 1 Kaşık 2 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Karanfil (Toz) | Hazır | 274 | 6 | 65,5 | 13 | 33,9 | 1 | 1 Kaşık 1 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Muskat (Hindistan Cevizi Tozu) | Hazır | 525 | 5,8 | 49,3 | 36,3 | 20,8 | 1 | 1 Kaşık 1 g | TürKomp / USDA / Türkiye ürün ortalaması |
+| Vanilya (Toz Vanilin) | Hazır | 395 | 0 | 98,8 | 0,1 | 0 | 5 | 1 Kaşık 5 g | TürKomp / USDA / Türkiye ürün ortalaması |
 
 ## İçecekler (77)
 
