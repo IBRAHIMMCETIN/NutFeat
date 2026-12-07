@@ -11,7 +11,17 @@ import { useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { MealRowSkeleton } from "../../components/Skeleton";
 import { TrendChart } from "../../components/TrendChart";
-import { Body, Card, ErrorText, Eyebrow, Field, Heading, PrimaryButton, Screen } from "../../components/ui";
+import {
+  Body,
+  Card,
+  ErrorText,
+  Eyebrow,
+  Field,
+  Heading,
+  PrimaryButton,
+  Screen,
+  softList,
+} from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { successHaptic, tapHaptic } from "../../lib/haptics";
 import { useClientId, useMeasurements } from "../../lib/queries";
@@ -194,8 +204,8 @@ export default function MeasurementsScreen() {
               <TrendChart points={points} unit={meta.unit} />
             </Card>
 
-            <Card className="gap-1">
-              <Text className="mb-2 font-serif text-lg text-text-primary">Geçmiş</Text>
+            <Card className="gap-3">
+              <Text className="font-serif text-lg text-text-primary">Geçmiş</Text>
               {[...items].reverse().map((m) => (
                 <Pressable
                   key={m.measurementId}
@@ -206,7 +216,7 @@ export default function MeasurementsScreen() {
                       { text: "Sil", style: "destructive", onPress: () => remove.mutate(m) },
                     ]);
                   }}
-                  className="gap-1 border-t border-hairline py-3"
+                  style={softList.record}
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className="font-sans-medium text-sm text-text-primary">
@@ -218,7 +228,7 @@ export default function MeasurementsScreen() {
                       {m.source === "TANITA" ? "Tanita · Diyetisyen" : "Ev ölçümü"}
                     </Text>
                   </View>
-                  <View className="flex-row flex-wrap gap-x-4 gap-y-1">
+                  <View className="flex-row flex-wrap gap-x-4 gap-y-1.5">
                     {METRICS.filter((k) => typeof m[k.key] === "number").map((k) => (
                       <View key={k.key} className="flex-row items-baseline gap-1">
                         <Text className="font-sans text-xs text-text-secondary">{k.label}</Text>
@@ -229,10 +239,12 @@ export default function MeasurementsScreen() {
                       </View>
                     ))}
                   </View>
-                  {m.dietitianNote ? <Body className="text-xs italic">“{m.dietitianNote}”</Body> : null}
+                  {m.dietitianNote ? (
+                    <Body className="text-xs italic leading-[18px]">“{m.dietitianNote}”</Body>
+                  ) : null}
                 </Pressable>
               ))}
-              <Body className="pt-2 text-[11px]">
+              <Body className="pt-1 text-[11px]">
                 Kendi girdiğiniz ölçümü silmek için üzerine basılı tutun.
               </Body>
             </Card>

@@ -14,7 +14,7 @@ import { Avatar } from "../components/Avatar";
 import { BrandMark } from "../components/Brand";
 import { DietaryPreferencesForm } from "../components/DietaryPreferencesForm";
 import { PersonalInfoCard } from "../components/PersonalInfoCard";
-import { Body, Card, ErrorText, Eyebrow, Heading, Screen } from "../components/ui";
+import { Body, Card, ErrorText, Eyebrow, Heading, Screen, softList } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
 import { useClientId, useMe, useToday } from "../lib/queries";
@@ -122,22 +122,24 @@ export default function ProfileScreen() {
         <DietaryPreferencesForm profile={profile} submitTitle="Tercihlerimi Kaydet" />
       </Card>
 
-      <Card className="gap-1">
-        <Text className="mb-2 font-serif text-lg text-text-primary">Bildirimler</Text>
-        {PREF_ROWS.map((row) => (
-          <View key={row.key} className="flex-row items-center gap-3 border-t border-hairline py-3">
-            <View className="flex-1">
-              <Text className="font-sans-medium text-sm text-text-primary">{row.label}</Text>
-              <Body className="text-xs">{row.hint}</Body>
+      <Card className="gap-3">
+        <Text className="font-serif text-lg text-text-primary">Bildirimler</Text>
+        <View style={softList.stack}>
+          {PREF_ROWS.map((row) => (
+            <View key={row.key} style={softList.item}>
+              <View style={softList.text}>
+                <Text className="font-sans-medium text-sm leading-5 text-text-primary">{row.label}</Text>
+                <Body className="text-xs leading-[18px]">{row.hint}</Body>
+              </View>
+              <Switch
+                value={profile?.notificationPrefs[row.key] !== false}
+                onValueChange={(v) => prefs.mutate({ [row.key]: v })}
+                trackColor={{ true: "#C5A87C", false: "#EAE0D2" }}
+                thumbColor="#FFFFFF"
+              />
             </View>
-            <Switch
-              value={profile?.notificationPrefs[row.key] !== false}
-              onValueChange={(v) => prefs.mutate({ [row.key]: v })}
-              trackColor={{ true: "#C5A87C", false: "#EAE0D2" }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
-        ))}
+          ))}
+        </View>
         <ErrorText error={prefs.error} />
       </Card>
 
@@ -163,15 +165,15 @@ function HealthLinkCard() {
     : undefined;
   const on = enabled.data === true;
   return (
-    <Card className="gap-1">
-      <Text className="mb-2 font-serif text-lg text-text-primary">Sağlık Uygulaması Bağlantısı</Text>
-      <View className="flex-row items-center gap-3 border-t border-hairline py-3">
+    <Card className="gap-3">
+      <Text className="font-serif text-lg text-text-primary">Sağlık Uygulaması Bağlantısı</Text>
+      <View style={softList.item}>
         <Feather name="activity" size={18} color="#9C7A47" />
-        <View className="flex-1">
-          <Text className="font-sans-medium text-sm text-text-primary">
+        <View style={softList.text}>
+          <Text className="font-sans-medium text-sm leading-5 text-text-primary">
             Apple Health / Google Health Connect ile Adım & Uyku Senkronu
           </Text>
-          <Body className="text-xs">
+          <Body className="text-xs leading-[18px]">
             {Platform.OS === "android" ? "Google Health Connect" : "Apple Health"} bağlantısıyla günlük
             adımınız ve dün geceki uyku süreniz ana ekran açıldığında ve yenilediğinizde otomatik alınır. Elle
             girdiğiniz daha yüksek adım ve kendi uyku değeriniz korunur.
@@ -237,90 +239,95 @@ function PrivacyCard() {
   });
 
   return (
-    <Card className="gap-1">
-      <Text className="font-serif text-lg text-text-primary">Gizlilik & KVKK</Text>
-      <Body className="mb-2 text-xs">Verdiğiniz onaylar tarih ve metin sürümüyle kayıt altındadır.</Body>
-      {PRIVACY_ROWS.map((type) => {
-        const entry = consents[type];
-        const on = entry?.status === "GRANTED";
-        return (
-          <View key={type} className="flex-row items-center gap-3 border-t border-hairline py-3">
-            <Feather name={on ? "check-circle" : "circle"} size={16} color={on ? "#7A9178" : "#6B6056"} />
-            <View className="flex-1">
-              <Text className="font-sans-medium text-sm text-text-primary">{CONSENT_LABELS_TR[type]}</Text>
-              <Body className="text-xs">
-                {entry
-                  ? `${on ? "Onaylandı" : "Geri çekildi"} · ${shortDateTime(entry.at)} · ${entry.policyVersion}`
-                  : "Onay verilmedi"}
-              </Body>
+    <Card className="gap-3">
+      <View className="gap-1">
+        <Text className="font-serif text-lg text-text-primary">Gizlilik & KVKK</Text>
+        <Body className="text-xs leading-[18px]">
+          Verdiğiniz onaylar tarih ve metin sürümüyle kayıt altındadır.
+        </Body>
+      </View>
+      <View style={softList.stack}>
+        {PRIVACY_ROWS.map((type) => {
+          const entry = consents[type];
+          const on = entry?.status === "GRANTED";
+          return (
+            <View key={type} style={softList.item}>
+              <Feather name={on ? "check-circle" : "circle"} size={16} color={on ? "#7A9178" : "#6B6056"} />
+              <View style={softList.text}>
+                <Text className="font-sans-medium text-sm leading-5 text-text-primary">
+                  {CONSENT_LABELS_TR[type]}
+                </Text>
+                <Body className="text-xs leading-[18px]">
+                  {entry
+                    ? `${on ? "Onaylandı" : "Geri çekildi"} · ${shortDateTime(entry.at)} · ${entry.policyVersion}`
+                    : "Onay verilmedi"}
+                </Body>
+              </View>
             </View>
-          </View>
-        );
-      })}
-      {(
-        [
-          ["disclosure", "file-text", "Aydınlatma Metni (tam metin)"],
-          ["health", "shield", "Sağlık Verisi Açık Rıza Metni (tam metin)"],
-        ] as const
-      ).map(([doc, icon, title]) => (
-        <Pressable
-          key={doc}
-          onPress={() => router.push(`/legal?doc=${doc}`)}
-          className="flex-row items-center gap-3 border-t border-hairline py-3"
-        >
-          <Feather name={icon} size={16} color="#9C7A47" />
-          <Text className="flex-1 font-sans-medium text-sm text-text-primary">{title}</Text>
+          );
+        })}
+        {(
+          [
+            ["disclosure", "file-text", "Aydınlatma Metni (tam metin)"],
+            ["health", "shield", "Sağlık Verisi Açık Rıza Metni (tam metin)"],
+          ] as const
+        ).map(([doc, icon, title]) => (
+          <Pressable key={doc} onPress={() => router.push(`/legal?doc=${doc}`)} style={softList.item}>
+            <Feather name={icon} size={16} color="#9C7A47" />
+            <Text style={softList.text} className="font-sans-medium text-sm leading-5 text-text-primary">
+              {title}
+            </Text>
+            <Feather name="chevron-right" size={16} color="#6B6056" />
+          </Pressable>
+        ))}
+        <Pressable onPress={() => router.push("/progress-photos")} style={softList.item}>
+          <Feather name="image" size={16} color="#9C7A47" />
+          <Text style={softList.text} className="font-sans-medium text-sm leading-5 text-text-primary">
+            Vücut Gelişim Fotoğraflarım
+          </Text>
           <Feather name="chevron-right" size={16} color="#6B6056" />
         </Pressable>
-      ))}
-      <Pressable
-        onPress={() => router.push("/progress-photos")}
-        className="flex-row items-center gap-3 border-t border-hairline py-3"
-      >
-        <Feather name="image" size={16} color="#9C7A47" />
-        <Text className="flex-1 font-sans-medium text-sm text-text-primary">Vücut Gelişim Fotoğraflarım</Text>
-        <Feather name="chevron-right" size={16} color="#6B6056" />
-      </Pressable>
-      <Pressable
-        disabled={purge.isPending}
-        onPress={() =>
-          Alert.alert(
-            "Tüm gelişim fotoğrafları silinsin mi?",
-            "Tüm fotoğraflarınız sunucudan ve veritabanından kalıcı olarak silinir. Bu işlem geri alınamaz.",
-            [
-              { text: "Vazgeç", style: "cancel" },
-              { text: "Tümünü Kalıcı Sil", style: "destructive", onPress: () => purge.mutate() },
-            ],
-          )
-        }
-        className="flex-row items-center gap-3 border-t border-hairline py-3"
-      >
-        <Feather name="trash-2" size={16} color="#B86B63" />
-        <Text className="flex-1 font-sans-medium text-sm text-status-danger">
-          {purge.isPending ? "Siliniyor…" : "Tüm Fotoğraflarımı Sil"}
-        </Text>
-      </Pressable>
-      {photosGranted && (
         <Pressable
-          disabled={withdraw.isPending}
+          disabled={purge.isPending}
           onPress={() =>
             Alert.alert(
-              "Açık rızanızı geri çekmek istiyor musunuz?",
-              "Gelişim fotoğrafı rızanız geri çekilir ve tüm fotoğraflarınız kalıcı olarak silinir. Diyetisyeniniz de artık fotoğraf göremez. Bu işlem geri alınamaz.",
+              "Tüm gelişim fotoğrafları silinsin mi?",
+              "Tüm fotoğraflarınız sunucudan ve veritabanından kalıcı olarak silinir. Bu işlem geri alınamaz.",
               [
                 { text: "Vazgeç", style: "cancel" },
-                { text: "Geri Çek ve Sil", style: "destructive", onPress: () => withdraw.mutate() },
+                { text: "Tümünü Kalıcı Sil", style: "destructive", onPress: () => purge.mutate() },
               ],
             )
           }
-          className="flex-row items-center gap-3 border-t border-hairline py-3"
+          style={[softList.item, softList.danger]}
         >
-          <Feather name="slash" size={16} color="#B86B63" />
-          <Text className="flex-1 font-sans-medium text-sm text-status-danger">
-            {withdraw.isPending ? "İşleniyor…" : "Açık Rızayı Geri Çek ve Tüm Fotoğraflarımı Sil"}
+          <Feather name="trash-2" size={16} color="#B86B63" />
+          <Text style={softList.text} className="font-sans-medium text-sm leading-5 text-status-danger">
+            {purge.isPending ? "Siliniyor…" : "Tüm Fotoğraflarımı Sil"}
           </Text>
         </Pressable>
-      )}
+        {photosGranted && (
+          <Pressable
+            disabled={withdraw.isPending}
+            onPress={() =>
+              Alert.alert(
+                "Açık rızanızı geri çekmek istiyor musunuz?",
+                "Gelişim fotoğrafı rızanız geri çekilir ve tüm fotoğraflarınız kalıcı olarak silinir. Diyetisyeniniz de artık fotoğraf göremez. Bu işlem geri alınamaz.",
+                [
+                  { text: "Vazgeç", style: "cancel" },
+                  { text: "Geri Çek ve Sil", style: "destructive", onPress: () => withdraw.mutate() },
+                ],
+              )
+            }
+            style={[softList.item, softList.danger]}
+          >
+            <Feather name="slash" size={16} color="#B86B63" />
+            <Text style={softList.text} className="font-sans-medium text-sm leading-5 text-status-danger">
+              {withdraw.isPending ? "İşleniyor…" : "Açık Rızayı Geri Çek ve Tüm Fotoğraflarımı Sil"}
+            </Text>
+          </Pressable>
+        )}
+      </View>
       <ErrorText error={withdraw.error ?? purge.error} />
     </Card>
   );

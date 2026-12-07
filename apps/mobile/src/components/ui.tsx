@@ -5,6 +5,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -50,6 +51,44 @@ export function Screen({
     </SafeAreaView>
   );
 }
+
+/**
+ * Soft & Luxury liste öğesi stilleri: kart içindeki satırlar ayrı, yumuşak köşeli,
+ * ince kum tonlu çerçeveli kutular olarak çizilir; metinler ikon ve sağ kontrolden 12 px uzak durur.
+ */
+export const softList = StyleSheet.create({
+  /** Öğe kutularını taşıyan sütun (kutular arası 10 px). */
+  stack: { gap: 10 },
+  /** Bildirim / sağlık / gizlilik satırı: ikon · metin · switch/ok. */
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(140, 109, 70, 0.16)",
+    backgroundColor: "#FDFBF7",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  /** Kalıcı silme gibi geri alınamaz aksiyonlar için pastel gül kurusu varyant. */
+  danger: {
+    borderColor: "rgba(185, 74, 72, 0.22)",
+    backgroundColor: "rgba(185, 74, 72, 0.05)",
+  },
+  /** Başlık + açıklama sütunu: kalan genişliği alır, satırlar arası 4 px. */
+  text: { flex: 1, gap: 4 },
+  /** Ölçüm geçmişi kaydı: daha ferah iç boşluk, bölümler arası 12 px. */
+  record: {
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(140, 109, 70, 0.16)",
+    backgroundColor: "#FDFBF7",
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+  },
+});
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
