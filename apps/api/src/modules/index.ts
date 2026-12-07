@@ -14,6 +14,7 @@ import { messagesRoutes } from "./messages/messages.routes.js";
 import { measurementsRoutes } from "./measurements/measurements.routes.js";
 import { profileRoutes } from "./profile/profile.routes.js";
 import { consentsRoutes } from "./consents/consents.routes.js";
+import { clinicalNotesRoutes } from "./clinical-notes/clinical-notes.routes.js";
 import { progressPhotosRoutes } from "./progress-photos/progress-photos.routes.js";
 
 /**
@@ -36,5 +37,6 @@ export const allRoutes: Route[] = [
   ...progressPhotosRoutes,
   ...appointmentsRoutes,
   ...messagesRoutes,
+  ...clinicalNotesRoutes,
   ...adminRoutes,
 ];

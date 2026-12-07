@@ -61,6 +61,7 @@ import type { RegisterPushTokenInput } from "../schemas/media.js";
 import type { MeasurementDeltas } from "../engine/tanita.js";
 import type { ReviewStatus } from "../domain/enums.js";
 import type { Appointment, CreateAppointmentInput, UpdateAppointmentInput } from "../schemas/appointment.js";
+import type { ClinicalNote, CreateClinicalNoteInput } from "../schemas/clinical-note.js";
 import type { Message, MessagesPage, MessageThreadSummary, SendMessageInput } from "../schemas/message.js";
 
 /** `GET /api/appointments` — takvim satırı (WhatsApp hatırlatması için danışan adı/telefonu dahil). */
@@ -243,9 +244,21 @@ export interface DashboardOverview {
   }[];
 }
 
+/** `GET /api/clients?include=insights` ile gelen danışan kartı özeti. */
+export interface ClientInsights {
+  /** En son ölçümdeki (Tanita veya ev) kilo; ölçüm yoksa `null`. */
+  latestWeightKg: number | null;
+  /** Son 7 gündeki en son günlük kayıt güncellemesi (öğün/su/uyku/adım); yoksa `null`. */
+  lastActivityAt: string | null;
+}
+
 export interface ClientListResponse {
   date: string;
-  items: (ClientProfile & { day: DaySnapshot | null; avatarUrl?: string | null })[];
+  items: (ClientProfile & {
+    day: DaySnapshot | null;
+    avatarUrl?: string | null;
+    insights?: ClientInsights;
+  })[];
   nextCursor: string | null;
 }
 
@@ -365,7 +378,7 @@ export class ApiClient {
   dashboard = (date?: string) =>
     this.request<DashboardOverview>("GET", "api/dashboard/overview", { query: { date } });
 
-  listClients = (params: { date?: string; cursor?: string } = {}) =>
+  listClients = (params: { date?: string; cursor?: string; include?: "insights" } = {}) =>
     this.request<ClientListResponse>("GET", "api/clients", { query: params });
   getClient = (clientId: string) =>
     this.request<ClientDetail>("GET", `api/clients/${encodeURIComponent(clientId)}`);
@@ -561,6 +574,23 @@ export class ApiClient {
     );
   messageThreads = () =>
     this.request<{ items: MessageThreadSummary[]; totalUnread: number }>("GET", "api/messages/threads");
+
+  // --- Klinik notlar (yalnızca diyetisyen) ---
+  clinicalNotes = (clientId: string, params: { limit?: number; cursor?: string } = {}) =>
+    this.request<PageResponse<ClinicalNote>>(
+      "GET",
+      `api/clients/${encodeURIComponent(clientId)}/clinical-notes`,
+      {
+        query: {
+          ...(params.limit ? { limit: String(params.limit) } : {}),
+          ...(params.cursor ? { cursor: params.cursor } : {}),
+        },
+      },
+    );
+  createClinicalNote = (clientId: string, input: CreateClinicalNoteInput) =>
+    this.request<ClinicalNote>("POST", `api/clients/${encodeURIComponent(clientId)}/clinical-notes`, {
+      body: input,
+    });
 
   // --- Super Admin ---
   adminOverview = () => this.request<AdminOverview>("GET", "api/admin/overview");

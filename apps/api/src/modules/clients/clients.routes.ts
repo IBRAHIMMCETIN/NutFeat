@@ -21,6 +21,12 @@ import { DayRepository } from "../days/day.repository.js";
 import { DietPlansRepository } from "../diet-plans/diet-plans.repository.js";
 import { ClientsRepository, newClientProfile, touchesDietary } from "./clients.repository.js";
 
+/** `date` dahil geriye doğru `n` günün ISO tarihleri (UTC takvim aritmetiği). */
+function lastDates(date: string, n: number): string[] {
+  const base = Date.parse(`${date}T00:00:00.000Z`);
+  return Array.from({ length: n }, (_, i) => new Date(base - i * 86_400_000).toISOString().slice(0, 10));
+}
+
 /**
  * Super Admin'in tanımladığı danışan kotası (`clientQuota`) doluysa yeni danışan eklenemez.
  * Kota tanımlı değilse sınırsızdır. Pasif (DISABLED) kiracı danışan ekleyemez.
@@ -85,6 +91,13 @@ export const clientsRoutes: Route[] = [
       repo.listByTenant(tenantId, query.limit, query.cursor),
       repo.daySummaries(tenantId, date),
     ]);
+    const insights =
+      query.include === "insights"
+        ? await repo.insights(
+            page.items.map((c) => c.clientId),
+            lastDates(date, 7),
+          )
+        : null;
     return json(200, {
       date,
       items: await Promise.all(
@@ -92,6 +105,9 @@ export const clientsRoutes: Route[] = [
           ...client,
           avatarUrl: await avatarUrlOf(deps, client.avatarKey),
           day: summaries.get(client.clientId) ?? null,
+          ...(insights
+            ? { insights: insights.get(client.clientId) ?? { latestWeightKg: null, lastActivityAt: null } }
+            : {}),
         })),
       ),
       nextCursor: page.nextCursor,

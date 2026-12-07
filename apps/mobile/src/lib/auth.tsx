@@ -10,20 +10,20 @@ import {
   type ReactNode,
 } from "react";
 import { config } from "./config";
+import { sessionUserFromClaims, type SessionUser } from "./role";
 import { loadSession, saveSession } from "./session-store";
 
 const REFRESH_MARGIN_MS = 60_000;
 
-export interface ClientUser {
-  email: string;
-  name: string;
-  clientId: string;
-  tenantId: string;
-}
+/** Oturumdaki kullanıcı: danışan (`clientId` dolu) veya diyetisyen (Klinik Modu, `clientId` boş). */
+export type { SessionUser };
+/** @deprecated Geriye dönük ad; `SessionUser` kullanın. */
+export type ClientUser = SessionUser;
 
-type AuthState = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; user: ClientUser };
+type AuthState = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; user: SessionUser };
 
-export type SignInOutcome = "ok" | "newPasswordRequired" | "notClient";
+/** `unsupportedRole`: mobil uygulamada desteklenmeyen rol (ör. platform yöneticisi). */
+export type SignInOutcome = "ok" | "newPasswordRequired" | "unsupportedRole";
 
 interface AuthContextValue {
   state: AuthState;
@@ -35,21 +35,8 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function clientUser(tokens: AuthTokens): ClientUser | null {
-  const c = decodeJwtPayload(tokens.idToken);
-  if (
-    c["custom:role"] !== "CLIENT" ||
-    typeof c["custom:clientId"] !== "string" ||
-    typeof c["custom:tenantId"] !== "string"
-  ) {
-    return null;
-  }
-  return {
-    email: String(c.email ?? ""),
-    name: String(c.name ?? ""),
-    clientId: c["custom:clientId"],
-    tenantId: c["custom:tenantId"],
-  };
+function sessionUser(tokens: AuthTokens): SessionUser | null {
+  return sessionUserFromClaims(decodeJwtPayload(tokens.idToken) as Record<string, unknown>);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -63,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void loadSession().then((tokens) => {
-      const user = tokens ? clientUser(tokens) : null;
+      const user = tokens ? sessionUser(tokens) : null;
       tokensRef.current = user ? tokens : null;
       setState(user ? { status: "signedIn", user } : { status: "signedOut" });
     });
@@ -96,8 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const accept = useCallback(async (tokens: AuthTokens): Promise<SignInOutcome> => {
-    const user = clientUser(tokens);
-    if (!user) return "notClient";
+    const user = sessionUser(tokens);
+    if (!user) return "unsupportedRole";
     tokensRef.current = tokens;
     await saveSession(tokens);
     setState({ status: "signedIn", user });

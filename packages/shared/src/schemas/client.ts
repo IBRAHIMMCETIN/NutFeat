@@ -128,6 +128,8 @@ export const ListClientsQuerySchema = z.object({
   date: IsoDateSchema.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().max(1024).optional(),
+  /** `insights`: her danışan için güncel kilo + son aktivite anı (mobil klinik modu listesi). */
+  include: z.enum(["insights"]).optional(),
 });
 export type ListClientsQuery = z.infer<typeof ListClientsQuerySchema>;
 

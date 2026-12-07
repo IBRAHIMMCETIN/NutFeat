@@ -221,6 +221,44 @@ export class ClientsRepository {
     return fromClientItem(attrs ?? {});
   }
 
+  /**
+   * Mobil klinik modu kart özeti: danışan başına son ölçüm (PK sorgusu, Limit 1, ters sıra) ve
+   * son 7 günün SUMMARY kayıtlarından (BatchGet) en yeni `updatedAt`. Scan kullanılmaz.
+   */
+  async insights(
+    clientIds: readonly string[],
+    dates: readonly string[],
+  ): Promise<Map<string, { latestWeightKg: number | null; lastActivityAt: string | null }>> {
+    const out = new Map<string, { latestWeightKg: number | null; lastActivityAt: string | null }>();
+    const summaryKeys = clientIds.flatMap((clientId) =>
+      dates.map((date) => ({ PK: keys.clientDay(clientId, date), SK: keys.summarySk() })),
+    );
+    const [weights, summaries] = await Promise.all([
+      Promise.all(
+        clientIds.map(async (clientId) => {
+          const page = await this.db.query({
+            partition: keys.clientRoot(clientId),
+            sortKey: { beginsWith: SK_PREFIX.tanita },
+            limit: 1,
+            scanForward: false,
+          });
+          const w = page.items[0]?.weightKg;
+          return [clientId, typeof w === "number" ? w : null] as const;
+        }),
+      ),
+      summaryKeys.length ? this.db.batchGet(summaryKeys) : Promise.resolve([]),
+    ]);
+    for (const [clientId, latestWeightKg] of weights)
+      out.set(clientId, { latestWeightKg, lastActivityAt: null });
+    for (const s of summaries) {
+      const clientId = typeof s.clientId === "string" ? s.clientId : undefined;
+      const at = typeof s.updatedAt === "string" ? s.updatedAt : undefined;
+      const entry = clientId ? out.get(clientId) : undefined;
+      if (entry && at && (!entry.lastActivityAt || at > entry.lastActivityAt)) entry.lastActivityAt = at;
+    }
+    return out;
+  }
+
   /** Erişim deseni 3: `GSI1PK = TENANT#<tId>#DATE#<date>` → danışan bazlı günlük özetler. */
   async daySummaries(tenantId: string, date: string): Promise<Map<string, DaySummarySnapshot>> {
     const result = new Map<string, DaySummarySnapshot>();

@@ -17,3 +17,4 @@ export * from "./admin.js";
 export * from "./appointment.js";
 export * from "./message.js";
 export * from "./consent.js";
+export * from "./clinical-note.js";

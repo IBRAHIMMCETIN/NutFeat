@@ -144,6 +144,42 @@ describe("GET /api/clients", () => {
     expect(body.items.find((i) => i.clientId === "clientY")?.day).toBeNull();
   });
 
+  it("include=insights: güncel kilo ve son 7 günün en yeni aktivitesi eklenir", async () => {
+    const { app, mem } = setup();
+    mem.seed(
+      { PK: "CLIENT#clientX", SK: "TANITA#2026-11-20T08:00:00.000Z#m1", weightKg: 82.4 },
+      { PK: "CLIENT#clientX", SK: "TANITA#2026-12-03T08:00:00.000Z#m2", weightKg: 80.1 },
+      {
+        PK: "CLIENT#clientX#2026-12-03",
+        SK: "SUMMARY",
+        clientId: "clientX",
+        updatedAt: "2026-12-03T19:00:00.000Z",
+      },
+      {
+        PK: "CLIENT#clientX#2026-12-04",
+        SK: "SUMMARY",
+        clientId: "clientX",
+        updatedAt: "2026-12-04T21:15:00.000Z",
+      },
+    );
+    const plain = await app.handle(request({ path: "/api/clients", headers: bearer("dietitianA") }));
+    expect((plain.body as { items: { insights?: unknown }[] }).items[0]?.insights).toBeUndefined();
+
+    const res = await app.handle(
+      request({ path: "/api/clients", query: { include: "insights" }, headers: bearer("dietitianA") }),
+    );
+    expect(res.status).toBe(200);
+    const items = (res.body as { items: { clientId: string; insights: unknown }[] }).items;
+    expect(items.find((i) => i.clientId === "clientX")?.insights).toEqual({
+      latestWeightKg: 80.1,
+      lastActivityAt: "2026-12-04T21:15:00.000Z",
+    });
+    expect(items.find((i) => i.clientId === "clientY")?.insights).toEqual({
+      latestWeightKg: null,
+      lastActivityAt: null,
+    });
+  });
+
   it("B diyetisyeni A'nın danışanlarını görmez", async () => {
     const { app } = setup();
     const res = await app.handle(request({ path: "/api/clients", headers: bearer("dietitianB") }));

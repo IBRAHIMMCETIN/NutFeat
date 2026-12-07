@@ -47,6 +47,8 @@ export const keys = {
   messageSk: (createdAt: string, messageId: string) => `MSG#${createdAt}#${messageId}`,
   /** Konuşma özeti (PK = CLIENT#<cId>): son mesaj + okunmamış sayaçları + okunma işaretçileri. */
   messageThreadSk: () => "MSG_THREAD",
+  /** Diyetisyenin klinik notu (PK = CLIENT#<cId>); zaman sıralı, ters sorguyla en yeniden okunur. */
+  clinicalNoteSk: (createdAt: string, noteId: string) => `CNOTE#${createdAt}#${noteId}`,
 
   gsi1: {
     allTenants: () => "ALL_TENANTS",
@@ -86,4 +88,5 @@ export const SK_PREFIX = {
   pushToken: "PUSH#",
   appointment: "APPT#",
   message: "MSG#",
+  clinicalNote: "CNOTE#",
 } as const;

@@ -28,9 +28,11 @@ export default function LoginScreen() {
         step === "credentials" ? await signIn(email, password) : await completeNewPassword(newPassword);
       if (outcome === "newPasswordRequired") setStep("newPassword");
       if (outcome === "ok") successHaptic();
-      if (outcome === "notClient") {
+      if (outcome === "unsupportedRole") {
         errorHaptic();
-        setError(new Error("Bu uygulama danışanlar içindir. Diyetisyenler web panelini kullanır."));
+        setError(
+          new Error("Bu hesap mobil uygulamada desteklenmiyor. Lütfen web yönetim panelini kullanın."),
+        );
       }
     } catch (err) {
       errorHaptic();
@@ -56,7 +58,7 @@ export default function LoginScreen() {
               </Text>
               <Body>
                 {step === "credentials"
-                  ? "Diyetisyeninizin davet e-postasındaki bilgilerle giriş yapın."
+                  ? "Danışan veya diyetisyen hesabınızla giriş yapın."
                   : "İlk girişiniz için geçici şifrenizi kalıcı bir şifreyle değiştirin."}
               </Body>
             </View>

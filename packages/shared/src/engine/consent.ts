@@ -55,3 +55,39 @@ export function progressPhotoEligibility(
   if (age < PROGRESS_PHOTO_MIN_AGE) return { allowed: false, reason: "UNDER_AGE", age };
   return { allowed: true, age };
 }
+
+/** Diyetisyen "KVKK & Danışan Mahremiyeti Taahhütnamesi" maddeleri (web paneli + mobil Klinik Modu). */
+export const DIETITIAN_PHOTO_PLEDGE_POINTS = [
+  "Danışan fotoğraflarını yalnızca klinik takip ve beslenme danışmanlığı amacıyla görüntüleyeceğim.",
+  "Fotoğrafların ekran görüntüsünü almayacağım, cihazıma kaydetmeyeceğim, kopyalamayacağım.",
+  "Danışanın yazılı izni olmadan hiçbir mecrada, sosyal medyada veya sunumda paylaşmayacağım.",
+  "Aksi davranışın KVKK ve TCK m.135–136 kapsamında hukuki ve cezai sorumluluk doğurabileceğini biliyorum.",
+] as const;
+
+/** Taahhütname onay kutusu metni. */
+export const DIETITIAN_PHOTO_PLEDGE_ACK =
+  "Yukarıdaki taahhütleri okudum; danışan fotoğraflarını yalnızca klinik takip amacıyla görüntüleyeceğimi, ekran görüntüsü almayacağımı ve izinsiz paylaşmayacağımı kabul ediyorum.";
+
+/** "7 Aralık 2026" (takvim tarihi; saat dilimi kaymasız). */
+export function photoDateLabelTr(iso: string): string {
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T12:00:00Z`));
+}
+
+/** Gelişim fotoğrafı üstü dinamik filigran: danışan adı · fotoğraf tarihi · görüntüleyen diyetisyen. */
+export function progressPhotoWatermark(input: {
+  clientName: string;
+  date: string;
+  dietitianName: string;
+}): string {
+  const parts = [
+    input.clientName.trim(),
+    photoDateLabelTr(input.date),
+    input.dietitianName.trim() || "Diyetisyen",
+  ];
+  return `${parts.filter(Boolean).join(" · ")} · NutFeat Gizli`;
+}
