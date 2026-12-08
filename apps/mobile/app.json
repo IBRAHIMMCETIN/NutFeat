@@ -103,6 +103,12 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "afa3fab6-6ada-438e-822c-afe717976b18"
+      }
+    },
+    "owner": "ibrahimcetinn"
   }
 }
