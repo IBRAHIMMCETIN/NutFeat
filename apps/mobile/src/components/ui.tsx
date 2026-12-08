@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, type Ref } from "react";
 import { tapHaptic } from "../lib/haptics";
 import {
   ActivityIndicator,
@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
   type TextInputProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -143,11 +144,16 @@ export function PrimaryButton({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  ref,
+  ...props
+}: TextInputProps & { label: string; ref?: Ref<TextInputInstance> }) {
   return (
     <View className="gap-1.5">
       <Text className="font-sans-medium text-xs text-text-secondary">{label}</Text>
       <TextInput
+        ref={ref}
         placeholderTextColor="#6B605680"
         className="rounded-2xl border border-hairline bg-offwhite px-4 py-3.5 font-sans text-base text-text-primary"
         {...props}
