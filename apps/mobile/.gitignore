@@ -2,3 +2,7 @@ node_modules/
 .expo/
 dist/
 expo-env.d.ts
+
+# Continuous Native Generation: native klasörler EAS üzerinde prebuild ile üretilir
+/ios/
+/android/

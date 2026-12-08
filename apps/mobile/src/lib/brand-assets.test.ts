@@ -7,7 +7,6 @@ const root = new URL("../../", import.meta.url);
 const app = require("../../app.json") as {
   expo: {
     icon: string;
-    splash: { image: string; backgroundColor: string };
     android: { adaptiveIcon: { foregroundImage: string; backgroundColor: string } };
     web: { favicon: string };
     plugins: unknown[];
@@ -16,6 +15,8 @@ const app = require("../../app.json") as {
 
 describe("marka varlıkları", () => {
   it("app.json'daki tüm ikon/splash yolları mevcut ve zemin #FAF4EC", () => {
+    // SDK 58: kök "splash" alanı kaldırıldı; splash yalnızca expo-splash-screen eklentisiyle tanımlanır.
+    expect((app.expo as Record<string, unknown>).splash).toBeUndefined();
     const { expo } = app;
     const splashPlugin = expo.plugins.find((p) => Array.isArray(p) && p[0] === "expo-splash-screen") as [
       string,
@@ -23,7 +24,6 @@ describe("marka varlıkları", () => {
     ];
     const paths = [
       expo.icon,
-      expo.splash.image,
       expo.android.adaptiveIcon.foregroundImage,
       expo.web.favicon,
       splashPlugin[1].image,
@@ -32,7 +32,6 @@ describe("marka varlıkları", () => {
     ];
     for (const p of paths) expect(existsSync(new URL(p, root)), p).toBe(true);
     expect(expo.android.adaptiveIcon.backgroundColor).toBe("#FAF4EC");
-    expect(expo.splash.backgroundColor).toBe("#FAF4EC");
     expect(splashPlugin[1].backgroundColor).toBe("#FAF4EC");
   });
 });

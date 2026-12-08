@@ -5,11 +5,6 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FAF4EC"
-    },
     "scheme": "nutfeat",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FDFBF7",
@@ -18,7 +13,12 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSHealthShareUsageDescription": "NutFeat, günlük adım sayınızı ve uyku sürenizi (uyku analizi) diyetisyeninizle paylaşılan günlük kaydınıza otomatik eklemek için Apple Sağlık verilerinizi okur.",
-        "NSHealthUpdateUsageDescription": "NutFeat, Apple Sağlık uygulamasına veri yazmaz; bu izin yalnızca sistem gereği tanımlıdır."
+        "NSHealthUpdateUsageDescription": "NutFeat, Apple Sağlık uygulamasına veri yazmaz; bu izin yalnızca sistem gereği tanımlıdır.",
+        "UIBackgroundModes": ["remote-notification"]
+      },
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -31,13 +31,16 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.health.READ_STEPS",
-        "android.permission.health.READ_SLEEP"
+        "android.permission.health.READ_SLEEP",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO"
-      ]
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "versionCode": 1
     },
     "web": {
       "output": "single",
@@ -46,8 +49,19 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      "expo-notifications",
+      "expo-dev-client",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "NutFeat, oturum bilgilerinizi cihazınızda güvenli biçimde korumak için Face ID kullanabilir."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C5A87C"
+        }
+      ],
       "expo-document-picker",
       "expo-font",
       [
@@ -86,6 +100,9 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

@@ -1,0 +1,27 @@
+﻿node_modules/
+.env
+.env.*
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+dist/
+build/
+.expo/
+.DS_Store
+coverage/
+*.tsbuildinfo
+!.env.example
+!.env.mock
+infra/**/.build/
+
+# Terraform plan çıktıları
+*.tfplan
+
+# EAS yüklemesi: mobil derlemede gereksiz içerikler
+infra/
+docs/
+/android/
+/ios/
+apps/mobile/android/
+apps/mobile/ios/
