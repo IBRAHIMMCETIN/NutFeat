@@ -46,3 +46,17 @@ export function useMessageThreads() {
     queryFn: () => api.messageThreads(),
   });
 }
+
+/** Değerlendirme bekleyen tahliller (sayfalı); KPI kartı ve inceleme kuyruğu aynı önbelleği paylaşır. */
+export function usePendingLabs() {
+  const { api } = useAuth();
+  const enabled = useIsDietitian();
+  return useInfiniteQuery({
+    queryKey: ["clinic-lab-queue"],
+    queryFn: ({ pageParam }) => api.labQueue("PENDING_REVIEW", pageParam ?? undefined),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+    refetchInterval: 4 * 60_000,
+    enabled,
+  });
+}

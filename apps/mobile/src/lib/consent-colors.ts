@@ -18,3 +18,22 @@ export function contrastRatio(a: string, b: string): number {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi! + 0.05) / (lo! + 0.05);
 }
+
+/**
+ * Klinik Modu aksiyon düğmeleri ("Yorumla ve Onayla", "Hızlı Onayla", "Plana Uygun Değil"):
+ * her varyantın aktif, basılı ve pasif (gönderiliyor / devre dışı) durumu krem kart zemininde
+ * okunur kalır. Birincil varyant KVKK onay paletini paylaşır.
+ */
+export const clinicButtonColors = {
+  primary: consentButtonColors,
+  secondary: {
+    active: { bg: "#F4EDE2", fg: "#7A5C38", border: "#D5C7B4" },
+    pressed: { bg: "#EAE0D2", fg: "#7A5C38", border: "#C5A87C" },
+    inactive: consentButtonColors.inactive,
+  },
+  danger: {
+    active: { bg: "#F6E9E6", fg: "#9A4F48", border: "#DDB5AF" },
+    pressed: { bg: "#EFDAD6", fg: "#8A443E", border: "#B86B63" },
+    inactive: consentButtonColors.inactive,
+  },
+} as const;

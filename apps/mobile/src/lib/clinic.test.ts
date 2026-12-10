@@ -3,6 +3,7 @@ import {
   dayProgress,
   filterClients,
   groupAppointments,
+  pendingReviewSummary,
   localDateTimeToIso,
   parseDecimalTr,
   relativeTimeTr,
@@ -118,5 +119,22 @@ describe("form girdileri", () => {
     expect(parseDecimalTr("80,5")).toBe(80.5);
     expect(parseDecimalTr(" ")).toBeUndefined();
     expect(parseDecimalTr("abc")).toBeNaN();
+  });
+});
+
+describe("pendingReviewSummary (Bekleyen Öğün & Tahlil KPI)", () => {
+  it("öğün ve tahlil sayılarını birlikte gösterir", () => {
+    expect(
+      pendingReviewSummary({ count: 3, capped: false }, { count: 1, capped: false }),
+    ).toEqual({ value: "4", hint: "3 öğün · 1 tahlil", a11y: "3 bekleyen öğün, 1 bekleyen tahlil" });
+  });
+  it("sayfa sınırına takılan sayıda + ekler", () => {
+    const s = pendingReviewSummary({ count: 50, capped: true }, { count: 2, capped: false });
+    expect(s.value).toBe("52+");
+    expect(s.hint).toBe("50+ öğün · 2 tahlil");
+  });
+  it("biri yüklenmemişken — gösterir, ikisi de yoksa —", () => {
+    expect(pendingReviewSummary({ count: 2, capped: false }, null).hint).toBe("2 öğün · — tahlil");
+    expect(pendingReviewSummary(null, null).value).toBe("—");
   });
 });

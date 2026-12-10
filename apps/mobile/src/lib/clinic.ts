@@ -183,3 +183,17 @@ export function parseDecimalTr(text: string): number | undefined {
   if (!t) return undefined;
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : Number.NaN;
 }
+
+/** "Bekleyen Öğün & Tahlil" KPI'ı: toplam değer, "3 öğün · 1 tahlil" alt satırı ve erişilebilirlik metni. */
+export function pendingReviewSummary(
+  meals: { count: number; capped: boolean } | null,
+  labs: { count: number; capped: boolean } | null,
+): { value: string; hint: string; a11y: string } {
+  if (!meals && !labs) return { value: "—", hint: "Öğün ve tahlil onayları", a11y: "yükleniyor" };
+  const fmt = (x: { count: number; capped: boolean } | null) =>
+    x ? `${x.count}${x.capped ? "+" : ""}` : "—";
+  const total = (meals?.count ?? 0) + (labs?.count ?? 0);
+  const value = `${total}${meals?.capped || labs?.capped || !meals || !labs ? "+" : ""}`;
+  const hint = `${fmt(meals)} öğün · ${fmt(labs)} tahlil`;
+  return { value, hint, a11y: `${fmt(meals)} bekleyen öğün, ${fmt(labs)} bekleyen tahlil` };
+}

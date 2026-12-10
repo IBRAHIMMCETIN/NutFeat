@@ -8,12 +8,13 @@ import { Chip, ClinicHeader, EmptyBlock, ErrorNote, Loading, clinic } from "../.
 import { LabReviewCard } from "../../components/clinic/LabReviewCard";
 import { MealReviewCard } from "../../components/clinic/MealReviewCard";
 import { useAuth } from "../../lib/auth";
+import { usePendingLabs } from "../../lib/clinic-queries";
 
 type Tab = "meals" | "labs";
 
 /**
- * "Bugünkü Öğün İncelemeleri" + bekleyen tahliller kuyruğu (Klinik Modu). Danışanlarım
- * ekranındaki "Bekleyen Öğün" kartından açılır; kartlarda Hızlı Onayla / Yorumla ve Onayla.
+ * "Öğün & Tahlil İncelemeleri" kuyruğu (Klinik Modu). Danışanlarım ekranındaki
+ * "Bekleyen Öğün & Tahlil" kartından açılır; kartlarda Hızlı Onayla / Yorumla ve Onayla.
  */
 export default function ClinicReviewsScreen() {
   const { tab: initial } = useLocalSearchParams<{ tab?: string }>();
@@ -27,13 +28,7 @@ export default function ClinicReviewsScreen() {
     getNextPageParam: (last) => last.nextCursor,
     refetchInterval: 60_000,
   });
-  const labs = useInfiniteQuery({
-    queryKey: ["clinic-lab-queue"],
-    queryFn: ({ pageParam }) => api.labQueue("PENDING_REVIEW", pageParam ?? undefined),
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.nextCursor,
-    refetchInterval: 4 * 60_000,
-  });
+  const labs = usePendingLabs();
   const mealItems = useMemo(() => meals.data?.pages.flatMap((p) => p.items) ?? [], [meals.data]);
   const labItems = useMemo(() => labs.data?.pages.flatMap((p) => p.items) ?? [], [labs.data]);
   const q = tab === "meals" ? meals : labs;
@@ -69,7 +64,7 @@ export default function ClinicReviewsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: clinic.bg }} edges={["top"]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <ClinicHeader back eyebrow="Klinik Modu" title="İnceleme Kuyruğu" />
+        <ClinicHeader back eyebrow="Klinik Modu" title="Öğün & Tahlil İncelemeleri" />
         {tab === "meals" ? (
           <FlatList<PendingReviewItem>
             {...common}

@@ -16,12 +16,13 @@ import {
   cs,
 } from "../../../components/clinic/ClinicUI";
 import { useDisplayName } from "../../../lib/clinic-me";
-import { useClinicClients, useClinicDashboard } from "../../../lib/clinic-queries";
+import { useClinicClients, useClinicDashboard, usePendingLabs } from "../../../lib/clinic-queries";
 import {
   CLIENT_FILTERS,
   dayProgress,
   filterClients,
   goalLabel,
+  pendingReviewSummary,
   relativeTimeTr,
   type ClientFilter,
 } from "../../../lib/clinic";
@@ -30,10 +31,22 @@ import { tapHaptic } from "../../../lib/haptics";
 const nf0 = new Intl.NumberFormat("tr-TR");
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 
-function Kpi({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
+function Kpi({
+  label,
+  value,
+  hint,
+  a11y,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  a11y?: string;
+  onPress?: () => void;
+}) {
   const body = (
     <>
-      <Text className="font-sans-medium text-text-secondary" style={{ fontSize: 11 }} numberOfLines={1}>
+      <Text className="font-sans-medium text-text-secondary" style={{ fontSize: 11 }} numberOfLines={2}>
         {label}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -42,6 +55,11 @@ function Kpi({ label, value, onPress }: { label: string; value: string; onPress?
         </Text>
         {onPress && <Feather name="chevron-right" size={16} color={clinic.goldDark} />}
       </View>
+      {hint ? (
+        <Text className="font-sans text-text-secondary" style={{ fontSize: 10 }} numberOfLines={1}>
+          {hint}
+        </Text>
+      ) : null}
     </>
   );
   const style = [cs.card, { flex: 1, gap: 4, paddingHorizontal: 12, paddingVertical: 12 }];
@@ -53,7 +71,7 @@ function Kpi({ label, value, onPress }: { label: string; value: string; onPress?
         onPress();
       }}
       accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}. İnceleme kuyruğunu aç`}
+      accessibilityLabel={`${label}: ${a11y ?? value}. İnceleme kuyruğunu aç`}
       style={[...style, { borderColor: clinic.gold }]}
     >
       {body}
@@ -67,6 +85,12 @@ export default function ClinicClientsScreen() {
   const name = useDisplayName();
   const clients = useClinicClients();
   const dash = useClinicDashboard();
+  const labs = usePendingLabs();
+  const firstLabPage = labs.data?.pages[0];
+  const pending = pendingReviewSummary(
+    dash.data ? { count: dash.data.pendingMealsCount, capped: dash.data.pendingMealsCapped } : null,
+    firstLabPage ? { count: firstLabPage.items.length, capped: !!firstLabPage.nextCursor } : null,
+  );
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ClientFilter>("ALL");
   const now = new Date();
@@ -83,8 +107,10 @@ export default function ClinicClientsScreen() {
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Kpi label="Aktif Danışan" value={dash.data ? nf0.format(dash.data.activeClientsCount) : "—"} />
         <Kpi
-          label="Bekleyen Öğün"
-          value={dash.data ? `${dash.data.pendingMealsCount}${dash.data.pendingMealsCapped ? "+" : ""}` : "—"}
+          label="Bekleyen Öğün & Tahlil"
+          value={pending.value}
+          hint={pending.hint}
+          a11y={pending.a11y}
           onPress={() => router.push("/clinic/reviews" as never)}
         />
         <Kpi

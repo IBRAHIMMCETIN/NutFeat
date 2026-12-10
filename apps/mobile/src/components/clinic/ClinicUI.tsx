@@ -15,7 +15,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { consentButtonColors } from "../../lib/consent-colors";
+import { clinicButtonColors, consentButtonColors } from "../../lib/consent-colors";
 import { tapHaptic } from "../../lib/haptics";
 
 /** Klinik Modu "Soft & Luxury" paleti: kum zemin, kırık beyaz kart, 16 px köşe, ince kum çerçeve. */
@@ -193,41 +193,51 @@ export function ClinicButton({
   compact?: boolean;
   accessibilityLabel?: string;
 }) {
-  const inactive = disabled || loading;
-  const bg =
-    variant === "primary" ? clinic.goldDark : variant === "danger" ? "rgba(184,107,99,0.08)" : clinic.card;
-  const fg = variant === "primary" ? "#FFFFFF" : variant === "danger" ? clinic.danger : clinic.goldDark;
+  const [pressed, setPressed] = useState(false);
+  const inactive = !!disabled || !!loading;
+  const palette = clinicButtonColors[variant];
+  // Gönderim sırasında da pasif (kum) palet: spinner ve yazı okunur kalır.
+  const c = inactive ? palette.inactive : pressed ? palette.pressed : palette.active;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: !!inactive }}
+      accessibilityState={{ disabled: inactive, busy: !!loading }}
       disabled={inactive}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       onPress={() => {
         tapHaptic();
         onPress();
       }}
-      style={({ pressed }) => ({
-        minHeight: 44,
+      hitSlop={4}
+      // Statik stil nesnesi: NativeWind Pressable'ın stil fonksiyonunu düşürebiliyor; o zaman
+      // birincil düğme dolgusuz kalıp beyaz-üzeri-beyaz görünmez oluyordu.
+      style={{
+        minHeight: 48,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
-        borderRadius: 14,
+        borderRadius: 16,
         paddingHorizontal: compact ? 14 : 18,
-        paddingVertical: compact ? 8 : 12,
-        backgroundColor: bg,
-        borderWidth: variant === "primary" ? 0 : 1,
-        borderColor: variant === "danger" ? "rgba(184,107,99,0.3)" : clinic.border,
-        opacity: inactive ? 0.5 : pressed ? 0.8 : 1,
-      })}
+        paddingVertical: compact ? 10 : 12,
+        backgroundColor: c.bg,
+        borderWidth: 1,
+        borderColor: c.border,
+      }}
     >
       {loading ? (
-        <ActivityIndicator color={fg} />
+        <ActivityIndicator color={c.fg} />
       ) : (
         <>
-          {icon && <Feather name={icon} size={16} color={fg} />}
-          <Text className="font-sans-semibold" style={{ color: fg, fontSize: 14 }}>
+          {icon && <Feather name={icon} size={16} color={c.fg} />}
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+            style={{ color: c.fg, fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold", flexShrink: 1 }}
+          >
             {title}
           </Text>
         </>
