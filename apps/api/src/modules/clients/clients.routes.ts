@@ -19,7 +19,12 @@ import { listMeasurements } from "../measurements/measurements.routes.js";
 import { avatarUrlOf } from "../profile/avatar.js";
 import { DayRepository } from "../days/day.repository.js";
 import { DietPlansRepository } from "../diet-plans/diet-plans.repository.js";
-import { ClientsRepository, newClientProfile, touchesDietary } from "./clients.repository.js";
+import {
+  ClientsRepository,
+  newClientProfile,
+  profileTargetPatch,
+  touchesDietary,
+} from "./clients.repository.js";
 
 /** `date` dahil geriye doğru `n` günün ISO tarihleri (UTC takvim aritmetiği). */
 function lastDates(date: string, n: number): string[] {
@@ -133,14 +138,31 @@ export const clientsRoutes: Route[] = [
     async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
       const input = readJsonBody(req, UpdateClientProfileInputSchema);
+      const now = nowOf(deps);
       const profile = await new ClientsRepository(deps.db).updateProfile(
         scope.tenantId,
         scope.clientId,
         input,
-        nowOf(deps).toISOString(),
+        now.toISOString(),
         // Danışan beslenme tercihlerini kendisi kaydettiğinde ilk kurulum adımı tamamlanmış sayılır.
         { markDietaryCompleted: auth.role === "CLIENT" && touchesDietary(input) },
       );
+      // Su/adım hedefi değiştiyse aktif plan ve bugünün özeti aynı hedefe çekilir (iki ekran senkron).
+      const targetPatch = profileTargetPatch(input);
+      if (Object.keys(targetPatch).length) {
+        await new DietPlansRepository(deps.db).syncDailyTargets(
+          scope.tenantId,
+          scope.clientId,
+          targetPatch,
+          now.toISOString(),
+        );
+        await new DayRepository(deps.db).refreshSummaryTargets(
+          scope.tenantId,
+          scope.clientId,
+          isoDateInTimeZone(now),
+          now.toISOString(),
+        );
+      }
       log.info("client_profile_updated", {
         clientId: scope.clientId,
         by: auth.role,

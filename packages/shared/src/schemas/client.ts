@@ -16,6 +16,8 @@ import { IdSchema, IsoDateSchema, IsoDateTimeSchema, TimeOfDaySchema } from "./c
 import { ConsentStateSchema } from "./consent.js";
 import { DailyTargetsSchema } from "./nutrition.js";
 
+export const MAX_MEDICAL_NOTES_LENGTH = 2000;
+
 export const NotificationPrefsSchema = z.object({
   mealReminders: z.boolean(),
   waterReminders: z.boolean(),
@@ -92,6 +94,11 @@ export const ClientProfileSchema = z.object({
   heightCm: z.number().positive().max(260).optional(),
   activityLevel: ActivityLevelSchema.optional(),
   goal: NutritionGoalSchema.optional(),
+  /** Takibe başlandığındaki kilo (yoksa ilk ölçüm esas alınır). */
+  startWeightKg: z.number().positive().max(400).optional(),
+  targetWeightKg: z.number().positive().max(400).optional(),
+  /** Klinik anamnez: kronik hastalıklar, kullanılan ilaçlar, ameliyat geçmişi vb. */
+  medicalNotes: z.string().max(MAX_MEDICAL_NOTES_LENGTH).optional(),
   targets: DailyTargetsSchema,
   notificationPrefs: NotificationPrefsSchema,
   status: AccountStatusSchema,
@@ -140,6 +147,13 @@ export const UpdateClientTargetsInputSchema = DailyTargetsSchema.partial().refin
 );
 export type UpdateClientTargetsInput = z.infer<typeof UpdateClientTargetsInputSchema>;
 
+const WeightKgSchema = z.number().min(20, { message: "Kilo 20–400 kg arasında olmalı" }).max(400, {
+  message: "Kilo 20–400 kg arasında olmalı",
+});
+
+/** Profil güncellemesinde günlük hedeflere yazılan alanlar → `targets.<alan>`. */
+export const PROFILE_TARGET_FIELDS = { dailyWaterMl: "waterMl", dailySteps: "steps" } as const;
+
 /** Danışan doğum tarihi: bugünden ileride olamaz, 5–110 yaş aralığında olmalı. */
 export const BirthDateSchema = IsoDateSchema.refine(
   (d) => {
@@ -157,6 +171,7 @@ export const BirthDateSchema = IsoDateSchema.refine(
  */
 export const UpdateClientProfileInputSchema = z
   .object({
+    fullName: z.string().trim().min(2, { message: "Ad soyad en az 2 karakter olmalı" }).max(120),
     gender: GenderSchema.nullable(),
     birthDate: BirthDateSchema.nullable(),
     heightCm: z.number().min(80).max(250).nullable(),
@@ -168,6 +183,14 @@ export const UpdateClientProfileInputSchema = z
     dislikedFoods: DislikedFoodsSchema,
     /** `null` veya boş metin notu kaldırır. */
     dietaryNotes: DietaryNotesSchema.nullable(),
+    startWeightKg: WeightKgSchema.nullable(),
+    targetWeightKg: WeightKgSchema.nullable(),
+    /** `null` veya boş metin anamnez notunu kaldırır. */
+    medicalNotes: z.string().trim().max(MAX_MEDICAL_NOTES_LENGTH).nullable(),
+    /** Günlük su hedefi (ml) — profildeki `targets.waterMl` alanına yazılır. */
+    dailyWaterMl: z.number().int().min(500).max(10000),
+    /** Günlük adım hedefi — profildeki `targets.steps` alanına yazılır. */
+    dailySteps: z.number().int().min(1000).max(100000),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: "En az bir alan gönderilmeli" });

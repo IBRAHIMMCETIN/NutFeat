@@ -35,7 +35,12 @@ import type {
   UpsertMealLogInput,
 } from "../schemas/meal-log.js";
 import type { AddWaterInput, UpsertSleepInput, UpsertStepsInput } from "../schemas/wellness.js";
-import type { BodyMeasurement, CreateSelfMeasurementInput, CreateTanitaInput } from "../schemas/tanita.js";
+import type {
+  BodyMeasurement,
+  CreateSelfMeasurementInput,
+  CreateTanitaInput,
+  UpdateMeasurementInput,
+} from "../schemas/tanita.js";
 import type {
   CreateLabResultInput,
   LabResult,
@@ -484,6 +489,18 @@ export class ApiClient {
     this.request<BodyMeasurement>("POST", `api/clients/${encodeURIComponent(clientId)}/tanita`, {
       body: input,
     });
+  /** Mevcut ölçümü düzenler (`measuredAt`: kaydın şu anki ölçüm tarihi). */
+  updateMeasurement = (
+    clientId: string,
+    measurementId: string,
+    measuredAt: string,
+    input: UpdateMeasurementInput,
+  ) =>
+    this.request<BodyMeasurement>(
+      "PATCH",
+      `api/clients/${encodeURIComponent(clientId)}/measurements/${encodeURIComponent(measurementId)}`,
+      { query: { measuredAt }, body: input },
+    );
   deleteMeasurement = (clientId: string, measurementId: string, measuredAt: string) =>
     this.request<void>(
       "DELETE",

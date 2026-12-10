@@ -5,22 +5,36 @@ import {
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { colorScheme } from "nativewind";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import type { ClientProfile } from "@nutfeat/shared";
 import { ApiError } from "@nutfeat/shared/client";
 import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "../lib/auth";
 import { registerPushToken, syncReminders } from "../lib/reminders";
+import { queryKeysForLink } from "../lib/live-sync";
 import { gateRedirect } from "../lib/role";
 
 void SplashScreen.preventAutoHideAsync();
+
+// Uygulama ön plana dönünce eskimiş sorgular yeniden çekilir (diyetisyenin yaptığı güncellemeler).
+focusManager.setEventListener((handleFocus) => {
+  const sub = AppState.addEventListener("change", (s) => handleFocus(s === "active"));
+  return () => sub.remove();
+});
 
 // Soft & Luxury paleti yalnızca açık tema içindir; sistem karanlık modu uygulamayı etkilemez.
 colorScheme.set("light");
@@ -73,6 +87,16 @@ function AuthGate() {
   useEffect(() => {
     if (isClient && me.data && !me.data.kvkkConsentRequired) void registerPushToken(api);
   }, [isClient, me.data, api]);
+
+  // Uygulama açıkken düşen bildirim (yeni plan, Tanita ölçümü…) ilgili ekranı anında tazeler.
+  useEffect(() => {
+    if (!isClient) return;
+    const sub = Notifications.addNotificationReceivedListener((n) => {
+      for (const key of queryKeysForLink(n.request.content.data?.link, clientId))
+        void qc.invalidateQueries({ queryKey: [...key] });
+    });
+    return () => sub.remove();
+  }, [isClient, clientId, qc]);
 
   // Bildirime dokunulunca ilgili ekrana git.
   useEffect(() => {

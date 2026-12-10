@@ -52,6 +52,11 @@ const EMPTY_FORM = {
   visceralFatRating: "",
   bmrKcal: "",
   metabolicAge: "",
+  bodyFatKg: "",
+  boneMassKg: "",
+  chestCm: "",
+  armCm: "",
+  thighCm: "",
   dietitianNote: "",
 };
 type FormState = typeof EMPTY_FORM;
@@ -74,6 +79,11 @@ function toInput(f: FormState): CreateTanitaInput {
     ...opt("visceralFatRating"),
     ...opt("bmrKcal", true),
     ...opt("metabolicAge", true),
+    ...opt("bodyFatKg"),
+    ...opt("boneMassKg"),
+    ...opt("chestCm"),
+    ...opt("armCm"),
+    ...opt("thighCm"),
     ...(f.dietitianNote.trim() ? { dietitianNote: f.dietitianNote.trim() } : {}),
   };
 }
@@ -171,6 +181,11 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
             {input("visceralFatRating", "Viseral yağ", "1")}
             {input("bmrKcal", "BMR (kcal)", "1")}
             {input("metabolicAge", "Metabolik yaş", "1")}
+            {input("bodyFatKg", "Yağ kütlesi (kg)")}
+            {input("boneMassKg", "Kemik kütlesi (kg)")}
+            {input("chestCm", "Göğüs (cm)")}
+            {input("armCm", "Kol (cm)")}
+            {input("thighCm", "Bacak (cm)")}
           </div>
           <Field label="Not (danışan görür)">
             <input
@@ -269,7 +284,7 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
                         : "bg-bg-elevated text-text-secondary"
                     }`}
                   >
-                    {m.source === "TANITA" ? "Tanita" : "Danışan"}
+                    {m.source === "TANITA" ? "Tanita" : m.source === "CLINIC" ? "Klinik" : "Danışan"}
                   </span>
                   <button
                     type="button"
@@ -322,7 +337,7 @@ export function MeasurementsPanel({ clientId }: { clientId: string }) {
                             : "bg-bg-elevated text-text-secondary"
                         }`}
                       >
-                        {m.source === "TANITA" ? "Tanita" : "Danışan"}
+                        {m.source === "TANITA" ? "Tanita" : m.source === "CLINIC" ? "Klinik" : "Danışan"}
                       </span>
                     </td>
                     {METRICS.map((k) => (

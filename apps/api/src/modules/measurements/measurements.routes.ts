@@ -5,16 +5,18 @@ import {
   IdSchema,
   IsoDateSchema,
   SK_PREFIX,
+  UpdateMeasurementInputSchema,
   calculateMeasurementDeltas,
   keys,
   measurementTotalChange,
   type BodyMeasurement,
+  type UpdateMeasurementInput,
 } from "@nutfeat/shared";
 import { z } from "zod";
 import { resolveClientScope, type ClientScope } from "../../shared/auth/guards.js";
 import { createClientDirectory } from "../../shared/db/client-directory.js";
 import type { Db } from "../../shared/db/dynamo.js";
-import { forbidden, notFound } from "../../shared/errors.js";
+import { AppError, forbidden, notFound } from "../../shared/errors.js";
 import { parseWith, readJsonBody } from "../../shared/http/body.js";
 import { protectedRoute, type Route } from "../../shared/http/router.js";
 import { json, newIdOf, nowOf } from "../../shared/http/types.js";
@@ -55,6 +57,32 @@ export async function listMeasurements(db: Db, scope: ClientScope): Promise<Body
   return out;
 }
 
+/**
+ * Ölçüme düzenlemeyi uygular: `undefined` alan korunur, `null` alan kaldırılır. Sonuç şemayla
+ * yeniden doğrulanır; kimlik, kiracı, kaynak ve oluşturulma zamanı değiştirilemez.
+ */
+export function mergeMeasurement(
+  current: BodyMeasurement,
+  patch: UpdateMeasurementInput,
+  now: string,
+): BodyMeasurement {
+  const next: Record<string, unknown> = { ...current };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    if (v === null) delete next[k];
+    else next[k] = v;
+  }
+  return BodyMeasurementSchema.parse({
+    ...next,
+    measurementId: current.measurementId,
+    clientId: current.clientId,
+    tenantId: current.tenantId,
+    source: current.source,
+    createdAt: current.createdAt,
+    updatedAt: now,
+  });
+}
+
 const DeleteQuerySchema = z.object({ measuredAt: IsoDateSchema });
 
 const fmt = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
@@ -75,24 +103,46 @@ export const measurementsRoutes: Route[] = [
     },
   ),
 
-  /** `POST /api/clients/:clientId/measurements` — danışanın kendi (ev) ölçümü: kilo, çevre ölçüleri vb. */
+  /**
+   * `POST /api/clients/:clientId/measurements` — kilo & çevre ölçümü. Danışan kendi (ev) ölçümünü
+   * (`SELF`), diyetisyen danışan adına klinik ölçümünü (`CLINIC`) girer; not alanı role göre seçilir.
+   */
   protectedRoute(
     "POST",
     "/api/clients/:clientId/measurements",
-    ["CLIENT"],
+    ["CLIENT", "DIETITIAN"],
     async ({ req, params, auth, deps, log }) => {
       const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
-      const input = readJsonBody(req, CreateSelfMeasurementInputSchema);
+      const { clientNote, dietitianNote, ...input } = readJsonBody(req, CreateSelfMeasurementInputSchema);
+      const byDietitian = auth.role === "DIETITIAN";
+      const source = byDietitian ? "CLINIC" : "SELF";
+      const note = byDietitian
+        ? dietitianNote !== undefined
+          ? { dietitianNote }
+          : {}
+        : clientNote !== undefined
+          ? { clientNote }
+          : {};
       const measurement: BodyMeasurement = {
         ...input,
+        ...note,
         measurementId: newIdOf(deps),
         clientId: scope.clientId,
         tenantId: scope.tenantId,
-        source: "SELF",
+        source,
         createdAt: nowOf(deps).toISOString(),
       };
       await deps.db.put(toItem(measurement));
-      log.info("measurement_added", { clientId: scope.clientId, source: "SELF" });
+      log.info("measurement_added", { clientId: scope.clientId, source });
+      if (byDietitian) {
+        await notifyClient(deps, log, {
+          ...scope,
+          type: "MEASUREMENT_ADDED",
+          title: "Diyetisyeniniz yeni ölçüm ekledi",
+          body: `${fmt(input.weightKg)} kg${input.waistCm ? ` · bel ${fmt(input.waistCm)} cm` : ""}`,
+          link: "/measurements",
+        });
+      }
       return json(201, measurement);
     },
   ),
@@ -123,6 +173,58 @@ export const measurementsRoutes: Route[] = [
         link: "/measurements",
       });
       return json(201, measurement);
+    },
+  ),
+
+  /**
+   * `PATCH /api/clients/:clientId/measurements/:measurementId?measuredAt=` — ölçümü düzenler.
+   * Diyetisyen her ölçümü, danışan yalnızca kendi (SELF) ölçümünü düzenleyebilir. Tarih değişirse
+   * kayıt yeni sıralama anahtarına tek transaction içinde taşınır (eski silinir, yenisi yazılır).
+   */
+  protectedRoute(
+    "PATCH",
+    "/api/clients/:clientId/measurements/:measurementId",
+    ["DIETITIAN", "CLIENT"],
+    async ({ req, params, auth, deps, log }) => {
+      const scope = await resolveClientScope(auth, params.clientId ?? "", createClientDirectory(deps.db));
+      const measurementId = parseWith(IdSchema, params.measurementId);
+      const { measuredAt } = parseWith(DeleteQuerySchema, req.query);
+      const patch = readJsonBody(req, UpdateMeasurementInputSchema);
+      const key = { PK: keys.clientRoot(scope.clientId), SK: keys.tanitaSk(measuredAt, measurementId) };
+      const item = await deps.db.get(key);
+      if (!item || item.tenantId !== scope.tenantId) throw notFound("Ölçüm bulunamadı");
+      const current = BodyMeasurementSchema.parse({ source: "TANITA", ...item });
+      if (auth.role === "CLIENT" && current.source !== "SELF") {
+        throw forbidden("Tanita ölçümleri yalnızca diyetisyeniniz tarafından düzenlenebilir");
+      }
+      if (auth.role === "CLIENT" && patch.dietitianNote !== undefined) {
+        throw forbidden("Diyetisyen notunu yalnızca diyetisyen düzenleyebilir");
+      }
+      const updated = mergeMeasurement(current, patch, nowOf(deps).toISOString());
+      if (updated.source === "TANITA") {
+        const check = CreateTanitaInputSchema.safeParse(updated);
+        if (!check.success) {
+          throw new AppError(
+            400,
+            "VALIDATION_ERROR",
+            "Tanita kaydında kilo, yağ oranı ve kas kütlesi zorunludur",
+          );
+        }
+      }
+      if (updated.measuredAt === current.measuredAt) {
+        await deps.db.put(toItem(updated), { ConditionExpression: "attribute_exists(PK)" });
+      } else {
+        await deps.db.transactWrite([
+          { Delete: { Key: key, ConditionExpression: "attribute_exists(PK)" } },
+          { Put: { Item: toItem(updated), ConditionExpression: "attribute_not_exists(PK)" } },
+        ]);
+      }
+      log.info("measurement_updated", {
+        clientId: scope.clientId,
+        source: updated.source,
+        fields: Object.keys(patch),
+      });
+      return json(200, updated);
     },
   ),
 

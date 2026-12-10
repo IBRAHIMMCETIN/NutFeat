@@ -124,9 +124,11 @@ describe("form girdileri", () => {
 
 describe("pendingReviewSummary (Bekleyen Öğün & Tahlil KPI)", () => {
   it("öğün ve tahlil sayılarını birlikte gösterir", () => {
-    expect(
-      pendingReviewSummary({ count: 3, capped: false }, { count: 1, capped: false }),
-    ).toEqual({ value: "4", hint: "3 öğün · 1 tahlil", a11y: "3 bekleyen öğün, 1 bekleyen tahlil" });
+    expect(pendingReviewSummary({ count: 3, capped: false }, { count: 1, capped: false })).toEqual({
+      value: "4",
+      hint: "3 öğün · 1 tahlil",
+      a11y: "3 bekleyen öğün, 1 bekleyen tahlil",
+    });
   });
   it("sayfa sınırına takılan sayıda + ekler", () => {
     const s = pendingReviewSummary({ count: 50, capped: true }, { count: 2, capped: false });

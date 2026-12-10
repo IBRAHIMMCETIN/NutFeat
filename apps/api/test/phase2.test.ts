@@ -136,6 +136,94 @@ describe("Ölçümler & Tanita", () => {
   });
 });
 
+describe("Ölçüm düzenleme & klinik ölçüm", () => {
+  it("diyetisyen danışan adına kilo/çevre ölçümü (CLINIC) ekler; danışan silemez ve düzenleyemez", async () => {
+    const { call } = setup();
+    const res = await call("POST", "/api/clients/clientX/measurements", "dietitianA", {
+      measuredAt: "2026-11-10",
+      weightKg: 80.2,
+      chestCm: 101,
+      armCm: 31,
+      thighCm: 58,
+      dietitianNote: "Kontrol",
+      clientNote: "yok sayılır",
+    });
+    expect(res.status).toBe(201);
+    const m = res.body as {
+      measurementId: string;
+      source: string;
+      dietitianNote?: string;
+      clientNote?: string;
+    };
+    expect(m).toMatchObject({ source: "CLINIC", dietitianNote: "Kontrol", chestCm: 101 });
+    expect(m.clientNote).toBeUndefined();
+    const notes = await call("GET", "/api/me/notifications", "clientX");
+    expect((notes.body as { unreadCount: number }).unreadCount).toBe(1);
+
+    const patch = (who: Who, body: unknown, measuredAt = "2026-11-10") =>
+      call("PATCH", `/api/clients/clientX/measurements/${m.measurementId}`, who, body, { measuredAt });
+    expect((await patch("clientX", { weightKg: 70 })).status).toBe(403);
+    expect(
+      (
+        await call("DELETE", `/api/clients/clientX/measurements/${m.measurementId}`, "clientX", undefined, {
+          measuredAt: "2026-11-10",
+        })
+      ).status,
+    ).toBe(403);
+    expect((await patch("dietitianB", { weightKg: 70 })).status).toBe(403);
+  });
+
+  it("diyetisyen Tanita kaydını düzenler: alan kaldırma, tarih taşıma ve zorunlu alan koruması", async () => {
+    const { call, mem } = setup();
+    const t = await call("POST", "/api/clients/clientX/tanita", "dietitianA", {
+      ...tanita,
+      boneMassKg: 3.1,
+      segmental: { trunk: { fatPct: 28, muscleKg: 25.1 } },
+    });
+    const id = (t.body as { measurementId: string }).measurementId;
+    const patch = (body: unknown, measuredAt: string) =>
+      call("PATCH", `/api/clients/clientX/measurements/${id}`, "dietitianA", body, { measuredAt });
+
+    expect((await patch({ bodyFatPct: null }, "2026-11-01")).status).toBe(400);
+    const r = await patch({ weightKg: 81.9, waistCm: null, measuredAt: "2026-11-03" }, "2026-11-01");
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({
+      weightKg: 81.9,
+      measuredAt: "2026-11-03",
+      source: "TANITA",
+      boneMassKg: 3.1,
+    });
+    expect(r.body).not.toHaveProperty("waistCm");
+    expect(mem.getItem("CLIENT#clientX", `TANITA#2026-11-01#${id}`)).toBeUndefined();
+    expect(mem.getItem("CLIENT#clientX", `TANITA#2026-11-03#${id}`)).toMatchObject({ weightKg: 81.9 });
+    // Eski tarihle ikinci düzenleme artık 404.
+    expect((await patch({ weightKg: 80 }, "2026-11-01")).status).toBe(404);
+
+    const list = await call("GET", "/api/clients/clientX/measurements", "dietitianA");
+    expect((list.body as { items: { segmental?: object }[] }).items[0]?.segmental).toEqual({
+      trunk: { fatPct: 28, muscleKg: 25.1 },
+    });
+  });
+
+  it("danışan kendi ev ölçümünü düzenler; diyetisyen notunu değiştiremez", async () => {
+    const { call } = setup();
+    const s = await call("POST", "/api/clients/clientX/measurements", "clientX", {
+      measuredAt: "2026-11-20",
+      weightKg: 80,
+      dietitianNote: "danışan yazamaz",
+    });
+    const body = s.body as { measurementId: string; dietitianNote?: string };
+    expect(body.dietitianNote).toBeUndefined();
+    const patch = (b: unknown) =>
+      call("PATCH", `/api/clients/clientX/measurements/${body.measurementId}`, "clientX", b, {
+        measuredAt: "2026-11-20",
+      });
+    expect((await patch({ weightKg: 79.5, hipCm: 101 })).body).toMatchObject({ weightKg: 79.5, hipCm: 101 });
+    expect((await patch({ dietitianNote: "x" })).status).toBe(403);
+    expect((await patch({})).status).toBe(400);
+  });
+});
+
 describe("Tahliller", () => {
   async function uploadLab(call: ReturnType<typeof setup>["call"]) {
     const ticket = await call("POST", "/api/clients/clientX/lab-results/upload-url", "clientX", {

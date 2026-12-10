@@ -1,6 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import {
+  ACTIVITY_LEVEL_LABELS_TR,
   CONSENT_LABELS_TR,
+  DEFAULT_STEPS_TARGET,
+  GENDER_LABELS_TR,
   NUTRITION_GOAL_LABELS_TR,
   ageFromBirthDate,
   compareMeasurementsChronologically,
@@ -13,14 +16,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import { Alert, Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
 import { BrandMark } from "../components/Brand";
 import { DietaryPreferencesForm } from "../components/DietaryPreferencesForm";
-import { PersonalInfoCard } from "../components/PersonalInfoCard";
+import { ClientProfileForm } from "../components/ClientProfileForm";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen, softList } from "../components/ui";
 import { useAuth } from "../lib/auth";
+import { isoToTr } from "../lib/date-input";
 import { successHaptic, tapHaptic } from "../lib/haptics";
 import { useClientId, useMe, useMeasurements, useToday } from "../lib/queries";
 import { healthProvider, useHealthLinkEnabled, useHealthSync, useToggleHealthLink } from "../lib/health";
@@ -70,6 +74,7 @@ async function pickAvatar(source: AvatarSource): Promise<string | null> {
 }
 
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat("tr-TR");
 
 /** Profil özeti satırı (ikon + etiket + değer). */
 function InfoRow({ icon, label, value }: { icon: FeatherName; label: string; value: string }) {
@@ -241,7 +246,7 @@ export default function ProfileScreen() {
         )}
       </Card>
 
-      <PersonalInfoCard profile={profile} />
+      <PersonalDetailsCard profile={profile} latestWeightKg={latestWeight ?? null} />
 
       <Card className="gap-4">
         <View className="gap-1">
@@ -292,6 +297,99 @@ export default function ProfileScreen() {
 }
 
 /** Sağlık Uygulaması Bağlantısı (Apple Health / Health Connect): aç/kapa + izin isteme akışı. */
+/**
+ * Kişisel bilgiler (salt okunur özet) + "Bilgileri Düzenle" modu: ad-soyad, telefon, doğum tarihi,
+ * cinsiyet, boy, hedef kilo, sağlık/alerji notları ve günlük su/adım hedefleri.
+ */
+function PersonalDetailsCard({
+  profile,
+  latestWeightKg,
+}: {
+  profile: ClientProfile | null | undefined;
+  latestWeightKg: number | null;
+}) {
+  const clientId = useClientId();
+  const [editing, setEditing] = useState(false);
+  if (!profile) return null;
+  if (editing) {
+    return (
+      <View className="gap-3">
+        <Text className="px-1 font-serif text-lg text-text-primary">Bilgileri Düzenle</Text>
+        <ClientProfileForm
+          audience="client"
+          clientId={clientId}
+          profile={profile}
+          latestWeightKg={latestWeightKg}
+          onDone={() => setEditing(false)}
+        />
+      </View>
+    );
+  }
+  const rows: [FeatherName, string, string][] = [
+    ["user", "Ad soyad", profile.fullName],
+    ["phone", "Telefon", profile.phone?.trim() || "Eklenmemiş"],
+    ["calendar", "Doğum tarihi", profile.birthDate ? isoToTr(profile.birthDate) : "Eklenmemiş"],
+    ["users", "Cinsiyet", profile.gender ? GENDER_LABELS_TR[profile.gender] : "Eklenmemiş"],
+    ["maximize-2", "Boy", profile.heightCm ? `${nf1.format(profile.heightCm)} cm` : "Eklenmemiş"],
+    [
+      "flag",
+      "Hedef kilo",
+      profile.targetWeightKg ? `${nf1.format(profile.targetWeightKg)} kg` : "Eklenmemiş",
+    ],
+    [
+      "activity",
+      "Aktivite",
+      profile.activityLevel ? ACTIVITY_LEVEL_LABELS_TR[profile.activityLevel] : "Eklenmemiş",
+    ],
+    ["droplet", "Günlük su hedefi", `${nf0.format(profile.targets.waterMl)} ml`],
+    ["trending-up", "Günlük adım hedefi", nf0.format(profile.targets.steps ?? DEFAULT_STEPS_TARGET)],
+  ];
+  return (
+    <Card className="gap-3">
+      <View className="flex-row items-center justify-between">
+        <Text className="font-serif text-lg text-text-primary">Kişisel Bilgiler & Hedefler</Text>
+      </View>
+      <View style={softList.stack}>
+        {rows.map(([icon, label, value]) => (
+          <InfoRow key={label} icon={icon} label={label} value={value} />
+        ))}
+      </View>
+      {(profile.medicalNotes || profile.dietaryNotes) && (
+        <View className="gap-1 rounded-2xl border border-hairline bg-ivory p-3">
+          <Body className="text-[11px]">Sağlık & alerji notları</Body>
+          {profile.medicalNotes ? (
+            <Body className="text-xs text-text-primary">{profile.medicalNotes}</Body>
+          ) : null}
+          {profile.dietaryNotes ? (
+            <Body className="text-xs text-text-primary">{profile.dietaryNotes}</Body>
+          ) : null}
+        </View>
+      )}
+      <Pressable
+        onPress={() => {
+          tapHaptic();
+          setEditing(true);
+        }}
+        accessibilityRole="button"
+        style={{
+          minHeight: 48,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 8,
+          borderRadius: 16,
+          backgroundColor: "#8C6D46",
+        }}
+      >
+        <Feather name="edit-3" size={16} color="#FFFFFF" />
+        <Text style={{ color: "#FFFFFF", fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" }}>
+          Bilgileri Düzenle
+        </Text>
+      </Pressable>
+    </Card>
+  );
+}
+
 function HealthLinkCard() {
   const enabled = useHealthLinkEnabled();
   const toggle = useToggleHealthLink();

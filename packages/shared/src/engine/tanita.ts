@@ -46,8 +46,154 @@ export const MEASUREMENT_METRICS = [
   "bodyWaterPct",
   "waistCm",
   "hipCm",
+  "bodyFatKg",
+  "visceralFatRating",
+  "bmrKcal",
+  "metabolicAge",
+  "boneMassKg",
+  "chestCm",
+  "armCm",
+  "thighCm",
+  "neckCm",
 ] as const;
 export type MeasurementMetric = (typeof MEASUREMENT_METRICS)[number];
+
+export interface MeasurementMetricMeta {
+  label: string;
+  /** Form etiketi (birimli). */
+  formLabel: string;
+  unit: string;
+  /** Azalması olumlu mu (fark göstergesinin rengi)? */
+  goodWhenDown: boolean;
+  /** Tam sayı alan (BMR, metabolik yaş). */
+  integer?: boolean;
+  group: "composition" | "circumference";
+}
+
+/** Grafik, geçmiş tablosu ve formlarda ortak alan sözlüğü (web + mobil danışan + klinik modu). */
+export const MEASUREMENT_METRIC_META: Record<MeasurementMetric, MeasurementMetricMeta> = {
+  weightKg: { label: "Kilo", formLabel: "Kilo (kg)", unit: "kg", goodWhenDown: true, group: "composition" },
+  bodyFatPct: {
+    label: "Yağ oranı",
+    formLabel: "Vücut yağ oranı (%)",
+    unit: "%",
+    goodWhenDown: true,
+    group: "composition",
+  },
+  bodyFatKg: {
+    label: "Yağ kütlesi",
+    formLabel: "Yağ kütlesi (kg)",
+    unit: "kg",
+    goodWhenDown: true,
+    group: "composition",
+  },
+  muscleMassKg: {
+    label: "Kas",
+    formLabel: "Kas kütlesi (kg)",
+    unit: "kg",
+    goodWhenDown: false,
+    group: "composition",
+  },
+  bodyWaterPct: {
+    label: "Vücut sıvısı",
+    formLabel: "Vücut sıvı oranı (%)",
+    unit: "%",
+    goodWhenDown: false,
+    group: "composition",
+  },
+  visceralFatRating: {
+    label: "İç organ yağı",
+    formLabel: "İç organ yağlanması",
+    unit: "",
+    goodWhenDown: true,
+    group: "composition",
+  },
+  bmrKcal: {
+    label: "BMR",
+    formLabel: "Bazal metabolizma (kcal)",
+    unit: "kcal",
+    goodWhenDown: false,
+    integer: true,
+    group: "composition",
+  },
+  metabolicAge: {
+    label: "Metabolik yaş",
+    formLabel: "Metabolik yaş",
+    unit: "yaş",
+    goodWhenDown: true,
+    integer: true,
+    group: "composition",
+  },
+  boneMassKg: {
+    label: "Kemik",
+    formLabel: "Kemik kütlesi (kg)",
+    unit: "kg",
+    goodWhenDown: false,
+    group: "composition",
+  },
+  waistCm: {
+    label: "Bel",
+    formLabel: "Bel çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+  hipCm: {
+    label: "Kalça",
+    formLabel: "Kalça çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+  chestCm: {
+    label: "Göğüs",
+    formLabel: "Göğüs çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+  armCm: {
+    label: "Kol",
+    formLabel: "Kol çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+  thighCm: {
+    label: "Bacak",
+    formLabel: "Bacak (uyluk) çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+  neckCm: {
+    label: "Boyun",
+    formLabel: "Boyun çevresi (cm)",
+    unit: "cm",
+    goodWhenDown: true,
+    group: "circumference",
+  },
+};
+
+/** Beden kitle indeksi: kg / m² (1 ondalık). Boy veya kilo yoksa `null`. */
+export function bmiOf(
+  weightKg: number | null | undefined,
+  heightCm: number | null | undefined,
+): number | null {
+  if (!weightKg || !heightCm || weightKg <= 0 || heightCm <= 0) return null;
+  const m = heightCm / 100;
+  return roundMacro(weightKg / (m * m));
+}
+
+/** DSÖ BKİ sınıfı (yetişkin). */
+export function bmiCategoryTr(bmi: number): string {
+  if (bmi < 18.5) return "Zayıf";
+  if (bmi < 25) return "Normal";
+  if (bmi < 30) return "Fazla kilolu";
+  if (bmi < 35) return "Obez (1. derece)";
+  if (bmi < 40) return "Obez (2. derece)";
+  return "Obez (3. derece)";
+}
 
 export type MeasurementLike = { measuredAt: string; createdAt?: string } & Partial<
   Record<MeasurementMetric, number>

@@ -10,6 +10,7 @@ import { ClientNotes } from "../../../components/clinic/ClientNotes";
 import { ClientOverview } from "../../../components/clinic/ClientOverview";
 import { ClientPhotos } from "../../../components/clinic/ClientPhotos";
 import { ClientPlan } from "../../../components/clinic/ClientPlan";
+import { ClientProfileSection } from "../../../components/clinic/ClientProfileSection";
 import {
   Chip,
   ClinicButton,
@@ -25,6 +26,7 @@ import { goalLabel } from "../../../lib/clinic";
 
 const SECTIONS = [
   { key: "overview", label: "Özet" },
+  { key: "profile", label: "Profil & Anamnez" },
   { key: "meals", label: "Öğün İnceleme" },
   { key: "labs", label: "Tahliller" },
   { key: "plan", label: "Plan & Hedefler" },
@@ -63,6 +65,7 @@ export default function ClinicClientDetail() {
           "clinic-notes",
           "clinic-meals",
           "clinic-labs",
+          "clinic-clinical",
         ])
           void qc.invalidateQueries({ queryKey: [k, clientId] });
       }}
@@ -118,7 +121,8 @@ export default function ClinicClientDetail() {
           {section === "overview" && <ClientOverview client={c} />}
           {section === "meals" && <ClientMeals clientId={c.clientId} />}
           {section === "labs" && <ClientLabs clientId={c.clientId} />}
-          {section === "measurements" && <ClientMeasurements clientId={c.clientId} />}
+          {section === "profile" && <ClientProfileSection client={c} />}
+          {section === "measurements" && <ClientMeasurements clientId={c.clientId} profile={c} />}
           {section === "photos" && <ClientPhotos clientId={c.clientId} clientName={c.fullName} />}
           {section === "plan" && (
             <ClientPlan clientId={c.clientId} clientName={c.fullName} targets={c.targets} />

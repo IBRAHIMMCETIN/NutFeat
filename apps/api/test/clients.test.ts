@@ -284,6 +284,51 @@ describe("PATCH /api/clients/:clientId/profile", () => {
   });
 });
 
+describe("PATCH /api/clients/:clientId/profile — genişletilmiş alanlar", () => {
+  it("ad, başlangıç/hedef kilo, anamnez ve su/adım hedefleri kaydedilir; diğer hedefler korunur", async () => {
+    const { app, mem } = setup();
+    const res = await app.handle(
+      post(
+        "/api/clients/clientX/profile",
+        {
+          fullName: "Ali Demir Yeni",
+          startWeightKg: 92,
+          targetWeightKg: 78,
+          medicalNotes: "Hipotiroidi, levotiroksin",
+          dailyWaterMl: 3000,
+          dailySteps: 10000,
+        },
+        "dietitianA",
+        "PATCH",
+      ),
+    );
+    expect(res.status).toBe(200);
+    const item = mem.getItem("TENANT#tenantA", "CLIENT#clientX");
+    expect(item).toMatchObject({
+      fullName: "Ali Demir Yeni",
+      startWeightKg: 92,
+      targetWeightKg: 78,
+      medicalNotes: "Hipotiroidi, levotiroksin",
+      targets: { ...targets, waterMl: 3000, steps: 10000 },
+    });
+    expect(item).not.toHaveProperty("dailyWaterMl");
+  });
+
+  it("danışan kendi bilgilerini düzenler; boş anamnez kaldırılır, aralık dışı değer 400", async () => {
+    const { app, mem } = setup();
+    await app.handle(post("/api/clients/clientX/profile", { medicalNotes: "Astım" }, "clientX", "PATCH"));
+    await app.handle(post("/api/clients/clientX/profile", { medicalNotes: "" }, "clientX", "PATCH"));
+    expect(mem.getItem("TENANT#tenantA", "CLIENT#clientX")).not.toHaveProperty("medicalNotes");
+    expect(
+      (await app.handle(post("/api/clients/clientX/profile", { dailyWaterMl: 50 }, "clientX", "PATCH")))
+        .status,
+    ).toBe(400);
+    expect(
+      (await app.handle(post("/api/clients/clientX/profile", { fullName: " " }, "clientX", "PATCH"))).status,
+    ).toBe(400);
+  });
+});
+
 describe("GET /api/clients/:clientId/clinical-targets", () => {
   it("profil eksikse eksik alanları döner", async () => {
     const { app } = setup();

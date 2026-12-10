@@ -72,12 +72,7 @@ export interface ClinicalMeasurementInput {
 }
 
 export type ClinicalMissingField =
-  | "weightKg"
-  | "gender"
-  | "birthDate"
-  | "heightCm"
-  | "activityLevel"
-  | "goal";
+  "weightKg" | "gender" | "birthDate" | "heightCm" | "activityLevel" | "goal";
 
 export interface ClinicalNutritionTargets {
   formula: BmrFormula;
@@ -98,8 +93,7 @@ export interface ClinicalNutritionTargets {
 }
 
 export type ClinicalNutritionResult =
-  | { ok: true; targets: ClinicalNutritionTargets }
-  | { ok: false; missing: ClinicalMissingField[] };
+  { ok: true; targets: ClinicalNutritionTargets } | { ok: false; missing: ClinicalMissingField[] };
 
 /** Doğum tarihinden (YYYY-MM-DD) referans güne göre tam yaş. */
 export function ageFromBirthDate(birthDate: string, referenceDate: string): number {

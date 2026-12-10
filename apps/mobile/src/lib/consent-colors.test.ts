@@ -27,9 +27,13 @@ describe("Klinik Modu aksiyon düğmeleri (Yorumla ve Onayla vb.)", () => {
     it(`${variant}: hiçbir durumda beyaz-üzeri-beyaz değil, yazı okunur`, () => {
       for (const [state, c] of Object.entries(states)) {
         expect(c.fg.toLowerCase(), `${variant}.${state}`).not.toBe(c.bg.toLowerCase());
-        expect(contrastRatio(c.fg, c.bg), `${variant}.${state}`).toBeGreaterThanOrEqual(state === "inactive" ? 3 : 4.5);
+        expect(contrastRatio(c.fg, c.bg), `${variant}.${state}`).toBeGreaterThanOrEqual(
+          state === "inactive" ? 3 : 4.5,
+        );
         // Krem kart zemininden (#FDFBF7) dolgu ya da çerçeveyle ayrışır.
-        expect(Math.max(contrastRatio(c.bg, "#FDFBF7"), contrastRatio(c.border, "#FDFBF7"))).toBeGreaterThan(1.2);
+        expect(Math.max(contrastRatio(c.bg, "#FDFBF7"), contrastRatio(c.border, "#FDFBF7"))).toBeGreaterThan(
+          1.2,
+        );
       }
     });
   }

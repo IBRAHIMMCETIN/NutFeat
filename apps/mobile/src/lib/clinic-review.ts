@@ -10,8 +10,14 @@ import {
   type CreateDietPlanInput,
   type DailyTargets,
   type DietPlan,
+  type Food,
+  type MacroTotals,
   type MealType,
   type UpdateClientTargetsInput,
+  ZERO_MACROS,
+  calculateItemMacros,
+  portionGrams,
+  sumMacroTotals,
 } from "@nutfeat/shared";
 import { parseDecimalTr } from "./clinic";
 
@@ -100,12 +106,33 @@ export function targetsFormToInput(
 
 // --- Diyet planı taslağı ------------------------------------------------------------------
 
+/** Canlı makro hesabı için taslağa bağlanan katalog besini (100 g değerleri + porsiyonlar). */
+export type PlanDraftFood = Pick<
+  Food,
+  | "foodId"
+  | "name"
+  | "displayLabel"
+  | "per100g"
+  | "weightState"
+  | "requiresCooking"
+  | "portions"
+  | "unit"
+  | "measure"
+>;
+
 export interface PlanItemDraft {
   key: string;
   foodId?: string;
   name: string;
+  /** Gram/ml girişi (porsiyon seçiliyse yok sayılır). */
   grams: string;
   measure?: "g" | "ml";
+  /** Adet + boyut seçimi (yumurta L, dilim ekmek…); sunucu gramı katalog porsiyonundan hesaplar. */
+  portion?: { key: string; count: number } | null;
+  /** Katalog besini yüklendiyse canlı kalori/makro hesaplanır; serbest metin kalemde yoktur. */
+  food?: PlanDraftFood;
+  /** Kalem notu (ör. "haşlanmış", "1 kase"). */
+  note?: string;
 }
 
 export interface PlanMealDraft {
@@ -147,6 +174,19 @@ const DEFAULT_SPLIT: Record<MealType, number> = {
 let itemSeq = 0;
 export const newItemKey = () => `item-${Date.now()}-${++itemSeq}`;
 
+/** Plan kalemi → taslak kalemi (porsiyon seçimi ve kalem notu korunur). */
+export function planItemToDraft(it: DietPlan["meals"][number]["items"][number]): PlanItemDraft {
+  return {
+    key: newItemKey(),
+    ...(it.foodId ? { foodId: it.foodId } : {}),
+    name: it.name,
+    grams: fmt(it.grams),
+    ...(it.measure ? { measure: it.measure } : {}),
+    ...(it.portion ? { portion: { key: it.portion.key, count: it.portion.count } } : {}),
+    ...(it.note ? { note: it.note } : {}),
+  };
+}
+
 /** Aktif plan varsa onu, yoksa danışan hedeflerine göre varsayılan 5 öğünlü taslağı üretir. */
 export function planDraftFrom(
   plan: DietPlan | null | undefined,
@@ -176,13 +216,7 @@ export function planDraftFrom(
           scheduledTime: m.scheduledTime,
           targetKcal: String(m.targetKcal),
           note: m.note ?? "",
-          items: m.items.map((it) => ({
-            key: newItemKey(),
-            ...(it.foodId ? { foodId: it.foodId } : {}),
-            name: it.name,
-            grams: fmt(it.grams),
-            ...(it.measure ? { measure: it.measure } : {}),
-          })),
+          items: m.items.map(planItemToDraft),
         };
       }
       return {
@@ -224,11 +258,19 @@ export function planDraftToInput(
         targetKcal: num(m.targetKcal || "0", "Öğün kalorisi", true),
         items: m.items
           .filter((i) => i.name.trim())
-          .map((i) => ({
-            ...(i.foodId ? { foodId: i.foodId } : {}),
-            name: i.name.trim(),
-            grams: num(i.grams, `${i.name} miktarı`),
-          })),
+          .map((i) => {
+            // Porsiyonlu kalemde gram, porsiyondan türetilir (sunucu da aynı kuralla yeniden hesaplar).
+            const grams =
+              i.foodId && i.portion && i.food ? planItemGrams(i) : num(i.grams, `${i.name} miktarı`);
+            if (!(grams > 0)) throw new Error(`${i.name} için miktar girin`);
+            return {
+              ...(i.foodId ? { foodId: i.foodId } : {}),
+              name: i.name.trim(),
+              grams,
+              ...(i.foodId && i.portion ? { portion: { key: i.portion.key, count: i.portion.count } } : {}),
+              ...(i.note?.trim() ? { note: i.note.trim() } : {}),
+            };
+          }),
         ...(m.note.trim() ? { note: m.note.trim() } : {}),
       }));
     if (meals.length === 0) return { error: "En az bir öğün seçin" };
@@ -245,6 +287,53 @@ export function planDraftToInput(
     return { error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+/** Kalemin etkin gramı: porsiyon seçildiyse adet × porsiyon gramı, değilse girilen gram. */
+export function planItemGrams(item: Pick<PlanItemDraft, "grams" | "portion" | "food">): number {
+  if (item.portion && item.food) {
+    const option = item.food.portions?.find((p) => p.key === item.portion!.key);
+    if (option) return portionGrams(option, item.portion.count);
+  }
+  const g = parseDecimalTr(item.grams);
+  return g === undefined || Number.isNaN(g) ? 0 : g;
+}
+
+/** Kalemin anlık kalori/makrosu (yalnızca katalog besini yüklü kalemler; serbest metin → `null`). */
+export function planItemMacros(item: PlanItemDraft): MacroTotals | null {
+  if (!item.food) return null;
+  const g = planItemGrams(item);
+  return g > 0 ? calculateItemMacros(item.food.per100g, g) : ZERO_MACROS;
+}
+
+/** Öğün toplam kalori & makrosu — API ile aynı deterministik motor (packages/shared). */
+export function planMealMacros(meal: Pick<PlanMealDraft, "items">): MacroTotals {
+  return sumMacroTotals(meal.items.map(planItemMacros).filter((m): m is MacroTotals => m !== null));
+}
+
+/** Günlük toplam: yalnızca plana dahil (açık) öğünler. */
+export function planDayMacros(draft: Pick<PlanDraft, "meals">): MacroTotals {
+  return sumMacroTotals(draft.meals.filter((m) => m.enabled).map(planMealMacros));
+}
+
+/** Taslağa katalog besinlerini bağlar (aktif plandan yüklenen kalemler için `foodsByIds` sonucu). */
+export function hydratePlanDraft(draft: PlanDraft, foods: readonly PlanDraftFood[]): PlanDraft {
+  const byId = new Map(foods.map((f) => [f.foodId, f]));
+  return {
+    ...draft,
+    meals: draft.meals.map((m) => ({
+      ...m,
+      items: m.items.map((i) => {
+        const food = i.foodId && !i.food ? byId.get(i.foodId) : undefined;
+        return food ? { ...i, food } : i;
+      }),
+    })),
+  };
+}
+
+/** Taslaktaki, henüz besin bilgisi yüklenmemiş katalog kalemlerinin kimlikleri. */
+export const unhydratedFoodIds = (draft: PlanDraft): string[] => [
+  ...new Set(draft.meals.flatMap((m) => m.items.filter((i) => i.foodId && !i.food).map((i) => i.foodId!))),
+];
 
 /** Planlanan öğünlerin toplam hedef kalorisi (günlük hedefle karşılaştırma için). */
 export const plannedKcalTotal = (draft: PlanDraft) =>

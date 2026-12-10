@@ -44,7 +44,8 @@ export function ClientPlan({
 }) {
   const { api } = useAuth();
   const router = useRouter();
-  const openEditor = () => router.push(`/clinic/plan-editor/${clientId}` as never);
+  const openEditor = (mode: "new" | "edit") =>
+    router.push(`/clinic/plan-editor/${clientId}?mode=${mode}` as never);
   const plan = useQuery({
     queryKey: ["clinic-plan", clientId],
     queryFn: async () => {
@@ -68,7 +69,7 @@ export function ClientPlan({
           Öğün saatli ve kalori hedefli ilk planı buradan oluşturun; yayınlandığında danışanın ekranına anında
           düşer.
         </EmptyBlock>
-        <ClinicButton title="Yeni Plan Oluştur" icon="plus" onPress={openEditor} />
+        <ClinicButton title="Yeni Diyet Planı Yaz" icon="plus" onPress={() => openEditor("new")} />
       </View>
     );
   }
@@ -78,7 +79,15 @@ export function ClientPlan({
       {targetsCard}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <ClinicButton title="Planı Düzenle" icon="edit-3" onPress={openEditor} />
+          <ClinicButton
+            title="Yeni Diyet Planı Yaz"
+            icon="plus"
+            variant="secondary"
+            onPress={() => openEditor("new")}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <ClinicButton title="Mevcut Planı Düzenle" icon="edit-3" onPress={() => openEditor("edit")} />
         </View>
       </View>
       <ClinicCard>

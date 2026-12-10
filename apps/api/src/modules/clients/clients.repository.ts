@@ -8,6 +8,7 @@ import {
   type ClientProfile,
   type CreateClientInput,
   type DailySummaryMetrics,
+  type DailyTargets,
   type UpdateClientProfileInput,
   type UpdateClientTargetsInput,
 } from "@nutfeat/shared";
@@ -86,6 +87,16 @@ function dietaryFieldsOf(input: CreateClientInput): Partial<ClientProfile> {
   if (input.allergens?.length) out.allergens = input.allergens;
   if (input.dislikedFoods?.length) out.dislikedFoods = input.dislikedFoods;
   if (input.dietaryNotes) out.dietaryNotes = input.dietaryNotes;
+  return out;
+}
+
+/** Profil güncellemesindeki `dailyWaterMl`/`dailySteps` → `{ waterMl, steps }` (yalnızca gönderilenler). */
+export function profileTargetPatch(
+  input: Pick<UpdateClientProfileInput, "dailyWaterMl" | "dailySteps">,
+): Partial<Pick<DailyTargets, "waterMl" | "steps">> {
+  const out: Partial<Pick<DailyTargets, "waterMl" | "steps">> = {};
+  if (input.dailyWaterMl !== undefined) out.waterMl = input.dailyWaterMl;
+  if (input.dailySteps !== undefined) out.steps = input.dailySteps;
   return out;
 }
 
@@ -192,9 +203,11 @@ export class ClientsRepository {
     now: string,
     options: { markDietaryCompleted?: boolean } = {},
   ): Promise<ClientProfile> {
-    const fields: Record<string, unknown> = { ...input };
+    const { dailyWaterMl, dailySteps, ...rest } = input;
+    const fields: Record<string, unknown> = { ...rest };
     // Boş not, notu kaldırmak demektir.
     if (fields.dietaryNotes === "") fields.dietaryNotes = null;
+    if (fields.medicalNotes === "") fields.medicalNotes = null;
     if (options.markDietaryCompleted) fields.dietaryCompletedAt = now;
     const names: Record<string, string> = { "#updatedAt": "updatedAt" };
     const values: Record<string, unknown> = { ":now": now };
@@ -210,6 +223,16 @@ export class ClientsRepository {
         sets.push(`#f${i} = :f${i}`);
       }
     });
+    // Günlük su/adım hedefleri profilin `targets` haritasına yazılır (diğer hedefler korunur).
+    const targetPatch = profileTargetPatch({ dailyWaterMl, dailySteps });
+    if (Object.keys(targetPatch).length) {
+      names["#targets"] = "targets";
+      Object.entries(targetPatch).forEach(([key, value], i) => {
+        names[`#tg${i}`] = key;
+        values[`:tg${i}`] = value;
+        sets.push(`#targets.#tg${i} = :tg${i}`);
+      });
+    }
     const attrs = await this.db.update({
       Key: keys.clientProfile(tenantId, clientId),
       UpdateExpression: `SET ${sets.join(", ")}${removes.length ? ` REMOVE ${removes.join(", ")}` : ""}`,
