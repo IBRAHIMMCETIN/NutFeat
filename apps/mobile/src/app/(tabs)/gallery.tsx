@@ -6,6 +6,7 @@ import { DietitianComment, ReviewBadge } from "../../components/Review";
 import { GalleryTileSkeleton } from "../../components/Skeleton";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../../components/ui";
 import { useMealHistory } from "../../lib/queries";
+import { ClientTopBar } from "../../components/ProfileAvatarButton";
 
 function dateLabel(iso: string) {
   return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }).format(
@@ -21,6 +22,7 @@ export default function GalleryScreen() {
 
   return (
     <Screen>
+      <ClientTopBar />
       <View className="gap-1 pt-2">
         <Eyebrow>Galeri</Eyebrow>
         <Heading className="text-3xl">Öğün Fotoğraflarım</Heading>

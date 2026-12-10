@@ -1,6 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import {
   CONSENT_LABELS_TR,
+  NUTRITION_GOAL_LABELS_TR,
+  ageFromBirthDate,
+  compareMeasurementsChronologically,
+  isoDateInTimeZone,
   type ClientConsentType,
   type ClientProfile,
   type NotificationPrefs,
@@ -9,6 +13,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
+import type { ComponentProps } from "react";
 import { Alert, Platform, Pressable, Switch, Text, View } from "react-native";
 import { Avatar } from "../components/Avatar";
 import { BrandMark } from "../components/Brand";
@@ -17,9 +22,11 @@ import { PersonalInfoCard } from "../components/PersonalInfoCard";
 import { Body, Card, ErrorText, Eyebrow, Heading, Screen, softList } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { successHaptic, tapHaptic } from "../lib/haptics";
-import { useClientId, useMe, useToday } from "../lib/queries";
+import { useClientId, useMe, useMeasurements, useToday } from "../lib/queries";
 import { healthProvider, useHealthLinkEnabled, useHealthSync, useToggleHealthLink } from "../lib/health";
 import { fileSize, putFileToS3 } from "../lib/upload";
+
+type FeatherName = ComponentProps<typeof Feather>["name"];
 
 const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
   { key: "mealReminders", label: "Öğün hatırlatıcıları", hint: "Plandaki öğün saatlerinde" },
@@ -32,18 +39,28 @@ const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[]
   },
 ];
 
-/** Profil fotoğrafı: kare kırpılmış, 512 px JPEG (~80 KB) olarak doğrudan S3'e yüklenir. */
-async function pickAvatar(): Promise<string | null> {
-  if (Platform.OS === "ios") {
+type AvatarSource = "camera" | "library";
+
+/** Profil fotoğrafı (kamera veya galeri): kare kırpılmış, 512 px JPEG (~80 KB) olarak doğrudan S3'e yüklenir. */
+async function pickAvatar(source: AvatarSource): Promise<string | null> {
+  if (source === "camera") {
+    const p = await ImagePicker.requestCameraPermissionsAsync();
+    if (!p.granted) throw new Error("Kamera izni verilmedi.");
+  } else if (Platform.OS === "ios") {
     const p = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!p.granted) throw new Error("Fotoğraf erişim izni verilmedi.");
   }
-  const res = await ImagePicker.launchImageLibraryAsync({
+  const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ["images"],
     allowsEditing: true,
     aspect: [1, 1],
     quality: 1,
-  });
+    exif: false,
+  };
+  const res =
+    source === "camera"
+      ? await ImagePicker.launchCameraAsync({ ...options, cameraType: ImagePicker.CameraType.front })
+      : await ImagePicker.launchImageLibraryAsync(options);
   const asset = res.canceled ? undefined : res.assets[0];
   if (!asset) return null;
   const ctx = ImageManipulator.manipulate(asset.uri);
@@ -52,17 +69,36 @@ async function pickAvatar(): Promise<string | null> {
   return saved.uri;
 }
 
+const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+
+/** Profil özeti satırı (ikon + etiket + değer). */
+function InfoRow({ icon, label, value }: { icon: FeatherName; label: string; value: string }) {
+  return (
+    <View style={softList.item}>
+      <Feather name={icon} size={16} color="#9C7A47" />
+      <View style={softList.text}>
+        <Body className="text-xs leading-[18px]">{label}</Body>
+        <Text className="font-sans-medium text-sm leading-5 text-text-primary" selectable>
+          {value}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const { api, signOut, state } = useAuth();
   const router = useRouter();
   const qc = useQueryClient();
   const me = useMe();
+  const measurements = useMeasurements();
   const profile = me.data?.profile as ClientProfile | null | undefined;
   const name = profile?.fullName ?? (state.status === "signedIn" ? state.user.name : "");
 
   const avatar = useMutation({
-    mutationFn: async () => {
-      const uri = await pickAvatar();
+    mutationFn: async (source: AvatarSource | "remove") => {
+      if (source === "remove") return api.setAvatar(null);
+      const uri = await pickAvatar(source);
       if (!uri) return null;
       const sizeBytes = await fileSize(uri);
       const ticket = await api.avatarUploadUrl({ mimeType: "image/jpeg", sizeBytes });
@@ -74,6 +110,37 @@ export default function ProfileScreen() {
       void qc.invalidateQueries({ queryKey: ["me"] });
     },
   });
+  const chooseAvatar = () => {
+    tapHaptic();
+    Alert.alert("Profil fotoğrafı", "Yeni fotoğrafı nereden eklemek istersiniz?", [
+      { text: "Kamera ile çek", onPress: () => avatar.mutate("camera") },
+      { text: "Galeriden seç", onPress: () => avatar.mutate("library") },
+      ...(me.data?.avatarUrl
+        ? [
+            {
+              text: "Fotoğrafı kaldır",
+              style: "destructive" as const,
+              onPress: () => avatar.mutate("remove"),
+            },
+          ]
+        : []),
+      { text: "Vazgeç", style: "cancel" as const },
+    ]);
+  };
+  const confirmSignOut = () =>
+    Alert.alert(
+      "Güvenli çıkış",
+      "Oturumunuz bu cihazda kapatılacak ve önbellekteki verileriniz temizlenecek.",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        { text: "Çıkış yap", style: "destructive", onPress: () => void signOut() },
+      ],
+    );
+  const dietitian = me.data?.dietitian ?? null;
+  const age = profile?.birthDate ? ageFromBirthDate(profile.birthDate, isoDateInTimeZone(new Date())) : null;
+  const latestWeight = [...(measurements.data?.items ?? [])]
+    .sort(compareMeasurementsChronologically)
+    .at(-1)?.weightKg;
   const prefs = useMutation({
     mutationFn: (patch: Partial<NotificationPrefs>) => api.updateNotificationPrefs(patch),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["me"] }),
@@ -94,10 +161,9 @@ export default function ProfileScreen() {
 
       <Card className="items-center gap-3 py-8">
         <Pressable
-          onPress={() => {
-            tapHaptic();
-            avatar.mutate();
-          }}
+          onPress={chooseAvatar}
+          accessibilityRole="button"
+          accessibilityLabel="Profil fotoğrafını değiştir"
         >
           <Avatar name={name} uri={me.data?.avatarUrl} size="xl" />
           <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-offwhite bg-accent-gold-dark">
@@ -105,9 +171,74 @@ export default function ProfileScreen() {
           </View>
         </Pressable>
         <Text className="font-serif text-2xl text-text-primary">{name}</Text>
-        <Body className="text-xs">{profile?.email}</Body>
+        {profile?.goal && (
+          <View className="rounded-full border border-accent-gold/50 bg-champagne px-3 py-1">
+            <Text className="font-sans-medium text-xs text-accent-gold-dark">
+              {NUTRITION_GOAL_LABELS_TR[profile.goal]}
+            </Text>
+          </View>
+        )}
         {avatar.isPending && <Body className="text-xs">Fotoğraf yükleniyor…</Body>}
         <ErrorText error={avatar.error} />
+        <View className="w-full flex-row gap-2 pt-2">
+          {(
+            [
+              ["Boy", profile?.heightCm ? `${nf1.format(profile.heightCm)} cm` : "—"],
+              ["Yaş", age != null ? String(age) : "—"],
+              ["Güncel kilo", latestWeight != null ? `${nf1.format(latestWeight)} kg` : "—"],
+            ] as const
+          ).map(([k, v]) => (
+            <View
+              key={k}
+              className="flex-1 items-center gap-0.5 rounded-2xl border border-hairline bg-ivory py-3"
+            >
+              <Body className="text-[11px]">{k}</Body>
+              <Text className="font-serif text-lg text-text-primary">{v}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <Card className="gap-3">
+        <Text className="font-serif text-lg text-text-primary">İletişim Bilgileri</Text>
+        <View style={softList.stack}>
+          <InfoRow icon="mail" label="E-posta" value={profile?.email ?? "—"} />
+          <InfoRow icon="phone" label="Telefon" value={profile?.phone?.trim() || "Eklenmemiş"} />
+        </View>
+        <Body className="text-xs leading-[18px]">
+          E-posta adresiniz giriş bilginizdir; değişiklik için diyetisyeninizle iletişime geçin.
+        </Body>
+      </Card>
+
+      <Card className="gap-3">
+        <Text className="font-serif text-lg text-text-primary">Diyetisyenim & Kliniğim</Text>
+        {dietitian ? (
+          <>
+            <View className="flex-row items-center gap-3">
+              <Avatar name={dietitian.name} uri={dietitian.avatarUrl} size="lg" />
+              <View className="flex-1 gap-0.5">
+                <Text className="font-sans-semibold text-base text-text-primary">{dietitian.name}</Text>
+                {dietitian.title && <Body className="text-xs">{dietitian.title}</Body>}
+                {dietitian.clinicName && (
+                  <View className="flex-row items-center gap-1">
+                    <Feather name="map-pin" size={12} color="#9C7A47" />
+                    <Body className="text-xs">{dietitian.clinicName}</Body>
+                  </View>
+                )}
+              </View>
+            </View>
+            <Pressable
+              onPress={() => router.push("/messages")}
+              accessibilityRole="button"
+              className="flex-row items-center justify-center gap-2 rounded-2xl border border-hairline bg-champagne py-3"
+            >
+              <Feather name="message-circle" size={16} color="#9C7A47" />
+              <Text className="font-sans-semibold text-sm text-accent-gold-dark">Diyetisyenime Yaz</Text>
+            </Pressable>
+          </>
+        ) : (
+          <Body className="text-xs">Bağlı diyetisyen bilgisi bulunamadı.</Body>
+        )}
       </Card>
 
       <PersonalInfoCard profile={profile} />
@@ -147,8 +278,14 @@ export default function ProfileScreen() {
 
       <PrivacyCard />
 
-      <Pressable onPress={() => void signOut()} className="items-center py-3">
-        <Text className="font-sans text-sm text-status-danger">Çıkış yap</Text>
+      <Pressable
+        onPress={confirmSignOut}
+        accessibilityRole="button"
+        accessibilityLabel="Güvenli çıkış"
+        className="flex-row items-center justify-center gap-2 rounded-2xl border border-status-danger/30 bg-status-danger/10 py-4"
+      >
+        <Feather name="log-out" size={16} color="#B86B63" />
+        <Text className="font-sans-semibold text-sm text-status-danger">Güvenli Çıkış</Text>
       </Pressable>
     </Screen>
   );

@@ -33,7 +33,7 @@ import {
 import { useHealthSync } from "../../lib/health";
 import { NextAppointmentCard } from "../../components/NextAppointmentCard";
 import { Avatar } from "../../components/Avatar";
-import { BrandBar } from "../../components/Brand";
+import { ClientTopBar } from "../../components/ProfileAvatarButton";
 
 const WATER_STEPS = [200, 250, 500] as const;
 const stepsFmt = (n: number) => n.toLocaleString("tr-TR");
@@ -94,17 +94,7 @@ export default function HomeScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={() => void onRefresh()}>
-      <BrandBar />
-      <View className="flex-row items-center gap-3">
-        <Pressable onPress={() => router.push("/profile")} accessibilityLabel="Profilim">
-          <Avatar name={profile?.fullName ?? firstName ?? "N"} uri={me.data?.avatarUrl} size="md" />
-        </Pressable>
-        <View className="flex-1">
-          <Text className="font-serif text-2xl text-text-primary">
-            {greetingFor(now)}, {firstName}
-          </Text>
-          <Body className="text-xs">{longDateTr(now)}</Body>
-        </View>
+      <ClientTopBar>
         <Pressable
           onPress={() => router.push("/messages")}
           hitSlop={10}
@@ -133,6 +123,14 @@ export default function HomeScreen() {
             </View>
           )}
         </Pressable>
+      </ClientTopBar>
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1">
+          <Text className="font-serif text-2xl text-text-primary">
+            {greetingFor(now)}, {firstName}
+          </Text>
+          <Body className="text-xs">{longDateTr(now)}</Body>
+        </View>
       </View>
 
       {dietitian && (

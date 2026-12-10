@@ -6,7 +6,7 @@ import { ChatThread } from "../../../components/ChatThread";
 import { clinic } from "../../../components/clinic/ClinicUI";
 import { useAuth } from "../../../lib/auth";
 
-/** Klinik Modu: danışanla 1-1 mesajlaşma (15 sn yoklama; açıkken gelenler okundu sayılır). */
+/** Klinik Modu: danışanla 1-1 mesajlaşma (2 sn canlı yoklama; açıkken gelenler okundu sayılır). */
 export default function ClinicChatScreen() {
   const { clientId = "" } = useLocalSearchParams<{ clientId: string }>();
   const { api } = useAuth();

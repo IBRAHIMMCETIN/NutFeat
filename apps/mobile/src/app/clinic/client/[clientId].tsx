@@ -3,6 +3,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Avatar } from "../../../components/Avatar";
+import { ClientLabs } from "../../../components/clinic/ClientLabs";
+import { ClientMeals } from "../../../components/clinic/ClientMeals";
 import { ClientMeasurements } from "../../../components/clinic/ClientMeasurements";
 import { ClientNotes } from "../../../components/clinic/ClientNotes";
 import { ClientOverview } from "../../../components/clinic/ClientOverview";
@@ -23,14 +25,19 @@ import { goalLabel } from "../../../lib/clinic";
 
 const SECTIONS = [
   { key: "overview", label: "Özet" },
-  { key: "measurements", label: "Ölçümler" },
-  { key: "photos", label: "Fotoğraflar" },
-  { key: "plan", label: "Diyet Planı" },
+  { key: "meals", label: "Öğün İnceleme" },
+  { key: "labs", label: "Tahliller" },
+  { key: "plan", label: "Plan & Hedefler" },
+  { key: "measurements", label: "Tanita & Ölçümler" },
+  { key: "photos", label: "Gelişim Fotoğrafları" },
   { key: "notes", label: "Klinik Notlar" },
 ] as const;
 type Section = (typeof SECTIONS)[number]["key"];
 
-/** Danışan Detayı: günlük takip, ölçümler, gelişim fotoğrafları, aktif plan, tercihler ve klinik notlar. */
+/**
+ * Danışan Detayı: günlük takip, öğün inceleme & onay, tahlil değerlendirme, plan & hedef yönetimi,
+ * Tanita ölçümleri, gelişim fotoğrafları (filigranlı) ve klinik notlar.
+ */
 export default function ClinicClientDetail() {
   const { clientId = "", section: initial } = useLocalSearchParams<{ clientId: string; section?: string }>();
   const { api } = useAuth();
@@ -54,6 +61,8 @@ export default function ClinicClientDetail() {
           "clinic-photos",
           "clinic-plan",
           "clinic-notes",
+          "clinic-meals",
+          "clinic-labs",
         ])
           void qc.invalidateQueries({ queryKey: [k, clientId] });
       }}
@@ -107,9 +116,13 @@ export default function ClinicClientDetail() {
           </ScrollView>
 
           {section === "overview" && <ClientOverview client={c} />}
+          {section === "meals" && <ClientMeals clientId={c.clientId} />}
+          {section === "labs" && <ClientLabs clientId={c.clientId} />}
           {section === "measurements" && <ClientMeasurements clientId={c.clientId} />}
           {section === "photos" && <ClientPhotos clientId={c.clientId} clientName={c.fullName} />}
-          {section === "plan" && <ClientPlan clientId={c.clientId} clientName={c.fullName} />}
+          {section === "plan" && (
+            <ClientPlan clientId={c.clientId} clientName={c.fullName} targets={c.targets} />
+          )}
           {section === "notes" && <ClientNotes clientId={c.clientId} />}
         </>
       )}

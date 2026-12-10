@@ -8,6 +8,7 @@ import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "..
 import { catalogItems, useQuickPlanLog } from "../../lib/day-mutations";
 import { mealLabel } from "../../lib/day";
 import { useActivePlan, useToday } from "../../lib/queries";
+import { ClientTopBar } from "../../components/ProfileAvatarButton";
 
 /** Günlük Diyet Planım: öğün saatleri, kalori hedefleri, öğün bazlı makro toplamları ve besin/gramajlar. */
 export default function MealsScreen() {
@@ -19,6 +20,7 @@ export default function MealsScreen() {
 
   return (
     <Screen>
+      <ClientTopBar />
       <View className="gap-1 pt-2">
         <Eyebrow>Diyet Planım</Eyebrow>
         <Heading className="text-3xl">{plan.data?.title ?? "Günlük Diyet Planım"}</Heading>

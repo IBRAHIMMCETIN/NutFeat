@@ -25,6 +25,7 @@ import {
 import { useAuth } from "../../lib/auth";
 import { successHaptic, tapHaptic } from "../../lib/haptics";
 import { useClientId, useMeasurements } from "../../lib/queries";
+import { ClientTopBar } from "../../components/ProfileAvatarButton";
 
 const METRICS: { key: MeasurementMetric; label: string; unit: string; goodWhenDown: boolean }[] = [
   { key: "weightKg", label: "Kilo", unit: "kg", goodWhenDown: true },
@@ -124,6 +125,7 @@ export default function MeasurementsScreen() {
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen>
+        <ClientTopBar />
         <View className="flex-row items-end justify-between pt-2">
           <View className="gap-1">
             <Eyebrow>Gelişim</Eyebrow>

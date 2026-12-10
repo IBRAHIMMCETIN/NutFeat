@@ -34,4 +34,27 @@ describe("marka varlıkları", () => {
     expect(expo.android.adaptiveIcon.backgroundColor).toBe("#FAF4EC");
     expect(splashPlugin[1].backgroundColor).toBe("#FAF4EC");
   });
+
+  it("splash: logo kırpılmadan ortalı (contain), Android 12+ yuvarlak maskeye göre ayrı dolgulu görsel", () => {
+    const splash = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === "expo-splash-screen") as [
+      string,
+      {
+        resizeMode: string;
+        backgroundColor: string;
+        image: string;
+        ios: { resizeMode: string; image: string; backgroundColor: string };
+        android: { resizeMode: string; image: string; imageWidth: number; backgroundColor: string };
+      },
+    ];
+    const cfg = splash[1];
+    for (const c of [cfg, cfg.ios, cfg.android]) {
+      expect(c.resizeMode).toBe("contain");
+      expect(c.backgroundColor).toBe("#FAF4EC");
+      expect(existsSync(new URL(c.image, root)), c.image).toBe(true);
+    }
+    // Android 12+ splash ikonu 288 dp tuvalde ~192 dp daireyle maskelenir: logo bu daireye sığacak
+    // şekilde geniş saydam dolgulu ayrı bir görselden çizilir.
+    expect(cfg.android.image).not.toBe(cfg.image);
+    expect(cfg.android.imageWidth).toBe(288);
+  });
 });

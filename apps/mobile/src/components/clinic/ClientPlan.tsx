@@ -1,9 +1,13 @@
 import { MEAL_TYPE_LABELS_TR, planDisplayTitle } from "@nutfeat/shared";
 import { ApiError } from "@nutfeat/shared/client";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import type { DailyTargets } from "@nutfeat/shared";
 import { Text, View } from "react-native";
 import { useAuth } from "../../lib/auth";
+import { ClientTargets } from "./ClientTargets";
 import {
+  ClinicButton,
   ClinicCard,
   EmptyBlock,
   ErrorNote,
@@ -25,9 +29,22 @@ const longDate = (iso: string) =>
     timeZone: "UTC",
   }).format(new Date(`${iso}T12:00:00Z`));
 
-/** Danışan detayı "Plan": aktif diyet planı (öğün saatleri, hedef kaloriler, besinler). Düzenleme web panelindedir. */
-export function ClientPlan({ clientId, clientName }: { clientId: string; clientName: string }) {
+/**
+ * Danışan detayı "Plan & Hedefler": günlük hedef güncelleme, aktif diyet planı (öğün saatleri,
+ * hedef kaloriler, besinler) ve mobil plan editörüyle yeni plan / öğün atama.
+ */
+export function ClientPlan({
+  clientId,
+  clientName,
+  targets,
+}: {
+  clientId: string;
+  clientName: string;
+  targets: DailyTargets;
+}) {
   const { api } = useAuth();
+  const router = useRouter();
+  const openEditor = () => router.push(`/clinic/plan-editor/${clientId}` as never);
   const plan = useQuery({
     queryKey: ["clinic-plan", clientId],
     queryFn: async () => {
@@ -39,20 +56,31 @@ export function ClientPlan({ clientId, clientName }: { clientId: string; clientN
       }
     },
   });
+  const targetsCard = <ClientTargets clientId={clientId} targets={targets} />;
   if (plan.isLoading) return <Loading />;
   if (plan.error) return <ErrorNote error={plan.error} />;
   const p = plan.data;
   if (!p) {
     return (
-      <EmptyBlock icon="calendar" title="Henüz aktif diyet planı yok">
-        Öğün saatli ve kalori hedefli planı web panelindeki Plan Editörü ile yazabilirsiniz; yayınlandığında
-        danışanın ekranına anında düşer.
-      </EmptyBlock>
+      <View style={{ gap: 16 }}>
+        {targetsCard}
+        <EmptyBlock icon="calendar" title="Henüz aktif diyet planı yok">
+          Öğün saatli ve kalori hedefli ilk planı buradan oluşturun; yayınlandığında danışanın ekranına anında
+          düşer.
+        </EmptyBlock>
+        <ClinicButton title="Yeni Plan Oluştur" icon="plus" onPress={openEditor} />
+      </View>
     );
   }
   const t = p.dailyTargets;
   return (
     <View style={{ gap: 16 }}>
+      {targetsCard}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <ClinicButton title="Planı Düzenle" icon="edit-3" onPress={openEditor} />
+        </View>
+      </View>
       <ClinicCard>
         <Text className="font-serif text-text-primary" style={{ fontSize: 21 }}>
           {planDisplayTitle(p.title, clientName)}
@@ -106,7 +134,9 @@ export function ClientPlan({ clientId, clientName }: { clientId: string; clientN
             {m.note ? <Muted>{m.note}</Muted> : null}
           </ClinicCard>
         ))}
-      <Muted>Plan düzenleme ve PDF çıktısı web panelindeki Plan Editörü'nden yapılır.</Muted>
+      <Muted>
+        Düzenleme yeni plan sürümü olarak yayınlanır; önceki plan arşivlenir. PDF çıktısı web panelindedir.
+      </Muted>
     </View>
   );
 }

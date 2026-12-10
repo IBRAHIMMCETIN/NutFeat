@@ -20,6 +20,7 @@ import {
   Chip,
   ClinicButton,
   ClinicCard,
+  ConsentButton,
   EmptyBlock,
   ErrorNote,
   Loading,
@@ -200,7 +201,7 @@ export function PledgeSheet({ visible, onClose }: { visible: boolean; onClose: (
           </Text>
         </Pressable>
         <ErrorNote error={accept.error} />
-        <ClinicButton
+        <ConsentButton
           title="Onaylıyorum"
           icon="shield"
           disabled={!checked}

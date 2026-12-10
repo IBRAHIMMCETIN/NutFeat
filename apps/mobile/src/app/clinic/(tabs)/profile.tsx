@@ -226,7 +226,7 @@ export default function ClinicProfileScreen() {
         <Row
           icon="message-circle"
           title="Okunmamış mesaj rozetleri"
-          detail="Mesajlar sekmesinde 15 saniyede bir güncellenir"
+          detail="Sohbet açıkken mesajlar 2 sn'de bir canlı güncellenir; rozetler 15 sn'de bir"
         />
       </ClinicCard>
 

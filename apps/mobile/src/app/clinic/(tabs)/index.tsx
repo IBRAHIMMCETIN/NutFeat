@@ -30,16 +30,34 @@ import { tapHaptic } from "../../../lib/haptics";
 const nf0 = new Intl.NumberFormat("tr-TR");
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 
-function Kpi({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={[cs.card, { flex: 1, gap: 4, paddingHorizontal: 12, paddingVertical: 12 }]}>
+function Kpi({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
+  const body = (
+    <>
       <Text className="font-sans-medium text-text-secondary" style={{ fontSize: 11 }} numberOfLines={1}>
         {label}
       </Text>
-      <Text className="font-serif text-text-primary" style={{ fontSize: 22 }}>
-        {value}
-      </Text>
-    </View>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text className="font-serif text-text-primary" style={{ fontSize: 22 }}>
+          {value}
+        </Text>
+        {onPress && <Feather name="chevron-right" size={16} color={clinic.goldDark} />}
+      </View>
+    </>
+  );
+  const style = [cs.card, { flex: 1, gap: 4, paddingHorizontal: 12, paddingVertical: 12 }];
+  if (!onPress) return <View style={style}>{body}</View>;
+  return (
+    <Pressable
+      onPress={() => {
+        tapHaptic();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}. İnceleme kuyruğunu aç`}
+      style={[...style, { borderColor: clinic.gold }]}
+    >
+      {body}
+    </Pressable>
   );
 }
 
@@ -67,6 +85,7 @@ export default function ClinicClientsScreen() {
         <Kpi
           label="Bekleyen Öğün"
           value={dash.data ? `${dash.data.pendingMealsCount}${dash.data.pendingMealsCapped ? "+" : ""}` : "—"}
+          onPress={() => router.push("/clinic/reviews" as never)}
         />
         <Kpi
           label="Günlük Uyum"

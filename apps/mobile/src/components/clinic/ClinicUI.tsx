@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,6 +15,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { consentButtonColors } from "../../lib/consent-colors";
 import { tapHaptic } from "../../lib/haptics";
 
 /** Klinik Modu "Soft & Luxury" paleti: kum zemin, kırık beyaz kart, 16 px köşe, ince kum çerçeve. */
@@ -227,6 +228,71 @@ export function ClinicButton({
         <>
           {icon && <Feather name={icon} size={16} color={fg} />}
           <Text className="font-sans-semibold" style={{ color: fg, fontSize: 14 }}>
+            {title}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+/**
+ * Yüksek kontrastlı onay düğmesi: aktifken koyu bronz dolgu + krem yazı, pasifken (onay kutusu
+ * işaretlenmemişken) açık kum dolgu + koyu taupe yazı + ince çerçeve. Stil, NativeWind'in
+ * Pressable stil fonksiyonunu düşürme riskine karşı statik nesneyle verilir.
+ */
+export function ConsentButton({
+  title,
+  onPress,
+  disabled,
+  loading,
+  icon = "shield",
+}: {
+  title: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  icon?: IconName;
+}) {
+  const [pressed, setPressed] = useState(false);
+  const inactive = !!disabled;
+  const c = inactive
+    ? consentButtonColors.inactive
+    : pressed || loading
+      ? consentButtonColors.pressed
+      : consentButtonColors.active;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: inactive || !!loading, busy: !!loading }}
+      disabled={inactive || loading}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={() => {
+        tapHaptic();
+        onPress();
+      }}
+      style={{
+        minHeight: 48,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: c.border,
+        backgroundColor: c.bg,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+      }}
+    >
+      {loading ? (
+        <ActivityIndicator color={c.fg} />
+      ) : (
+        <>
+          <Feather name={icon} size={17} color={c.fg} />
+          <Text style={{ color: c.fg, fontSize: 15, fontFamily: "PlusJakartaSans_600SemiBold" }}>
             {title}
           </Text>
         </>

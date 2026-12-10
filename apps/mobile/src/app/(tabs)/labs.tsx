@@ -12,6 +12,7 @@ import { useAuth } from "../../lib/auth";
 import { successHaptic, tapHaptic } from "../../lib/haptics";
 import { useClientId, useLabs } from "../../lib/queries";
 import { fileSize, putFileToS3 } from "../../lib/upload";
+import { ClientTopBar } from "../../components/ProfileAvatarButton";
 
 type LabMime = "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
 interface PickedFile {
@@ -113,6 +114,7 @@ export default function LabsScreen() {
   return (
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen>
+        <ClientTopBar />
         <View className="gap-1 pt-2">
           <Eyebrow>Sağlık</Eyebrow>
           <Heading className="text-3xl">Tahlillerim</Heading>
