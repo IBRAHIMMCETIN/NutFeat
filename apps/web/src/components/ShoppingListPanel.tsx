@@ -10,7 +10,7 @@ import { ClipboardCopy, FileDown, ShoppingBasket } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useApi } from "../lib/auth";
 import { useBranding } from "../lib/branding";
-import { downloadPdf, fileSlug, shoppingListDocDefinition } from "../lib/pdf";
+import { downloadPdf, fileSlug, withClinicLogo, shoppingListDocDefinition } from "../lib/pdf";
 import { useToast } from "./Toast";
 import { Button, Card, SectionTitle } from "./ui";
 
@@ -54,7 +54,12 @@ export function ShoppingListPanel({ plan, clientName }: { plan: DietPlan; client
     setBusy(true);
     try {
       await downloadPdf(
-        shoppingListDocDefinition({ list, clientName, planTitle: plan.title, branding }),
+        shoppingListDocDefinition({
+          list,
+          clientName,
+          planTitle: plan.title,
+          branding: await withClinicLogo(branding),
+        }),
         `alisveris-listesi-${fileSlug(clientName)}.pdf`,
       );
     } catch {

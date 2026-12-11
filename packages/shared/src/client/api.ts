@@ -50,6 +50,7 @@ import type {
 import type {
   AppNotification,
   AvatarUploadInput,
+  ClinicLogoUploadInput,
   DietitianCard,
   UpdateDietitianProfileInput,
 } from "../schemas/profile.js";
@@ -186,6 +187,7 @@ export interface DietitianProfileUpdate {
   title: string | null;
   clinicName: string | null;
   avatarUrl: string | null;
+  clinicLogoUrl: string | null;
 }
 
 export interface MeResponse {
@@ -204,6 +206,8 @@ export interface MeResponse {
   dietaryOnboardingRequired?: boolean;
   /** Oturumdaki kullanıcının profil fotoğrafı (kısa ömürlü URL). */
   avatarUrl?: string | null;
+  /** Yalnızca DIETITIAN: PDF antetinde kullanılan klinik/marka logosu (kısa ömürlü URL). */
+  clinicLogoUrl?: string | null;
   /** Yalnızca CLIENT: bağlı diyetisyenin kartı. */
   dietitian?: DietitianCard | null;
   /** Yalnızca CLIENT: KVKK onay defterinin güncel özeti. */
@@ -540,6 +544,11 @@ export class ApiClient {
     this.request<UploadTicket>("POST", "api/me/avatar/upload-url", { body: input });
   setAvatar = (key: string | null) =>
     this.request<{ avatarUrl: string | null }>("PUT", "api/me/avatar", { body: { key } });
+  clinicLogoUploadUrl = (input: ClinicLogoUploadInput) =>
+    this.request<UploadTicket>("POST", "api/me/clinic-logo/upload-url", { body: input });
+  setClinicLogo = (key: string | null) =>
+    this.request<{ clinicLogoUrl: string | null }>("PUT", "api/me/clinic-logo", { body: { key } });
+  removeClinicLogo = () => this.request<{ clinicLogoUrl: null }>("DELETE", "api/me/clinic-logo");
   updateMyProfile = (input: UpdateDietitianProfileInput) =>
     this.request<DietitianProfileUpdate>("PATCH", "api/me/profile", { body: input });
 

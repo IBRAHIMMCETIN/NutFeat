@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildSeedItems } from "../src/scripts/seed-foods.js";
 import { claimsToAuthContext } from "../src/shared/auth/authenticate.js";
 import { Db } from "../src/shared/db/dynamo.js";
+import { MediaStorage } from "../src/shared/s3/media.js";
 import type { PushMessage } from "../src/shared/push/expo.js";
 import { MemoryDynamo } from "./fakes/memory-dynamo.js";
 import { bearer, createTestApp, fakeIdentity, request, sequentialIds } from "./helpers.js";
@@ -330,6 +331,86 @@ describe("Profil fotoğrafı & bildirimler", () => {
       (await call("POST", "/api/me/avatar/upload-url", "admin", { mimeType: "image/jpeg", sizeBytes: 1 }))
         .status,
     ).toBe(403);
+  });
+
+  it("diyetisyen klinik logosu yükler, değiştirir, kaldırır; danışan kartında ve /me'de döner", async () => {
+    const deleted: string[] = [];
+    const spy = vi
+      .spyOn(MediaStorage.prototype, "deleteObject")
+      .mockImplementation(async (key: string) => void deleted.push(key));
+    try {
+      const { call, mem } = setup();
+      // Logo yokken: /me ve danışan kartında null (PDF'te kırık görsel yerine ad/unvan).
+      expect((await call("GET", "/api/me", "dietitianA")).body).toMatchObject({ clinicLogoUrl: null });
+      expect(
+        ((await call("GET", "/api/me", "clientX")).body as { dietitian: object }).dietitian,
+      ).toMatchObject({
+        clinicLogoUrl: null,
+      });
+
+      const svg = await call("POST", "/api/me/clinic-logo/upload-url", "dietitianA", {
+        mimeType: "image/svg+xml",
+        sizeBytes: 4_000,
+      });
+      expect(svg.status).toBe(200);
+      const svgTicket = svg.body as { key: string; headers: Record<string, string>; expiresIn: number };
+      expect(svgTicket.key).toMatch(/^tenants\/tenantA\/profile\/logo\/.+\.svg$/);
+      expect(svgTicket.headers["Content-Type"]).toBe("image/svg+xml");
+      expect(svgTicket.expiresIn).toBe(60);
+
+      const set1 = await call("PUT", "/api/me/clinic-logo", "dietitianA", { key: svgTicket.key });
+      expect(set1.status).toBe(200);
+      const url1 = (set1.body as { clinicLogoUrl: string }).clinicLogoUrl;
+      expect(url1).toContain("profile/logo/");
+      // SVG indirme olarak sunulur (doğrudan açılırsa betik çalışmasın).
+      expect(decodeURIComponent(url1)).toContain("response-content-disposition=attachment");
+      expect(mem.getItem("TENANT#tenantA", "PROFILE")?.clinicLogoKey).toBe(svgTicket.key);
+
+      const png = await call("POST", "/api/me/clinic-logo/upload-url", "dietitianA", {
+        mimeType: "image/png",
+        sizeBytes: 300_000,
+      });
+      const pngKey = (png.body as { key: string }).key;
+      expect(pngKey.endsWith(".png")).toBe(true);
+      await call("PUT", "/api/me/clinic-logo", "dietitianA", { key: pngKey });
+      expect(deleted).toEqual([svgTicket.key]);
+
+      const me = (await call("GET", "/api/me", "dietitianA")).body as { clinicLogoUrl: string };
+      expect(me.clinicLogoUrl).toContain("profile/logo/");
+      const card = (
+        (await call("GET", "/api/me", "clientX")).body as { dietitian: { clinicLogoUrl: string } }
+      ).dietitian;
+      expect(card.clinicLogoUrl).toContain("profile/logo/");
+      const patched = await call("PATCH", "/api/me/profile", "dietitianA", { title: "Uzm. Dyt." });
+      expect((patched.body as { clinicLogoUrl: string }).clinicLogoUrl).toContain("profile/logo/");
+
+      const removed = await call("DELETE", "/api/me/clinic-logo", "dietitianA");
+      expect(removed.body).toEqual({ clinicLogoUrl: null });
+      expect(deleted).toEqual([svgTicket.key, pngKey]);
+      expect((await call("GET", "/api/me", "dietitianA")).body).toMatchObject({ clinicLogoUrl: null });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("logo yüklemesi tip/boyut doğrular; başka kiracının dosyası bağlanamaz; yalnızca diyetisyen", async () => {
+    const { call } = setup();
+    const up = (who: Who, mimeType: string, sizeBytes: number) =>
+      call("POST", "/api/me/clinic-logo/upload-url", who, { mimeType, sizeBytes });
+    expect((await up("dietitianA", "image/gif", 1_000)).status).toBe(400);
+    expect((await up("dietitianA", "application/pdf", 1_000)).status).toBe(400);
+    expect((await up("dietitianA", "image/png", 2 * 1024 * 1024 + 1)).status).toBe(400);
+    expect((await up("clientX", "image/png", 1_000)).status).toBe(403);
+    expect((await up("admin", "image/png", 1_000)).status).toBe(403);
+    const foreign = [
+      "tenants/tenantB/profile/logo/x.png",
+      "tenants/tenantA/profile/avatar/x.jpg",
+      "tenants/tenantA/profile/logo/../../x.png",
+    ];
+    for (const key of foreign) {
+      expect((await call("PUT", "/api/me/clinic-logo", "dietitianA", { key })).status).toBe(403);
+    }
+    expect((await call("DELETE", "/api/me/clinic-logo", "clientX")).status).toBe(403);
   });
 
   it("push token kaydı + tercih kapalıysa push gönderilmez; okundu işaretleme", async () => {

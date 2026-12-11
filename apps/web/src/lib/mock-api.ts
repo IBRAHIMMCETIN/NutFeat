@@ -48,6 +48,9 @@ export type ApiLike = Pick<
   | "reviewLabResult"
   | "avatarUploadUrl"
   | "setAvatar"
+  | "clinicLogoUploadUrl"
+  | "setClinicLogo"
+  | "removeClinicLogo"
   | "updateMyProfile"
   | "appointments"
   | "clientAppointments"
@@ -442,6 +445,9 @@ export function createMockApi(): ApiLike {
     reviewLabResult: notInDemo,
     avatarUploadUrl: notInDemo,
     setAvatar: notInDemo,
+    clinicLogoUploadUrl: notInDemo,
+    setClinicLogo: notInDemo,
+    removeClinicLogo: notInDemo,
     updateMyProfile: notInDemo,
     appointments: async () => delay({ from: now(), to: now(), items: [] }),
     clientAppointments: async (clientId) => {

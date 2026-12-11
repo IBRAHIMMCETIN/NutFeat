@@ -50,7 +50,7 @@ export const GENDERS = ["FEMALE", "MALE", "OTHER"] as const;
 export const GenderSchema = z.enum(GENDERS);
 export type Gender = z.infer<typeof GenderSchema>;
 
-export const UPLOAD_KINDS = ["MEAL_PHOTO", "PROGRESS_PHOTO", "LAB_RESULT", "AVATAR"] as const;
+export const UPLOAD_KINDS = ["MEAL_PHOTO", "PROGRESS_PHOTO", "LAB_RESULT", "AVATAR", "CLINIC_LOGO"] as const;
 export const UploadKindSchema = z.enum(UPLOAD_KINDS);
 export type UploadKind = z.infer<typeof UploadKindSchema>;
 

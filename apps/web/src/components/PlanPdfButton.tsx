@@ -4,7 +4,7 @@ import { FileDown } from "lucide-react";
 import { useState } from "react";
 import { useApi } from "../lib/auth";
 import { useBranding } from "../lib/branding";
-import { dietPlanDocDefinition, downloadPdf, fileSlug } from "../lib/pdf";
+import { dietPlanDocDefinition, downloadPdf, fileSlug, withClinicLogo } from "../lib/pdf";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 
@@ -33,7 +33,7 @@ export function PlanPdfButton({
     try {
       const active = plan ?? (await api.activeDietPlan(clientId));
       await downloadPdf(
-        dietPlanDocDefinition({ plan: active, clientName, branding }),
+        dietPlanDocDefinition({ plan: active, clientName, branding: await withClinicLogo(branding) }),
         `diyet-listesi-${fileSlug(clientName)}.pdf`,
       );
     } catch (err) {

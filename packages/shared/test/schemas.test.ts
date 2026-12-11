@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AuthContextSchema,
+  ClinicLogoUploadInputSchema,
   CreateDietPlanInputSchema,
   IsoDateSchema,
   PresignUploadInputSchema,
@@ -131,5 +132,38 @@ describe("yardımcılar", () => {
     expect(keys.mealSk("LUNCH", "m1")).toBe("MEAL#LUNCH#m1");
     expect(keys.gsi1.mealReview("t1", "PENDING_REVIEW")).toBe("TENANT#t1#REVIEW#PENDING_REVIEW");
     expect(keys.gsi1.tenantDate("t1", "2026-12-05")).toBe("TENANT#t1#DATE#2026-12-05");
+  });
+});
+
+describe("ClinicLogoUploadInputSchema", () => {
+  it("PNG/JPG/WebP/SVG logoyu 2 MB'a kadar kabul eder", () => {
+    for (const mimeType of ["image/png", "image/jpeg", "image/webp", "image/svg+xml"]) {
+      expect(ClinicLogoUploadInputSchema.safeParse({ mimeType, sizeBytes: 120_000 }).success).toBe(true);
+    }
+  });
+  it("GIF/PDF ve 2 MB üzerini reddeder", () => {
+    expect(ClinicLogoUploadInputSchema.safeParse({ mimeType: "image/gif", sizeBytes: 1000 }).success).toBe(
+      false,
+    );
+    expect(
+      ClinicLogoUploadInputSchema.safeParse({ mimeType: "application/pdf", sizeBytes: 1000 }).success,
+    ).toBe(false);
+    expect(
+      ClinicLogoUploadInputSchema.safeParse({ mimeType: "image/png", sizeBytes: 2 * 1024 * 1024 + 1 })
+        .success,
+    ).toBe(false);
+  });
+  it("CLINIC_LOGO genel yükleme şemasında da SVG'yi kabul eder, PDF'i reddeder", () => {
+    expect(
+      PresignUploadInputSchema.safeParse({ kind: "CLINIC_LOGO", mimeType: "image/svg+xml", sizeBytes: 5000 })
+        .success,
+    ).toBe(true);
+    expect(
+      PresignUploadInputSchema.safeParse({
+        kind: "CLINIC_LOGO",
+        mimeType: "application/pdf",
+        sizeBytes: 5000,
+      }).success,
+    ).toBe(false);
   });
 });

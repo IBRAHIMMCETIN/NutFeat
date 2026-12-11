@@ -16,7 +16,7 @@ import { MealRowSkeleton } from "../components/Skeleton";
 import { Body, Card, ErrorText, Eyebrow, Heading, Placeholder, Screen } from "../components/ui";
 import { tapHaptic } from "../lib/haptics";
 import { useActivePlan, useMe, usePlanFoods } from "../lib/queries";
-import { shoppingListHtml } from "../lib/shopping-html";
+import { fetchLogoDataUrl, shoppingListHtml } from "../lib/shopping-html";
 
 /** Aktif plandaki besinlerin 7 günlük toplamı; kategori bazlı liste, kopyala ve PDF paylaş. */
 export default function ShoppingListScreen() {
@@ -59,11 +59,19 @@ export default function ShoppingListScreen() {
     if (!list || !plan.data) return;
     setBusy(true);
     try {
+      const dietitian = me.data?.dietitian;
       const html = shoppingListHtml({
         list,
         clientName: clientName || "Danışan",
         planTitle: plan.data.title,
-        dietitianName: me.data?.dietitian?.name ?? null,
+        dietitian: dietitian
+          ? {
+              name: dietitian.name,
+              title: dietitian.title,
+              clinicName: dietitian.clinicName,
+              logoDataUrl: await fetchLogoDataUrl(dietitian.clinicLogoUrl),
+            }
+          : null,
       });
       if (Platform.OS === "web") {
         // Web'de tarayıcının yazdırma penceresi açılır ("PDF olarak kaydet").

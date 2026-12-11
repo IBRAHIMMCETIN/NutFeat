@@ -28,6 +28,7 @@ describe("görünen ad", () => {
       title: "Uzm. Dyt.",
       clinicName: "Işık Klinik",
       avatarUrl: null,
+      clinicLogoUrl: null,
     });
     expect(next?.displayName).toBe("Dyt. Yeni Ad");
     expect(next?.profile).toMatchObject({
@@ -41,7 +42,13 @@ describe("görünen ad", () => {
 
   it("önbellek boşsa dokunmaz", () => {
     expect(
-      applyProfileUpdate(undefined, { name: "X", title: null, clinicName: null, avatarUrl: null }),
+      applyProfileUpdate(undefined, {
+        name: "X",
+        title: null,
+        clinicName: null,
+        avatarUrl: null,
+        clinicLogoUrl: null,
+      }),
     ).toBeUndefined();
   });
 });

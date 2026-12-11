@@ -2,13 +2,14 @@ import type { MeResponse } from "@nutfeat/shared/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Camera, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ClinicLogoSettings } from "../components/ClinicLogoSettings";
 import { LegalLinks } from "../components/LegalDocuments";
 import { Avatar, Button, Card, ErrorNote, Field, PageHeader, SectionTitle } from "../components/ui";
 import { useApi, useAuth } from "../lib/auth";
 import { ME_QUERY_KEY, applyProfileUpdate, useDisplayName, useMe } from "../lib/me";
 import { putToS3, squareJpeg } from "../lib/upload";
 
-/** Diyetisyen profili: fotoğraf (danışan ekranında görünür), görünen ad, unvan ve klinik adı. */
+/** Diyetisyen profili: fotoğraf (danışan ekranında görünür), görünen ad, unvan, klinik adı ve PDF logosu. */
 export function SettingsPage() {
   const api = useApi();
   const qc = useQueryClient();
@@ -131,6 +132,8 @@ export function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <ClinicLogoSettings />
 
       <Card className="mt-6 space-y-3 p-6">
         <SectionTitle>Yasal Metinler (KVKK)</SectionTitle>

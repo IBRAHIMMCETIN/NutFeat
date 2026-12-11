@@ -32,6 +32,7 @@ export function applyProfileUpdate(
       clinicName: update.clinicName,
     },
     avatarUrl: update.avatarUrl ?? me.avatarUrl ?? null,
+    clinicLogoUrl: update.clinicLogoUrl ?? me.clinicLogoUrl ?? null,
   };
 }
 

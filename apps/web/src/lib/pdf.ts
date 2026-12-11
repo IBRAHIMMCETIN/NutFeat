@@ -21,9 +21,21 @@ export interface PdfBranding {
   dietitianName: string;
   dietitianTitle?: string | null;
   clinicName?: string | null;
+  /** Antette unvanın altında gösterilen iletişim satırı (ör. e-posta). */
+  contact?: string | null;
+  /** Diyetisyenin yüklediği logonun kısa ömürlü URL'i (`GET /api/me`). */
+  clinicLogoUrl?: string | null;
+  /** İndirme anında yüklenip PNG'ye çevrilmiş logo; yoksa antet yalnızca tipografiyle çizilir. */
+  logoDataUrl?: string | null;
 }
 
-/** pdfmake `images` sözlüğünde marka amblemi anahtarı; görsel `downloadPdf` anında gömülür. */
+/** pdfmake `images` sözlüğünde diyetisyen (klinik) logosu anahtarı. */
+export const PDF_CLINIC_LOGO_IMAGE = "clinicLogo";
+
+/** Antet logosu sınırları (pt): yükseklik 56–64 aralığında, oran korunarak (`fit`). */
+export const PDF_CLINIC_LOGO_FIT: [number, number] = [180, 60];
+
+/** pdfmake `images` sözlüğünde NutFeat amblemi (footer imzası) anahtarı; `downloadPdf` anında gömülür. */
 export const PDF_LOGO_IMAGE = "nutfeatMark";
 
 const C = {
@@ -75,6 +87,8 @@ const cleanBranding = (b: PdfBranding): PdfBranding => ({
   dietitianName: stripEmoji(b.dietitianName),
   dietitianTitle: b.dietitianTitle ? stripEmoji(b.dietitianTitle) : b.dietitianTitle,
   clinicName: b.clinicName ? stripEmoji(b.clinicName) : b.clinicName,
+  contact: b.contact ? stripEmoji(b.contact) : b.contact,
+  logoDataUrl: b.logoDataUrl?.startsWith("data:image/") ? b.logoDataUrl : null,
 });
 
 /**
@@ -89,54 +103,112 @@ export function plannedItemAmount(item: PlannedMealItem): string {
   return base;
 }
 
+/**
+ * White-label antet & footer: üstte diyetisyenin logosu + klinik/diyetisyen adı, unvan ve iletişim
+ * (logo yoksa yalnızca zarif tipografi, kırık görsel yok); NutFeat yalnızca altta küçük bir imza.
+ */
 function chrome(rawBranding: PdfBranding, subtitle: string) {
   const branding = cleanBranding(rawBranding);
+  const logo = branding.logoDataUrl;
+  const primary = branding.clinicName || branding.dietitianName;
   const who = (
     branding.clinicName ? [branding.dietitianName, branding.dietitianTitle] : [branding.dietitianTitle]
   )
     .filter(Boolean)
     .join(" · ");
+  const identity = {
+    width: "*",
+    margin: logo ? [14, 4, 0, 0] : [0, 2, 0, 0],
+    stack: [
+      {
+        text: primary,
+        fontSize: logo ? 15 : 19,
+        bold: true,
+        color: C.text,
+        characterSpacing: logo ? 0.2 : 0.5,
+      },
+      ...(who
+        ? [
+            {
+              text: who,
+              fontSize: 9,
+              color: logo ? C.muted : C.gold,
+              characterSpacing: logo ? 0 : 0.8,
+              margin: [0, 3, 0, 0],
+            },
+          ]
+        : []),
+      ...(branding.contact
+        ? [{ text: branding.contact, fontSize: 8, color: C.muted, margin: [0, 2, 0, 0] }]
+        : []),
+    ],
+  };
   return {
     pageSize: "A4",
-    pageMargins: [40, 92, 40, 54],
+    pageMargins: [40, 110, 40, 58],
+    ...(logo ? { images: { [PDF_CLINIC_LOGO_IMAGE]: logo } } : {}),
     header: () => ({
-      margin: [40, 28, 40, 0],
+      margin: [40, 26, 40, 0],
       stack: [
         {
           columns: [
-            { image: PDF_LOGO_IMAGE, width: 34, height: 34, margin: [0, -6, 0, 0] },
-            {
-              width: "*",
-              margin: [10, 0, 0, 0],
-              stack: [
-                {
-                  text: branding.clinicName || branding.dietitianName,
-                  fontSize: 15,
-                  bold: true,
-                  color: C.text,
-                },
-                { text: who, fontSize: 9, color: C.muted, margin: [0, 2, 0, 0] },
-              ],
-            },
+            ...(logo ? [{ width: "auto", image: PDF_CLINIC_LOGO_IMAGE, fit: PDF_CLINIC_LOGO_FIT }] : []),
+            identity,
             {
               width: "auto",
+              margin: [0, 6, 0, 0],
               stack: [
-                { text: "NutFeat", fontSize: 13, bold: true, color: C.gold, alignment: "right" },
-                { text: subtitle, fontSize: 8, color: C.muted, alignment: "right" },
+                {
+                  text: subtitle.toLocaleUpperCase("tr-TR"),
+                  fontSize: 7.5,
+                  color: C.gold,
+                  characterSpacing: 1.2,
+                  alignment: "right",
+                },
               ],
             },
           ],
         },
         {
-          canvas: [{ type: "line", x1: 0, y1: 8, x2: 515, y2: 8, lineWidth: 1, lineColor: C.goldLight }],
+          canvas: [
+            { type: "line", x1: 0, y1: 10, x2: 515, y2: 10, lineWidth: 1, lineColor: C.goldLight },
+            { type: "line", x1: 0, y1: 12.5, x2: 515, y2: 12.5, lineWidth: 0.4, lineColor: C.border },
+          ],
         },
       ],
     }),
     footer: (current: number, total: number) => ({
-      margin: [40, 16, 40, 0],
-      columns: [
-        { text: "NutFeat · Beslenme, Dönüşüm & Başarı", fontSize: 8, color: C.muted },
-        { text: `${current} / ${total}`, fontSize: 8, color: C.muted, alignment: "right" },
+      margin: [40, 14, 40, 0],
+      stack: [
+        { canvas: [{ type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.5, lineColor: C.border }] },
+        {
+          margin: [0, 7, 0, 0],
+          columns: [
+            {
+              width: "auto",
+              image: PDF_LOGO_IMAGE,
+              fit: [16, 16],
+              opacity: 0.55,
+            },
+            {
+              width: "*",
+              text: "Powered by NutFeat",
+              fontSize: 7,
+              color: C.muted,
+              opacity: 0.8,
+              characterSpacing: 0.6,
+              margin: [5, 4, 0, 0],
+            },
+            {
+              width: "auto",
+              text: `${current} / ${total}`,
+              fontSize: 7.5,
+              color: C.muted,
+              alignment: "right",
+              margin: [0, 4, 0, 0],
+            },
+          ],
+        },
       ],
     }),
     defaultStyle: { font: "Roboto", fontSize: 10, color: C.text, lineHeight: 1.15 },
@@ -365,10 +437,54 @@ async function loadPdfMake() {
   return pdfMake;
 }
 
-/** Antet amblemini (`PDF_LOGO_IMAGE`) belge tanımına ekler; mevcut `images` korunur. */
+/** Footer'daki NutFeat imzasının amblemini (`PDF_LOGO_IMAGE`) ekler; diyetisyen logosu (`images`) korunur. */
 export function withBrandImages<T extends object>(definition: T, logoDataUrl: string): T {
   const images = (definition as { images?: Record<string, string> }).images ?? {};
   return { ...definition, images: { [PDF_LOGO_IMAGE]: logoDataUrl, ...images } };
+}
+
+/**
+ * Diyetisyen logosunu (PNG/JPG/WebP/SVG) indirip yüksek çözünürlüklü şeffaf PNG data URL'ine çevirir
+ * (pdfmake WebP/SVG'yi doğrudan basamaz). Hata/süre aşımında `null`: antet yalnızca tipografiyle çizilir.
+ */
+export async function loadLogoDataUrl(url: string, targetHeight = 240): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return null;
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("logo"));
+        el.src = objectUrl;
+      });
+      // Boyutsuz SVG'lerde tarayıcı 0 döndürebilir: 2:1 varsayılır.
+      const w0 = img.naturalWidth || 480;
+      const h0 = img.naturalHeight || 240;
+      const scale = Math.min(targetHeight / h0, (targetHeight * 3) / w0);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w0 * scale));
+      canvas.height = Math.max(1, Math.round(h0 * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/png");
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return null;
+  }
+}
+
+/** PDF üretiminden hemen önce diyetisyen logosunu gömülebilir hale getirir. */
+export async function withClinicLogo(branding: PdfBranding): Promise<PdfBranding> {
+  if (!branding.clinicLogoUrl || branding.logoDataUrl) return branding;
+  return { ...branding, logoDataUrl: await loadLogoDataUrl(branding.clinicLogoUrl) };
 }
 
 export async function downloadPdf(definition: object, fileName: string): Promise<void> {

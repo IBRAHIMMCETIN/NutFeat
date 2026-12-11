@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { NUTFEAT_MARK_PNG_DATA_URL } from "./brand-logo";
 import {
+  PDF_CLINIC_LOGO_FIT,
+  PDF_CLINIC_LOGO_IMAGE,
   PDF_LOGO_IMAGE,
   dietPlanDocDefinition,
   fileSlug,
@@ -116,18 +118,70 @@ describe("PDF belge tanımları", () => {
     expect(shop.match(/Danışan 1/g)).toHaveLength(1);
   });
 
-  it("iki PDF'in sol üst antetine marka amblemini yerleştirir", () => {
+  type Doc = ReturnType<typeof dietPlanDocDefinition>;
+  type Col = Record<string, unknown>;
+  const headerColumns = (doc: Doc) =>
+    (doc.header() as unknown as { stack: [{ columns: Col[] }] }).stack[0].columns;
+  const footerOf = (doc: Doc) => doc.footer(1, 2) as unknown as { stack: [unknown, { columns: Col[] }] };
+  const LOGO =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const bothDocs = (b: typeof branding & { logoDataUrl?: string | null; contact?: string | null }) => {
     const list = buildWeeklyShoppingList(plan);
-    for (const doc of [
-      dietPlanDocDefinition({ plan, clientName: "Ali", branding }),
-      shoppingListDocDefinition({ list, clientName: "Ali", planTitle: plan.title, branding }),
-    ]) {
-      const header = doc.header() as unknown as { stack: [{ columns: Record<string, unknown>[] }] };
-      expect(header.stack[0].columns[0]).toMatchObject({ image: PDF_LOGO_IMAGE, width: 34 });
-      const withLogo = withBrandImages(doc, NUTFEAT_MARK_PNG_DATA_URL) as unknown as {
+    return [
+      dietPlanDocDefinition({ plan, clientName: "Ali", branding: b }),
+      shoppingListDocDefinition({ list, clientName: "Ali", planTitle: plan.title, branding: b }),
+    ] as Doc[];
+  };
+
+  it("logo varsa iki PDF'in antetinde diyetisyen logosu (oran korunarak, ≤60 pt) ve klinik bilgisi öne çıkar", () => {
+    for (const doc of bothDocs({ ...branding, contact: "ayse@denge.com", logoDataUrl: LOGO })) {
+      const cols = headerColumns(doc);
+      expect(cols[0]).toMatchObject({ image: PDF_CLINIC_LOGO_IMAGE, fit: PDF_CLINIC_LOGO_FIT });
+      expect(PDF_CLINIC_LOGO_FIT[1]).toBeGreaterThanOrEqual(56);
+      expect(PDF_CLINIC_LOGO_FIT[1]).toBeLessThanOrEqual(64);
+      const head = JSON.stringify(cols);
+      expect(head).toContain("Denge Klinik");
+      expect(head).toContain("Dyt. Ayşe Yılmaz · Uzman Diyetisyen");
+      expect(head).toContain("ayse@denge.com");
+      // NutFeat üst başlıkta diyetisyenle rekabet etmez.
+      expect(head).not.toContain("NutFeat");
+      expect(head).not.toContain(PDF_LOGO_IMAGE);
+      expect((doc as unknown as { images: Record<string, string> }).images[PDF_CLINIC_LOGO_IMAGE]).toBe(LOGO);
+      const withMark = withBrandImages(doc, NUTFEAT_MARK_PNG_DATA_URL) as unknown as {
         images: Record<string, string>;
       };
-      expect(withLogo.images[PDF_LOGO_IMAGE]).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+      expect(withMark.images[PDF_CLINIC_LOGO_IMAGE]).toBe(LOGO);
+      expect(withMark.images[PDF_LOGO_IMAGE]).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+    }
+  });
+
+  it("logo yoksa kırık görsel yerine yalnızca ad/unvan tipografisi basılır", () => {
+    for (const b of [
+      { ...branding },
+      { ...branding, logoDataUrl: null },
+      { ...branding, logoDataUrl: "https://x/y.png" },
+    ]) {
+      for (const doc of bothDocs(b)) {
+        const cols = headerColumns(doc);
+        expect(cols.some((c) => "image" in c)).toBe(false);
+        expect("images" in doc).toBe(false);
+        expect(JSON.stringify(cols)).toContain("Denge Klinik");
+        expect(JSON.stringify(cols)).toContain("Dyt. Ayşe Yılmaz · Uzman Diyetisyen");
+      }
+    }
+  });
+
+  it("footer'da küçük ve soluk 'Powered by NutFeat' imzası yer alır", () => {
+    for (const doc of bothDocs({ ...branding, logoDataUrl: LOGO })) {
+      const [mark, label, page] = footerOf(doc).stack[1].columns;
+      expect(mark).toMatchObject({ image: PDF_LOGO_IMAGE });
+      const [w, h] = (mark as { fit: [number, number] }).fit;
+      expect(Math.max(w, h)).toBeGreaterThanOrEqual(16);
+      expect(Math.max(w, h)).toBeLessThanOrEqual(20);
+      expect((mark as { opacity: number }).opacity).toBeLessThan(1);
+      expect(label).toMatchObject({ text: "Powered by NutFeat" });
+      expect((label as { fontSize: number }).fontSize).toBeLessThanOrEqual(8);
+      expect(page).toMatchObject({ text: "1 / 2" });
     }
   });
 

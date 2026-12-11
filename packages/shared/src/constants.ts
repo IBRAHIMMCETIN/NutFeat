@@ -24,6 +24,8 @@ export const PRESIGN_TTL_SECONDS = {
   progressPhotoUpload: 5 * 60,
   labResultGet: 5 * 60,
   avatarGet: 15 * 60,
+  /** Klinik/marka logosu (sağlık verisi değil): PDF üretimi sırasında indirilebilsin diye 60 dk. */
+  clinicLogoGet: 60 * 60,
 } as const;
 
 export const ALLOWED_UPLOAD_MIME_TYPES = [
@@ -31,6 +33,7 @@ export const ALLOWED_UPLOAD_MIME_TYPES = [
   "image/png",
   "image/webp",
   "application/pdf",
+  "image/svg+xml",
 ] as const;
 export type AllowedUploadMimeType = (typeof ALLOWED_UPLOAD_MIME_TYPES)[number];
 
@@ -42,6 +45,7 @@ export const MAX_UPLOAD_BYTES = {
   PROGRESS_PHOTO: 10 * MB,
   LAB_RESULT: 15 * MB,
   AVATAR: 5 * MB,
+  CLINIC_LOGO: 2 * MB,
 } as const;
 
 /** Yükleme türüne göre izin verilen MIME tipleri. */
@@ -50,4 +54,6 @@ export const UPLOAD_MIME_TYPES_BY_KIND = {
   PROGRESS_PHOTO: ["image/jpeg", "image/png", "image/webp"],
   LAB_RESULT: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
   AVATAR: ["image/jpeg", "image/png", "image/webp"],
+  /** Diyetisyen klinik/marka logosu: şeffaf PNG/WebP ve vektörel SVG desteklenir. */
+  CLINIC_LOGO: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"],
 } as const satisfies Record<keyof typeof MAX_UPLOAD_BYTES, readonly AllowedUploadMimeType[]>;

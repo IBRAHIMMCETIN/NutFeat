@@ -7,6 +7,7 @@ import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import { Alert, Linking, Pressable, Text, View } from "react-native";
 import { Avatar } from "../../../components/Avatar";
 import { PledgeSheet } from "../../../components/clinic/ClientPhotos";
+import { ClinicLogoCard } from "../../../components/clinic/ClinicLogoCard";
 import {
   ClinicButton,
   ClinicCard,
@@ -77,7 +78,7 @@ function Row({
   );
 }
 
-/** Klinik & Profil: diyetisyen profili, klinik durumu, bildirim izni, KVKK & gizlilik taahhüdü ve çıkış. */
+/** Klinik & Profil: diyetisyen profili, klinik/marka logosu, klinik durumu, bildirim izni, KVKK & gizlilik taahhüdü ve çıkış. */
 export default function ClinicProfileScreen() {
   const { api, state, signOut } = useAuth();
   const router = useRouter();
@@ -176,6 +177,12 @@ export default function ClinicProfileScreen() {
           />
         )}
       </ClinicCard>
+
+      <ClinicLogoCard
+        name={str(profile.name) || displayName}
+        title={str(profile.title)}
+        clinicName={str(profile.clinicName)}
+      />
 
       <ClinicCard>
         <SectionTitle

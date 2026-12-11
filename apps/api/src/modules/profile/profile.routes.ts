@@ -1,8 +1,10 @@
 import {
   AvatarUploadInputSchema,
+  ClinicLogoUploadInputSchema,
   RegisterPushTokenInputSchema,
   SK_PREFIX,
   SetAvatarInputSchema,
+  SetClinicLogoInputSchema,
   UpdateDietitianProfileInputSchema,
   UpdateNotificationPrefsInputSchema,
   keys,
@@ -15,7 +17,9 @@ import { json, newIdOf, nowOf } from "../../shared/http/types.js";
 import { assertAvatarKeyOwned, extensionForMime, mediaKeys } from "../../shared/s3/media.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
 import { parseNotification } from "../notifications/notifications.service.js";
-import { avatarUrlOf } from "./avatar.js";
+import type { AppDeps } from "../../shared/http/types.js";
+import type { Logger } from "../../shared/logger.js";
+import { avatarUrlOf, clinicLogoUrlOf } from "./avatar.js";
 
 /** Oturumdaki kullanıcının profil kaydı ve fotoğraf klasörü (yalnızca JWT'den türetilir). */
 function avatarTarget(auth: AuthContext) {
@@ -37,6 +41,25 @@ function avatarTarget(auth: AuthContext) {
 }
 
 const NOTIFICATION_PAGE = 30;
+
+/** Klinik logosunu kiracı profiline bağlar (`null` kaldırır); eski dosya S3'ten silinir. */
+async function setClinicLogo(deps: AppDeps, log: Logger, tenantId: string, key: string | null) {
+  const prefix = mediaKeys.clinicLogoPrefix(tenantId);
+  if (key !== null) assertAvatarKeyOwned(key, prefix);
+  const previous = await deps.db.update({
+    Key: keys.tenantProfile(tenantId),
+    UpdateExpression: "SET clinicLogoKey = :k, updatedAt = :now",
+    ConditionExpression: "attribute_exists(PK)",
+    ExpressionAttributeValues: { ":k": key, ":now": nowOf(deps).toISOString() },
+    ReturnValues: "UPDATED_OLD",
+  });
+  const oldKey = previous?.clinicLogoKey;
+  if (typeof oldKey === "string" && oldKey !== key && oldKey.startsWith(prefix)) {
+    await deps.media.deleteObject(oldKey).catch(() => log.warn("clinic_logo_cleanup_failed"));
+  }
+  log.info("clinic_logo_updated", { removed: key === null });
+  return { clinicLogoUrl: await clinicLogoUrlOf(deps, key) };
+}
 
 export const profileRoutes: Route[] = [
   /** `POST /api/me/avatar/upload-url` — profil fotoğrafı için 60 sn geçerli presigned PUT (yalnızca görsel, 5 MB). */
@@ -78,6 +101,36 @@ export const profileRoutes: Route[] = [
     return json(200, { avatarUrl: await avatarUrlOf(deps, key) });
   }),
 
+  /**
+   * `POST /api/me/clinic-logo/upload-url` — klinik/marka logosu için 60 sn geçerli presigned PUT
+   * (PNG/JPG/WebP/SVG, en fazla 2 MB; Content-Type ve Content-Length imzaya dahil).
+   */
+  protectedRoute("POST", "/api/me/clinic-logo/upload-url", ["DIETITIAN"], async ({ req, auth, deps }) => {
+    if (auth.role !== "DIETITIAN") throw forbidden();
+    const input = readJsonBody(req, ClinicLogoUploadInputSchema);
+    const key = mediaKeys.clinicLogo(auth.tenantId, newIdOf(deps), extensionForMime(input.mimeType));
+    const upload = await deps.media.presignUpload({
+      key,
+      kind: "CLINIC_LOGO",
+      contentType: input.mimeType,
+      contentLength: input.sizeBytes,
+    });
+    return json(200, { key, uploadUrl: upload.url, headers: upload.headers, expiresIn: upload.expiresIn });
+  }),
+
+  /** `PUT /api/me/clinic-logo` — yüklenen logoyu profile bağlar/değiştirir (`key: null` kaldırır). */
+  protectedRoute("PUT", "/api/me/clinic-logo", ["DIETITIAN"], async ({ req, auth, deps, log }) => {
+    if (auth.role !== "DIETITIAN") throw forbidden();
+    const { key } = readJsonBody(req, SetClinicLogoInputSchema);
+    return json(200, await setClinicLogo(deps, log, auth.tenantId, key));
+  }),
+
+  /** `DELETE /api/me/clinic-logo` — logoyu kaldırır; PDF'lerde yalnızca ad/unvan gösterilir. */
+  protectedRoute("DELETE", "/api/me/clinic-logo", ["DIETITIAN"], async ({ auth, deps, log }) => {
+    if (auth.role !== "DIETITIAN") throw forbidden();
+    return json(200, await setClinicLogo(deps, log, auth.tenantId, null));
+  }),
+
   /** `PATCH /api/me/profile` — diyetisyenin görünen adı, unvanı (danışan ekranında görünür) ve klinik adı. */
   protectedRoute("PATCH", "/api/me/profile", ["DIETITIAN"], async ({ req, auth, deps }) => {
     if (auth.role !== "DIETITIAN") throw forbidden();
@@ -103,6 +156,7 @@ export const profileRoutes: Route[] = [
       title: attrs?.title ?? null,
       clinicName: attrs?.clinicName ?? null,
       avatarUrl: await avatarUrlOf(deps, attrs?.avatarKey),
+      clinicLogoUrl: await clinicLogoUrlOf(deps, attrs?.clinicLogoKey),
     });
   }),
 

@@ -14,7 +14,7 @@ import { notFound } from "../../shared/errors.js";
 import { json, nowOf } from "../../shared/http/types.js";
 import { ClientsRepository } from "../clients/clients.repository.js";
 import { buildConsentWrites, consentStateOf } from "../consents/consent.service.js";
-import { avatarUrlOf } from "../profile/avatar.js";
+import { avatarUrlOf, clinicLogoUrlOf } from "../profile/avatar.js";
 
 const TENANT_PROFILE_FIELDS = [
   "name",
@@ -71,6 +71,7 @@ export const meRoutes: Route[] = [
               title: str(tenant.title),
               clinicName: str(tenant.clinicName),
               avatarUrl: await avatarUrlOf(deps, tenant.avatarKey),
+              clinicLogoUrl: await clinicLogoUrlOf(deps, tenant.clinicLogoKey),
             }
           : null,
       });
@@ -93,6 +94,8 @@ export const meRoutes: Route[] = [
           CONSENT_POLICY_VERSION,
         ),
         avatarUrl: await avatarUrlOf(deps, item?.avatarKey),
+        /** PDF antetinde öne çıkan klinik/marka logosu (white-label); yüklenmediyse `null`. */
+        clinicLogoUrl: await clinicLogoUrlOf(deps, item?.clinicLogoKey),
       });
     }
 

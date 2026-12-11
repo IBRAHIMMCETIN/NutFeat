@@ -22,6 +22,7 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
   "application/pdf": "pdf",
+  "image/svg+xml": "svg",
 };
 
 export function extensionForMime(mimeType: string): string {
@@ -54,6 +55,9 @@ export const mediaKeys = {
   clientAvatar: (t: string, c: string, id: string, ext: string) => `${clientPrefix(t, c)}avatar/${id}.${ext}`,
   /** Diyetisyen (kiracı) profil fotoğrafı. */
   dietitianAvatar: (t: string, id: string, ext: string) => `tenants/${t}/profile/avatar/${id}.${ext}`,
+  /** Diyetisyen klinik/marka logosu klasörü (PDF antetinde kullanılır). */
+  clinicLogoPrefix: (t: string) => `tenants/${t}/profile/logo/`,
+  clinicLogo: (t: string, id: string, ext: string) => `tenants/${t}/profile/logo/${id}.${ext}`,
 };
 
 /** Profil fotoğrafı anahtarı oturumdaki kullanıcıya mı ait? (başka kullanıcının dosyası bağlanamaz) */
@@ -79,6 +83,7 @@ export const DOWNLOAD_TTL_BY_KIND: Record<UploadKind, number> = {
   PROGRESS_PHOTO: PRESIGN_TTL_SECONDS.progressPhotoGet,
   LAB_RESULT: PRESIGN_TTL_SECONDS.labResultGet,
   AVATAR: PRESIGN_TTL_SECONDS.avatarGet,
+  CLINIC_LOGO: PRESIGN_TTL_SECONDS.clinicLogoGet,
 };
 
 export interface PresignedUpload {
@@ -197,9 +202,17 @@ export class MediaStorage {
   }): Promise<PresignedDownload> {
     const max = DOWNLOAD_TTL_BY_KIND[input.kind];
     const expiresIn = Math.min(input.expiresIn ?? max, max);
-    const url = await this.presigner(this.s3, new GetObjectCommand({ Bucket: this.bucket, Key: input.key }), {
-      expiresIn,
-    });
+    // SVG doğrudan açılırsa betik çalıştırabilir: indirme olarak sunulur (<img>/fetch ile gösterim etkilenmez).
+    const svg = input.key.endsWith(".svg");
+    const url = await this.presigner(
+      this.s3,
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: input.key,
+        ...(svg ? { ResponseContentDisposition: "attachment", ResponseContentType: "image/svg+xml" } : {}),
+      }),
+      { expiresIn },
+    );
     return { url, expiresIn };
   }
 }
