@@ -59,6 +59,7 @@ export type ApiLike = Pick<
   | "messages"
   | "sendMessage"
   | "markMessagesRead"
+  | "markNotificationsSeen"
   | "messageThreads"
   | "adminOverview"
   | "adminDietitians"
@@ -303,9 +304,24 @@ function requireClient(clientId: string): ClientProfile {
   return c;
 }
 
+/** Demo modunda bildirim zilinin en son açıldığı an (oturum boyunca bellekte). */
+let notificationsSeenAt: string | null = null;
+
 export function createMockApi(): ApiLike {
   return {
-    me: () => delay({ sub: "demo", role: "DIETITIAN", tenantId: "demo", clientId: null, profile: null }),
+    me: () =>
+      delay({
+        sub: "demo",
+        role: "DIETITIAN",
+        tenantId: "demo",
+        clientId: null,
+        profile: null,
+        notificationsSeenAt,
+      }),
+    markNotificationsSeen: async () => {
+      notificationsSeenAt = now();
+      return delay({ seenAt: notificationsSeenAt });
+    },
     kvkkConsent: () => delay({ kvkkAcceptedAt: now() }),
 
     dashboard: async (date) => {

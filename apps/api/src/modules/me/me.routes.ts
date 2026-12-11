@@ -96,6 +96,8 @@ export const meRoutes: Route[] = [
         avatarUrl: await avatarUrlOf(deps, item?.avatarKey),
         /** PDF antetinde öne çıkan klinik/marka logosu (white-label); yüklenmediyse `null`. */
         clinicLogoUrl: await clinicLogoUrlOf(deps, item?.clinicLogoKey),
+        /** Bildirim zili en son açıldığında (bu andan sonra gelen inceleme/tahliller okunmamış sayılır). */
+        notificationsSeenAt: str(item?.notificationsSeenAt),
       });
     }
 

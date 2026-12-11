@@ -217,6 +217,8 @@ export interface MeResponse {
   progressPhotos?: { consentGranted: boolean; eligibility: ProgressPhotoEligibility };
   /** Yalnızca DIETITIAN: danışan fotoğraflarını ilk görüntülemeden önce gizlilik taahhüdü gerekli mi? */
   photoPledgeRequired?: boolean;
+  /** Yalnızca DIETITIAN: bildirim zilinin en son açıldığı an (`null`: hiç açılmadı). */
+  notificationsSeenAt?: string | null;
 }
 
 export interface ProgressPhotoUploadTicket {
@@ -557,6 +559,9 @@ export class ApiClient {
     this.request<{ items: AppNotification[]; unreadCount: number }>("GET", "api/me/notifications");
   markNotificationsRead = () =>
     this.request<{ updated: number }>("POST", "api/me/notifications/read", { body: {} });
+  /** Diyetisyen: bildirim zili açıldı, okunmamış sayaç sıfırlanır. */
+  markNotificationsSeen = () =>
+    this.request<{ seenAt: string }>("POST", "api/me/notifications/seen", { body: {} });
   registerPushToken = (input: RegisterPushTokenInput) =>
     this.request<{ ok: true }>("POST", "api/me/push-token", { body: input });
   updateNotificationPrefs = (input: UpdateNotificationPrefsInput) =>

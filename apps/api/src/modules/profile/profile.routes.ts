@@ -196,6 +196,23 @@ export const profileRoutes: Route[] = [
     return json(200, { updated: unread.length });
   }),
 
+  /**
+   * `POST /api/me/notifications/seen` — diyetisyen bildirim zilini açtı: okunmamış sayaç sıfırlanır.
+   * Diyetisyen bildirimleri bekleyen inceleme/tahlil kuyruğundan türetilir; `notificationsSeenAt` sonrası
+   * oluşturulan kayıtlar okunmamış sayılır. Kayıt daima JWT'deki tenantId ile güncellenir.
+   */
+  protectedRoute("POST", "/api/me/notifications/seen", ["DIETITIAN"], async ({ auth, deps }) => {
+    if (auth.role !== "DIETITIAN") throw forbidden();
+    const now = nowOf(deps).toISOString();
+    await deps.db.update({
+      Key: keys.tenantProfile(auth.tenantId),
+      UpdateExpression: "SET notificationsSeenAt = :now",
+      ConditionExpression: "attribute_exists(PK)",
+      ExpressionAttributeValues: { ":now": now },
+    });
+    return json(200, { seenAt: now });
+  }),
+
   /** `POST /api/me/push-token` — Expo push token kaydı (cihaz başına; aynı cihaz güncellenir). */
   protectedRoute("POST", "/api/me/push-token", ["CLIENT"], async ({ req, auth, deps, log }) => {
     if (auth.role !== "CLIENT") throw forbidden();
